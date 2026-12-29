@@ -1,0 +1,64 @@
+# Becoming
+
+Do one small task every day, film it, and earn your belts. Android, with all data on the phone.
+
+## Start it
+
+You need Flutter 3.50 or newer (`flutter --version`, then `flutter upgrade` if it is older) and an Android phone or emulator.
+
+```
+cd becoming
+dart tool/setup.dart
+flutter run
+```
+
+`setup.dart` is needed once. It makes the `android` folder with your own Flutter version and adds the permissions, reminders and app icon.
+
+Use a real phone to test filming. An emulator's camera is only a drawing.
+
+## Check it
+
+```
+flutter analyze
+flutter test
+```
+
+## Where things are
+
+```
+lib/
+  main.dart, app.dart
+  router/app_router.dart       every route, in this one file
+  core/
+    belts.dart                 belts and their days
+    network/                   Dio, ready for an API
+    services/                  storage, video, permissions, reminders, streak rules
+    theme/, widgets/, utils/
+  data/models/                 task, day, profile, filter
+  features/
+    <name>/bloc/               <name>_bloc.dart, <name>_event.dart, <name>_state.dart
+    <name>/services/
+    <name>/view/
+tool/setup.dart                makes the Android folder
+```
+
+## The rules
+
+- **Streak:** a day counts when any one task is done. One missed day takes one off. Two in a row set it to 0. See `core/services/streak_service.dart`.
+- **Day number:** "Day 12" is the twelfth day the task was really done, so belts are always earned.
+- **Clips:** five seconds at most. See `RecorderBloc.maxLength` and `features/editor/bloc/trim_rules.dart`.
+- **Album videos:** can count for today or yesterday.
+
+## Add a server later
+
+```
+flutter run --dart-define=API_URL=https://your-server.com
+```
+
+Call `ApiClient` from the feature services (`tasks_service.dart`, `profile_service.dart`). The blocs and screens stay as they are.
+
+## Not in this version
+
+Sign-in (there is no server), and editing or sharing a recap as one video.
+
+The font is Schibsted Grotesk, under the SIL Open Font License (`assets/fonts/OFL.txt`).

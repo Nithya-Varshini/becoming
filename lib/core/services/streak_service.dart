@@ -1,0 +1,75 @@
+import 'package:equatable/equatable.dart';
+
+import '../utils/day.dart';
+
+class Streak extends Equatable {
+  const Streak({
+    this.count = 0,
+    this.best = 0,
+    this.litToday = false,
+    this.missedInARow = 0,
+  });
+
+  final int count;
+  final int best;
+
+  /// True after any one task is done today.
+  final bool litToday;
+
+  /// Whole days missed just before today. Today itself never counts as missed.
+  final int missedInARow;
+
+  /// From 60 days the flame has blue in it.
+  static const blueFrom = 60;
+
+  bool get isBlue => litToday && count >= blueFrom;
+
+  bool get missedOne => !litToday && missedInARow == 1;
+
+  bool get startedOver => !litToday && missedInARow >= 2 && best > 0;
+
+  @override
+  List<Object?> get props => [count, best, litToday, missedInARow];
+}
+
+/// The streak rules:
+/// * a day counts when any one task is done;
+/// * one missed day takes one off the number;
+/// * two missed days in a row set it back to 0;
+/// * today is never counted as missed while it isn't over.
+class StreakService {
+  const StreakService();
+
+  Streak calculate(Iterable<DateTime> doneDays, DateTime today) {
+    final done = {
+      for (final d in doneDays)
+        if (!d.isAfter(today)) dayKey(d),
+    };
+    if (done.isEmpty) return const Streak();
+
+    final first = parseDay(done.reduce((a, b) => a.compareTo(b) < 0 ? a : b));
+    final total = daysBetween(first, today);
+    var count = 0;
+    var best = 0;
+    var missed = 0;
+
+    for (var i = 0; i <= total; i++) {
+      final isDone = done.contains(dayKey(addDays(first, i)));
+      if (isDone) {
+        count++;
+        missed = 0;
+        if (count > best) best = count;
+      } else if (i < total) {
+        missed++;
+        count = missed >= 2 ? 0 : (count > 0 ? count - 1 : 0);
+      }
+    }
+
+    return Streak(
+      count: count,
+      best: best,
+      litToday: done.contains(dayKey(today)),
+      missedInARow: missed,
+    );
+  }
+}

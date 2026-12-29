@@ -1,0 +1,145 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/network/api_client.dart';
+import 'core/services/media_service.dart';
+import 'core/services/permission_service.dart';
+import 'core/services/reminder_service.dart';
+import 'core/services/storage_service.dart';
+import 'core/services/streak_service.dart';
+import 'core/theme/app_theme.dart';
+import 'core/utils/day.dart';
+import 'features/profile/bloc/profile_bloc.dart';
+import 'features/profile/services/profile_service.dart';
+import 'features/tasks/bloc/tasks_bloc.dart';
+import 'features/tasks/services/tasks_service.dart';
+import 'router/app_router.dart';
+
+class BecomingApp extends StatelessWidget {
+  const BecomingApp({
+    super.key,
+    required this.storage,
+    required this.media,
+    required this.reminders,
+    required this.api,
+  });
+
+  final StorageService storage;
+  final MediaService media;
+  final ReminderService reminders;
+  final ApiClient api;
+
+  @override
+  Widget build(BuildContext context) => MultiRepositoryProvider(
+    providers: [
+      RepositoryProvider.value(value: media),
+      RepositoryProvider.value(value: reminders),
+      RepositoryProvider.value(value: api),
+      RepositoryProvider(create: (_) => const PermissionService()),
+    ],
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ProfileBloc(ProfileService(storage))),
+        BlocProvider(
+          create: (_) =>
+              TasksBloc(TasksService(storage, media), const StreakService()),
+        ),
+      ],
+      child: const _AppView(),
+    ),
+  );
+}
+
+class _AppView extends StatefulWidget {
+  const _AppView();
+
+  @override
+  State<_AppView> createState() => _AppViewState();
+}
+
+class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final profile = context.read<ProfileBloc>().state.profile;
+    final tasks = context.read<TasksBloc>().state;
+    final today = tasks.today;
+    final hasTask = tasks.tasks.isNotEmpty;
+    _router = createRouter(
+      start: !profile.onboarded
+          // Closed halfway through the first steps: go on where it stopped.
+          ? (hasTask ? AppRoutes.reminders : AppRoutes.welcome)
+          : profile.lastOpenDay == dayKey(today)
+          ? AppRoutes.home
+          : AppRoutes.welcomeBack,
+    );
+    _syncReminders();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    // The app may have been open since yesterday.
+    context.read<TasksBloc>().add(const TasksDayChecked());
+  }
+
+  void _syncReminders() => unawaited(
+    context.read<ReminderService>().sync(
+      context.read<ProfileBloc>().state.profile,
+      litToday: context.read<TasksBloc>().state.streak.litToday,
+    ),
+  );
+
+  void _onCompletion(BuildContext context, TasksState state) {
+    final completion = state.completion;
+    if (completion == null || !completion.needsScreen) return;
+    _router.go(completion.celebrate ? AppRoutes.done : afterDone(completion));
+  }
+
+  @override
+  Widget build(BuildContext context) => MultiBlocListener(
+    listeners: [
+      BlocListener<ProfileBloc, ProfileState>(
+        listenWhen: (a, b) =>
+            a.profile.reminders != b.profile.reminders ||
+            a.profile.remindersOn != b.profile.remindersOn ||
+            a.profile.name != b.profile.name,
+        listener: (_, _) => _syncReminders(),
+      ),
+      BlocListener<TasksBloc, TasksState>(
+        listenWhen: (a, b) =>
+            a.streak.litToday != b.streak.litToday || a.today != b.today,
+        listener: (_, _) => _syncReminders(),
+      ),
+      BlocListener<TasksBloc, TasksState>(
+        listenWhen: (a, b) =>
+            b.completion != null && a.completion?.id != b.completion?.id,
+        listener: _onCompletion,
+      ),
+    ],
+    child: BlocSelector<ProfileBloc, ProfileState, bool>(
+      selector: (state) => state.profile.darkMode,
+      builder: (context, dark) => MaterialApp.router(
+        title: 'Becoming',
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(dark: false),
+        darkTheme: appTheme(dark: true),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        routerConfig: _router,
+      ),
+    ),
+  );
+}

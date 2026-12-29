@@ -1,0 +1,174 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/belts.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/coach.dart';
+import '../../../core/widgets/flame.dart';
+import '../../../core/widgets/pressable.dart';
+import '../../../core/widgets/screen.dart';
+import '../../../router/app_router.dart';
+import 'step_dots.dart';
+
+class FirstQuoteScreen extends StatelessWidget {
+  const FirstQuoteScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Screen(
+    color: AppColors.dark.ground,
+    textColor: Palette.milk,
+    children: [
+      const BigTitle('“Doing a task for 1,000 days becomes a lifestyle.”'),
+      const Spacer(),
+      const Center(child: Coach(Mood.ready, belt: Belt.white, width: 170)),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 10),
+        child: _ThousandDays(),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Day 1', style: body(15, color: Palette.muted)),
+            Text('Day 1,000', style: body(15, color: Palette.muted)),
+          ],
+        ),
+      ),
+      const StepDots(0),
+      PillButton(
+        'Next',
+        color: Palette.milk,
+        textColor: Palette.ink,
+        onTap: () => context.push(AppRoutes.secondQuote),
+      ),
+    ],
+  );
+}
+
+/// A thousand dots, each in the colour of the belt worn on that day.
+class _ThousandDays extends StatelessWidget {
+  const _ThousandDays();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '1,000 days, coloured by the belt you wear that day',
+    child: const AspectRatio(
+      aspectRatio: 40 / 25,
+      child: CustomPaint(painter: _DotsPainter(), size: Size.infinite),
+    ),
+  );
+}
+
+class _DotsPainter extends CustomPainter {
+  const _DotsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / 40;
+    final paint = Paint();
+    for (var i = 0; i < 1000; i++) {
+      final center = Offset((i % 40 + .5) * step, (i ~/ 40 + .5) * step);
+      final belt = Belt.forDays(i + 1);
+      canvas.drawCircle(
+        center,
+        step * .37,
+        paint..color = belt == Belt.black ? Palette.milk : belt.color,
+      );
+      if (belt == Belt.black) {
+        canvas.drawCircle(center, step * .22, paint..color = Belt.black.color);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotsPainter old) => false;
+}
+
+class SecondQuoteScreen extends StatelessWidget {
+  const SecondQuoteScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Screen(
+    color: Belt.teal.color,
+    textColor: Palette.ink,
+    children: [
+      const BigTitle('“Don’t miss 2 days in a row.”'),
+      const Spacer(),
+      const Center(child: Coach(Mood.calm, belt: Belt.teal, width: 180)),
+      const _Week(
+        marks: [true, true, false, true],
+        look: FlameLook.yellow,
+        title: 'Miss one day',
+        text: 'The streak goes down by one',
+      ),
+      const _Week(
+        marks: [true, true, false, false],
+        look: FlameLook.grey,
+        title: 'Miss two',
+        text: 'The streak starts again',
+      ),
+      const StepDots(1),
+      PillButton(
+        'Got it',
+        color: Palette.ink,
+        textColor: Palette.milk,
+        onTap: () => context.push(AppRoutes.name),
+      ),
+    ],
+  );
+}
+
+class _Week extends StatelessWidget {
+  const _Week({
+    required this.marks,
+    required this.look,
+    required this.title,
+    required this.text,
+  });
+
+  final List<bool> marks;
+  final FlameLook look;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    color: Palette.ink,
+    textColor: Palette.milk,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            for (final done in marks)
+              Container(
+                width: 40,
+                height: 40,
+                margin: const EdgeInsets.only(right: 7),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: done ? Belt.yellow.color : null,
+                  border: done
+                      ? null
+                      : Border.all(color: Palette.greyFlame, width: 2.5),
+                ),
+                child: done
+                    ? const AppIcon(AppIcons.check, size: 21, width: 2.8, color: Palette.ink)
+                    : null,
+              ),
+            const Spacer(),
+            Flame(look, size: 56),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(title, style: heading(22)),
+        const SizedBox(height: 2),
+        Text(text, style: body(16, color: Palette.muted)),
+      ],
+    ),
+  );
+}

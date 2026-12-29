@@ -1,0 +1,60 @@
+name: becoming
+description: Do one small task every day, film it, and earn your belts.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+
+  # State
+  flutter_bloc: ^9.1.4
+  equatable: ^3.0.0
+
+  # Routing and networking
+  go_router: ^18.2.0
+  dio: ^5.11.1
+
+  # Storage on the phone
+  hive_ce: ^2.22.0
+  hive_ce_flutter: ^2.8.0
+  path_provider: ^2.1.6
+
+  # Camera, album and video
+  camera: ^0.12.1
+  image_picker: ^1.2.4
+  video_player: ^2.14.1
+  pro_video_editor: ^2.43.0
+  gal: ^3.0.2
+  permission_handler: ^13.0.2
+
+  # Reminders
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/coach/
+    - assets/anim/
+  fonts:
+    - family: SchibstedGrotesk
+      fonts:
+        - asset: assets/fonts/SchibstedGrotesk-400.ttf
+          weight: 400
+        - asset: assets/fonts/SchibstedGrotesk-500.ttf
+          weight: 500
+        - asset: assets/fonts/SchibstedGrotesk-600.ttf
+          weight: 600
+        - asset: assets/fonts/SchibstedGrotesk-700.ttf
+          weight: 700
