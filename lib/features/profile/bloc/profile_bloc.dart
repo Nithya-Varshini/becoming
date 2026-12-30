@@ -30,6 +30,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ProfileRemindersSwitched>(
       (e, emit) => _save(_now.copyWith(remindersOn: e.on), emit),
     );
+    on<ProfileShareUsageChanged>(
+      (e, emit) => _save(_now.copyWith(shareUsage: e.on), emit),
+    );
   }
 
   final ProfileService _service;

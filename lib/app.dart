@@ -10,6 +10,7 @@ import 'core/services/permission_service.dart';
 import 'core/services/reminder_service.dart';
 import 'core/services/storage_service.dart';
 import 'core/services/streak_service.dart';
+import 'core/services/usage_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/day.dart';
 import 'features/profile/bloc/profile_bloc.dart';
@@ -24,12 +25,14 @@ class BecomingApp extends StatelessWidget {
     required this.storage,
     required this.media,
     required this.reminders,
+    required this.usage,
     required this.api,
   });
 
   final StorageService storage;
   final MediaService media;
   final ReminderService reminders;
+  final UsageService usage;
   final ApiClient api;
 
   @override
@@ -37,6 +40,7 @@ class BecomingApp extends StatelessWidget {
     providers: [
       RepositoryProvider.value(value: media),
       RepositoryProvider.value(value: reminders),
+      RepositoryProvider.value(value: usage),
       RepositoryProvider.value(value: api),
       RepositoryProvider(create: (_) => const PermissionService()),
     ],
@@ -62,6 +66,8 @@ class _AppView extends StatefulWidget {
 
 class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
   late final GoRouter _router;
+  late final UsageService _usage = context.read();
+  String? _screen;
 
   @override
   void initState() {
@@ -79,12 +85,14 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
           ? AppRoutes.home
           : AppRoutes.welcomeBack,
     );
+    _router.routerDelegate.addListener(_onScreen);
     _syncReminders();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _router.routerDelegate.removeListener(_onScreen);
     _router.dispose();
     super.dispose();
   }
@@ -96,6 +104,16 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
     context.read<TasksBloc>().add(const TasksDayChecked());
   }
 
+  void _onScreen() {
+    final matches = _router.routerDelegate.currentConfiguration;
+    if (matches.isEmpty) return;
+    // The pattern of the route on top, so without the id of a task.
+    final route = matches.last.route.path;
+    if (route == _screen) return;
+    _screen = route;
+    _usage.screen(route);
+  }
+
   void _syncReminders() => unawaited(
     context.read<ReminderService>().sync(
       context.read<ProfileBloc>().state.profile,
@@ -105,7 +123,16 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
 
   void _onCompletion(BuildContext context, TasksState state) {
     final completion = state.completion;
-    if (completion == null || !completion.needsScreen) return;
+    if (completion == null) return;
+    final belt = completion.newBelt;
+    _usage.taskDone(
+      dayNumber: completion.dayNumber,
+      filmed:
+          state.entry(completion.taskId, completion.day)?.isFilmed ?? false,
+    );
+    if (belt != null) _usage.beltEarned(belt.name);
+    if (completion.hitSixty) _usage.sixtyDays();
+    if (!completion.needsScreen) return;
     _router.go(completion.celebrate ? AppRoutes.done : afterDone(completion));
   }
 
@@ -118,6 +145,15 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
             a.profile.remindersOn != b.profile.remindersOn ||
             a.profile.name != b.profile.name,
         listener: (_, _) => _syncReminders(),
+      ),
+      BlocListener<ProfileBloc, ProfileState>(
+        listenWhen: (a, b) => a.profile.shareUsage != b.profile.shareUsage,
+        listener: (_, state) =>
+            unawaited(_usage.setSharing(on: state.profile.shareUsage)),
+      ),
+      BlocListener<TasksBloc, TasksState>(
+        listenWhen: (a, b) => b.tasks.length > a.tasks.length,
+        listener: (_, _) => _usage.taskAdded(),
       ),
       BlocListener<TasksBloc, TasksState>(
         listenWhen: (a, b) =>

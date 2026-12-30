@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Becoming is an Android-only Flutter app (Flutter 3.50+): do one small task every day, film it, earn belts. All data stays on the phone. There is no sign-in or server, and recaps can't be edited or shared as one video.
+Becoming is an Android-only Flutter app (Flutter 3.50+): do one small task every day, film it, earn belts. Tasks, notes and clips stay on the phone; release builds send only crashes and simple events to Firebase. There is no sign-in or server, and recaps can't be edited or shared as one video.
 
 ## Commands
 
@@ -32,6 +32,7 @@ Flow: view → bloc → feature service → core service (`StorageService`, `Med
 - `TasksState` holds all tasks and all entries (one finished day of one task). Streak, day numbers and belts are computed from the entries, never stored.
 - Blocs emit the new state first and write to disk afterwards.
 - Celebrations are driven by `TasksState.completion`: `_onCompletion` in `app.dart` opens the "done" screen, and `afterDone()` in `app_router.dart` chooses what follows. Screens add `TaskCompleted` and leave that navigation to this listener. `celebrate: false` suppresses the screen, except for a new belt or the 60-day streak.
+- `UsageService` is the only code that talks to Firebase. Never pass it anything the user wrote or filmed, or an id. A new kind of data also needs a change to `privacy_screen.dart`, `docs/privacy.html` and the Data safety answers in `store/CHECKLIST.md`.
 - `app.dart` also re-syncs reminders when the profile or today's flame changes, and re-checks the date when the app resumes.
 - All routes are in `router/app_router.dart`; use `AppRoutes` rather than path strings. Routes that need `extra` redirect away when it is missing.
 

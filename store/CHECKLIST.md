@@ -21,13 +21,13 @@ Tick each step. All text is in `store/listing.md`.
 
 ## D. Build the file
 
-Windows Smart App Control blocks Flutter's release compiler on this PC, so GitHub builds the file and this PC signs it. The key and its password never leave this PC.
+Everything is built and signed on your own computer, with `android/key.properties`.
 
 1. For every upload after the first, raise the number after `+` in `pubspec.yaml`.
-2. Push a tag: `git tag v1.0.0`, then `git push origin v1.0.0`.
-3. When the build is done: `gh run download --name app-unsigned --dir build/play`
-4. Sign it: `dart tool/sign.dart build/play/app-unsigned.aab`
-5. Upload `build/play/app-release.aab` to Play Console.
+2. Run `flutter build appbundle`.
+3. Upload `build/app/outputs/bundle/release/app-release.aab` to Play Console.
+
+If step 2 says "An Application Control policy has blocked this file", Windows Smart App Control is stopping Flutter's release compiler. Build on a computer without it, with a copy of `tool/google-services.json`, `android/key.properties` and the upload key.
 
 ## E. Create the app
 
@@ -43,7 +43,7 @@ Windows Smart App Control blocks Flutter's release compiler on this PC, so GitHu
 | Ads | No |
 | App access | Everything is available without special access |
 | Target age | 13 and older. Don't tick the younger groups |
-| Data safety: collect or share data? | No. Everything is handled only on the phone |
+| Data safety: collect or share data? | Yes, collected. See the table below |
 | Advertising ID | No |
 | Government app | No |
 | Financial features | None |
@@ -52,7 +52,25 @@ Windows Smart App Control blocks Flutter's release compiler on this PC, so GitHu
 
 Content rating: category "All other app types". Answer No to violence, sexual content, language, drugs, gambling, users communicating, sharing location and buying digital goods. Clips are seen only by the person who films them.
 
-These answers fit version 1.0.0. If you add ads, analytics or a server, change them and the privacy policy first.
+### Data safety, from version 1.0.0+2
+
+Build 1.0.0+1 sends nothing. From 1.0.0+2 the app uses Firebase Crashlytics and Analytics. Put the new privacy policy online and save these answers before you send that build out.
+
+- Is all data encrypted in transit? **Yes**
+- Can people make an account? **No**
+- Do you offer a way to ask for data to be deleted? **No**
+
+| Data type | Collected | Shared | Required or optional | Why |
+|---|---|---|---|---|
+| Crash logs | Yes | No | Optional | Analytics |
+| Diagnostics | Yes | No | Optional | Analytics |
+| App interactions | Yes | No | Optional | Analytics |
+| Approximate location | Yes | No | Optional | Analytics |
+| Device or other IDs | Yes | No | Optional | Analytics |
+
+None of it is processed only for a moment. "Optional" is right because of the switch under Me. Location is only the country or region that Google works out from the internet address. Photos, videos, names and messages stay on the phone, so leave them out.
+
+If you add ads or a server, change these answers and the privacy policy first.
 
 ## F. Test
 

@@ -35,6 +35,7 @@ class Profile extends Equatable {
       Reminder(on: true, minutes: 20 * 60 + 30),
     ],
     this.remindersOn = false,
+    this.shareUsage = true,
   });
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
@@ -48,6 +49,7 @@ class Profile extends Equatable {
         Reminder.fromJson(r as Map<String, dynamic>),
     ],
     remindersOn: j['remindersOn'] as bool? ?? false,
+    shareUsage: j['shareUsage'] as bool? ?? true,
   );
 
   final String name;
@@ -66,6 +68,9 @@ class Profile extends Equatable {
   /// True once the user has turned reminders on.
   final bool remindersOn;
 
+  /// Send crashes and simple events, never what the user wrote or filmed.
+  final bool shareUsage;
+
   Profile copyWith({
     String? name,
     bool? onboarded,
@@ -74,6 +79,7 @@ class Profile extends Equatable {
     String? lastOpenDay,
     List<Reminder>? reminders,
     bool? remindersOn,
+    bool? shareUsage,
   }) => Profile(
     name: name ?? this.name,
     onboarded: onboarded ?? this.onboarded,
@@ -82,6 +88,7 @@ class Profile extends Equatable {
     lastOpenDay: lastOpenDay ?? this.lastOpenDay,
     reminders: reminders ?? this.reminders,
     remindersOn: remindersOn ?? this.remindersOn,
+    shareUsage: shareUsage ?? this.shareUsage,
   );
 
   Map<String, dynamic> toJson() => {
@@ -92,6 +99,7 @@ class Profile extends Equatable {
     'lastOpenDay': lastOpenDay,
     'reminders': [for (final r in reminders) r.toJson()],
     'remindersOn': remindersOn,
+    'shareUsage': shareUsage,
   };
 
   @override
@@ -103,5 +111,6 @@ class Profile extends Equatable {
     lastOpenDay,
     reminders,
     remindersOn,
+    shareUsage,
   ];
 }

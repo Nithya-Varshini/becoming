@@ -7,6 +7,8 @@ import 'core/network/api_client.dart';
 import 'core/services/media_service.dart';
 import 'core/services/reminder_service.dart';
 import 'core/services/storage_service.dart';
+import 'core/services/usage_service.dart';
+import 'features/profile/services/profile_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +16,9 @@ Future<void> main() async {
 
   await AvatarSpec.load();
   final storage = await StorageService.open();
+  final usage = await UsageService.open(
+    share: ProfileService(storage).load().shareUsage,
+  );
   final media = await MediaService.open();
   final reminders = ReminderService();
   try {
@@ -28,6 +33,7 @@ Future<void> main() async {
       storage: storage,
       media: media,
       reminders: reminders,
+      usage: usage,
       api: ApiClient(),
     ),
   );

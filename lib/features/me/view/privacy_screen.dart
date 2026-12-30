@@ -13,11 +13,19 @@ class PrivacyScreen extends StatelessWidget {
   static const sections = [
     (
       'The short version',
-      'Everything you put into Becoming stays on your phone. There is no account and no server. We do not collect, share or sell your data, and the app has no ads and no analytics.',
+      'Your name, tasks, notes and clips stay on your phone. There is no account and there are no ads. The app sends crash reports and simple usage numbers, so we can fix and improve it. You can turn that off under Me.',
     ),
     (
       'What the app keeps on your phone',
       'Your name, your tasks and goals, the days you finished, your notes, your clips and your reminder times. The app keeps them only so it can show them to you.',
+    ),
+    (
+      'What the app sends',
+      'Crash reports: what went wrong in the app, your phone’s model and its Android version.\n'
+          'Usage: which kinds of screens you open, and events such as a task added, a day done, filmed or not, its day number, or a belt earned.\n'
+          'With these go a random number for this copy of the app, your language, your country or region, and the app’s version. We do not use your advertising ID.\n'
+          'Google Firebase (Crashlytics and Analytics) receives and stores this for us. Your name, the words you write and your clips are never sent.\n'
+          'To stop, turn off “Share usage and crashes” under Me.',
     ),
     (
       'What the app asks to use',
@@ -28,11 +36,12 @@ class PrivacyScreen extends StatelessWidget {
     ),
     (
       'Sharing',
-      'We never receive your data, so we cannot share it. A clip you save to your album is outside the app. Other apps you use, such as a photo backup, may then copy it.',
+      'We do not sell your data or use it for ads. Google handles the crash reports and usage numbers for us, and may store them outside your country. A clip you save to your album is outside the app. Other apps you use, such as a photo backup, may then copy it.',
     ),
     (
       'Keeping and deleting',
-      'Your data stays until you delete it. Delete a task to remove its days and clips. Delete the app, or clear its storage in your phone’s settings, to remove everything. Clips you saved to your album stay there. We have no copy, so we cannot bring anything back.',
+      'Your data stays until you delete it. Delete a task to remove its days and clips. Delete the app, or clear its storage in your phone’s settings, to remove everything. Clips you saved to your album stay there. We have no copy of them, so we cannot bring anything back.\n'
+          'Google deletes crash reports after 90 days, and details of usage after 14 months at most.',
     ),
     (
       'Safety',

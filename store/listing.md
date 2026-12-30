@@ -47,7 +47,7 @@ MADE TO KEEP YOU GOING
 • A small coach who is always on your side
 
 PRIVATE BY DESIGN
-No account. No ads. Your habits, notes and clips stay on your phone and are never uploaded. If you delete the app, they are deleted too, so save the clips you love to your album.
+No account. No ads. Your habits, notes and clips stay on your phone and are never uploaded. The app only sends crash reports and simple usage numbers, and you can turn that off. If you delete the app, your clips are deleted too, so save the ones you love to your album.
 
 Good for a 100-day challenge, a morning routine, fitness, reading, study, practice, or any small thing you want to become good at.
 
@@ -67,6 +67,8 @@ The first version of Becoming. Pick a small habit, film it every day, keep your 
 | App icon | `icon-512.png` |
 | Feature graphic | `feature-graphic.png` |
 | Phone screenshots | `screenshot-1` to `screenshot-6`, in that order |
+| 7-inch tablet screenshots | `tablet-7` files, in this order: 3, 4, 6, 1 |
+| 10-inch tablet screenshots | `tablet-10` files, in this order: 3, 4, 6, 1 |
 
 Filming is what makes this app different, so add two real screenshots from your phone: filming a habit, and a recap playing. Put them second and third. Only film yourself or someone who agrees to be shown.
 

@@ -1,6 +1,6 @@
 # Becoming
 
-Do one small task every day, film it, and earn your belts. Android, with all data on the phone.
+Do one small task every day, film it, and earn your belts. Android, with tasks, notes and clips kept on the phone.
 
 ## Start it
 
@@ -11,6 +11,8 @@ cd becoming
 dart tool/setup.dart
 flutter run
 ```
+
+Before `setup.dart`, download `google-services.json` from the Firebase project `becoming-habit-0a7f` into `tool/`. It is not in git.
 
 `setup.dart` is needed once. It makes the `android` folder with your own Flutter version and adds the permissions, reminders and app icon.
 
@@ -49,6 +51,14 @@ tool/setup.dart                makes the Android folder
 - **Clips:** five seconds at most. See `RecorderBloc.maxLength` and `features/editor/bloc/trim_rules.dart`.
 - **Album videos:** can count for today or yesterday.
 
+## Crashes and usage
+
+Release builds send crashes and simple events to the Firebase project `becoming-habit-0a7f`, unless the user turns it off under Me. Everything goes through `UsageService`. To try it in a debug build:
+
+```
+flutter run --dart-define=USAGE=true
+```
+
 ## Add a server later
 
 ```
@@ -65,4 +75,4 @@ The font is Schibsted Grotesk, under the SIL Open Font License (`assets/fonts/OF
 
 ## Release
 
-`store/CHECKLIST.md` has every step to Google Play, and `store/listing.md` the text. Pushing a tag such as `v1.0.0` builds the file on GitHub, and `tool/sign.dart` signs it on your computer.
+`store/CHECKLIST.md` has every step to Google Play, and `store/listing.md` the text. Releases are built and signed on your own computer.
