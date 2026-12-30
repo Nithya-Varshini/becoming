@@ -67,6 +67,8 @@ The first version of Becoming. Pick a small habit, film it every day, keep your 
 | App icon | `icon-512.png` |
 | Feature graphic | `feature-graphic.png` |
 | Phone screenshots | `screenshot-1` to `screenshot-6`, in that order |
+| 7-inch tablet screenshots | `tablet-7` files, in this order: 3, 4, 6, 1 |
+| 10-inch tablet screenshots | `tablet-10` files, in this order: 3, 4, 6, 1 |
 
 Filming is what makes this app different, so add two real screenshots from your phone: filming a habit, and a recap playing. Put them second and third. Only film yourself or someone who agrees to be shown.
 
