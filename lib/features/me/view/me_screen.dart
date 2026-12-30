@@ -143,6 +143,18 @@ class MeScreen extends StatelessWidget {
               ),
               Divider(height: 1, thickness: 1.5, color: c.line),
               _Setting(
+                title: 'Share usage and crashes',
+                trailing: Switch(
+                  value: profile.shareUsage,
+                  activeThumbColor: c.onText,
+                  activeTrackColor: c.on,
+                  onChanged: (on) => context.read<ProfileBloc>().add(
+                    ProfileShareUsageChanged(on: on),
+                  ),
+                ),
+              ),
+              Divider(height: 1, thickness: 1.5, color: c.line),
+              _Setting(
                 title: 'Privacy policy',
                 onTap: () => context.push(AppRoutes.privacy),
                 trailing: Text('Read', style: body(16, color: c.sub)),
@@ -153,7 +165,7 @@ class MeScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
           child: Text(
-            'Everything stays on this phone. If you delete the app, your days and clips are deleted too.',
+            'Your tasks, notes and clips stay on this phone. If you delete the app, your days and clips are deleted too.',
             textAlign: TextAlign.center,
             style: body(15, color: c.sub),
           ),

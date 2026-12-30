@@ -66,3 +66,12 @@ class ProfileRemindersSwitched extends ProfileEvent {
   @override
   List<Object?> get props => [on];
 }
+
+class ProfileShareUsageChanged extends ProfileEvent {
+  const ProfileShareUsageChanged({required this.on});
+
+  final bool on;
+
+  @override
+  List<Object?> get props => [on];
+}

@@ -47,7 +47,7 @@ MADE TO KEEP YOU GOING
 • A small coach who is always on your side
 
 PRIVATE BY DESIGN
-No account. No ads. Your habits, notes and clips stay on your phone and are never uploaded. If you delete the app, they are deleted too, so save the clips you love to your album.
+No account. No ads. Your habits, notes and clips stay on your phone and are never uploaded. The app only sends crash reports and simple usage numbers, and you can turn that off. If you delete the app, your clips are deleted too, so save the ones you love to your album.
 
 Good for a 100-day challenge, a morning routine, fitness, reading, study, practice, or any small thing you want to become good at.
 

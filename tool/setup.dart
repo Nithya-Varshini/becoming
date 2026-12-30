@@ -30,6 +30,7 @@ Future<void> main() async {
   _noBackup();
   _gradle();
   _signing();
+  _firebase();
   _resources(Directory('tool/res'), 'android/app/src/main/res');
   await _flutter(['pub', 'get']);
 
@@ -193,6 +194,83 @@ if (uploadKeyFile.exists()) {
 }
 ''');
   stdout.writeln('Prepared release signing');
+}
+
+/// Crash reports and simple usage numbers. Nothing is sent until the app has
+/// read the user's choice, and never the advertising id.
+void _firebase() {
+  // Kept out of git. The app's page in the Firebase console has it.
+  final config = File('tool/google-services.json');
+  if (!config.existsSync()) {
+    _stop(
+      'Download google-services.json from the Firebase project '
+      'becoming-habit-0a7f and put it in the tool folder.',
+    );
+  }
+  config.copySync('android/app/google-services.json');
+
+  _patch('android/settings.gradle.kts', 'com.google.gms.google-services', (
+    text,
+  ) {
+    const kotlin = 'id("org.jetbrains.kotlin.android")';
+    final line = text.split('\n').firstWhere(
+      (l) => l.contains(kotlin),
+      orElse: () => _stop('The Kotlin plugin is missing in settings.gradle.kts.'),
+    );
+    return text.replaceFirst(
+      line,
+      '${line.trimRight()}\n'
+      '    id("com.google.gms.google-services") version "4.6.0" apply false\n'
+      '    id("com.google.firebase.crashlytics") version "3.0.8" apply false',
+    );
+  });
+  _patch(
+    'android/app/build.gradle.kts',
+    'com.google.gms.google-services',
+    (text) => text.replaceFirst(
+      'id("com.android.application")',
+      'id("com.android.application")\n'
+          '    id("com.google.gms.google-services")\n'
+          '    id("com.google.firebase.crashlytics")',
+    ),
+  );
+  _patch(
+    'android/app/src/main/AndroidManifest.xml',
+    'firebase_analytics_collection_enabled',
+    (text) {
+      const off = [
+        'firebase_analytics_collection_enabled',
+        'firebase_crashlytics_collection_enabled',
+        'google_analytics_adid_collection_enabled',
+        'google_analytics_ssaid_collection_enabled',
+        'google_analytics_default_allow_ad_personalization_signals',
+      ];
+      const removed = [
+        'com.google.android.gms.permission.AD_ID',
+        'android.permission.ACCESS_ADSERVICES_AD_ID',
+        'android.permission.ACCESS_ADSERVICES_ATTRIBUTION',
+      ];
+      final settings = [
+        for (final name in off)
+          '        <meta-data android:name="$name" android:value="false" />\n',
+      ].join();
+      final permissions = [
+        for (final name in removed)
+          '    <uses-permission android:name="$name" tools:node="remove" />\n',
+      ].join();
+      return text
+          .replaceFirst('    <application', '$permissions\n    <application')
+          .replaceFirst('    </application>', '$settings    </application>');
+    },
+  );
+  stdout.writeln('Prepared Firebase');
+}
+
+/// Changes a file once: not when it already has [done] in it.
+void _patch(String path, String done, String Function(String text) change) {
+  final file = File(path);
+  final text = file.readAsStringSync();
+  if (!text.contains(done)) file.writeAsStringSync(change(text));
 }
 
 void _resources(Directory from, String to) {

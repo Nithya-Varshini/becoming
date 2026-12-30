@@ -13,6 +13,7 @@ import 'package:becoming/core/network/api_client.dart';
 import 'package:becoming/core/services/media_service.dart';
 import 'package:becoming/core/services/reminder_service.dart';
 import 'package:becoming/core/services/storage_service.dart';
+import 'package:becoming/core/services/usage_service.dart';
 import 'package:becoming/core/theme/app_colors.dart';
 import 'package:becoming/core/theme/app_theme.dart';
 import 'package:becoming/core/utils/day.dart';
@@ -165,6 +166,7 @@ void main() {
               storage: storage,
               media: media,
               reminders: ReminderService(),
+ usage: UsageService.off(),
               api: ApiClient(),
             ),
           ),
