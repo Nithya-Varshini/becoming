@@ -207,7 +207,10 @@ void _firebase() {
       'becoming-habit-0a7f and put it in the tool folder.',
     );
   }
-  config.copySync('android/app/google-services.json');
+  // Written, not copied: a running Gradle can block replacing the file.
+  File(
+    'android/app/google-services.json',
+  ).writeAsBytesSync(config.readAsBytesSync());
 
   _patch('android/settings.gradle.kts', 'com.google.gms.google-services', (
     text,
