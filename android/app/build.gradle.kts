@@ -59,3 +59,26 @@ android {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
+
+// becoming-signing
+val uploadKeyFile = rootProject.file("key.properties")
+if (uploadKeyFile.exists()) {
+    val uploadKey = uploadKeyFile.readLines()
+        .filter { "=" in it }
+        .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+    android {
+        signingConfigs {
+            create("upload") {
+                storeFile = file(uploadKey.getValue("storeFile"))
+                storePassword = uploadKey.getValue("storePassword")
+                keyAlias = uploadKey.getValue("keyAlias")
+                keyPassword = uploadKey.getValue("keyPassword")
+            }
+        }
+        buildTypes {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("upload")
+            }
+        }
+    }
+}

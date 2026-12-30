@@ -27,7 +27,9 @@ Future<void> main() async {
   own.forEach((path, text) => File(path).writeAsStringSync(text));
 
   _manifest();
+  _noBackup();
   _gradle();
+  _signing();
   _resources(Directory('tool/res'), 'android/app/src/main/res');
   await _flutter(['pub', 'get']);
 
@@ -97,6 +99,21 @@ void _manifest() {
   stdout.writeln('Added the permissions and reminders');
 }
 
+/// Days and clips stay on the phone, as the app and its privacy policy say, so
+/// Android must not copy them to Google Drive.
+void _noBackup() {
+  final file = File('android/app/src/main/AndroidManifest.xml');
+  final text = file.readAsStringSync();
+  if (text.contains('android:allowBackup')) return;
+  file.writeAsStringSync(
+    text.replaceFirst(
+      '<application',
+      '<application\n        android:allowBackup="false"',
+    ),
+  );
+  stdout.writeln('Turned off cloud backup');
+}
+
 void _gradle() {
   final kotlin = File('android/app/build.gradle.kts');
   final groovy = File('android/app/build.gradle');
@@ -138,6 +155,44 @@ dependencies {
 ''';
   file.writeAsStringSync('$text$extra');
   stdout.writeln('Prepared the Android build');
+}
+
+/// Signs release builds with the upload key named in android/key.properties.
+/// Without that file they keep the debug key, which Google Play refuses.
+void _signing() {
+  const marker = 'becoming-signing';
+  final file = File('android/app/build.gradle.kts');
+  if (!file.existsSync()) {
+    stdout.writeln('Release signing needs build.gradle.kts, so it was skipped');
+    return;
+  }
+  final text = file.readAsStringSync();
+  if (text.contains(marker)) return;
+  file.writeAsStringSync('''$text
+// $marker
+val uploadKeyFile = rootProject.file("key.properties")
+if (uploadKeyFile.exists()) {
+    val uploadKey = uploadKeyFile.readLines()
+        .filter { "=" in it }
+        .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+    android {
+        signingConfigs {
+            create("upload") {
+                storeFile = file(uploadKey.getValue("storeFile"))
+                storePassword = uploadKey.getValue("storePassword")
+                keyAlias = uploadKey.getValue("keyAlias")
+                keyPassword = uploadKey.getValue("keyPassword")
+            }
+        }
+        buildTypes {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("upload")
+            }
+        }
+    }
+}
+''');
+  stdout.writeln('Prepared release signing');
 }
 
 void _resources(Directory from, String to) {

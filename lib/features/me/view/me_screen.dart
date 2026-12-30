@@ -141,6 +141,12 @@ class MeScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              Divider(height: 1, thickness: 1.5, color: c.line),
+              _Setting(
+                title: 'Privacy policy',
+                onTap: () => context.push(AppRoutes.privacy),
+                trailing: Text('Read', style: body(16, color: c.sub)),
+              ),
             ],
           ),
         ),

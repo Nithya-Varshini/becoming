@@ -12,6 +12,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
+        android:allowBackup="false"
         android:label="Becoming"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

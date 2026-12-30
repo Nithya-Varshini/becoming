@@ -9,6 +9,7 @@ import '../features/home/view/all_done_screen.dart';
 import '../features/home/view/done_screen.dart';
 import '../features/home/view/home_screen.dart';
 import '../features/me/view/me_screen.dart';
+import '../features/me/view/privacy_screen.dart';
 import '../features/onboarding/view/goals_screen.dart';
 import '../features/onboarding/view/name_screen.dart';
 import '../features/onboarding/view/new_task_screen.dart';
@@ -59,6 +60,7 @@ abstract final class AppRoutes {
   static const recaps = '/recaps';
   static const recapAll = '/recaps/all';
   static const me = '/me';
+  static const privacy = '/me/privacy';
 
   /// Only in debug builds.
   static const avatars = '/debug/avatars';
@@ -127,6 +129,7 @@ GoRouter createRouter({required String start}) => GoRouter(
     _screen(AppRoutes.recapAll, (_) => const RecapPlayerScreen()),
     _screen('/recaps/task/:id', (s) => RecapPlayerScreen(taskId: _id(s))),
     _screen(AppRoutes.me, (_) => const MeScreen()),
+    _screen(AppRoutes.privacy, (_) => const PrivacyScreen()),
     if (kDebugMode) _screen(AppRoutes.avatars, (_) => const AvatarsScreen()),
   ],
   errorBuilder: (_, _) => const HomeScreen(),

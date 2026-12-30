@@ -62,3 +62,7 @@ Call `ApiClient` from the feature services (`tasks_service.dart`, `profile_servi
 Sign-in (there is no server), and editing or sharing a recap as one video.
 
 The font is Schibsted Grotesk, under the SIL Open Font License (`assets/fonts/OFL.txt`).
+
+## Release
+
+`store/CHECKLIST.md` has every step to Google Play, and `store/listing.md` the text. Pushing a tag such as `v1.0.0` builds the file on GitHub, and `tool/sign.dart` signs it on your computer.
