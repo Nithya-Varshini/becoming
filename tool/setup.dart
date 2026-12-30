@@ -61,7 +61,8 @@ void _manifest() {
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="29" />
+        android:maxSdkVersion="29"
+        tools:replace="android:maxSdkVersion" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 ''';
   const receivers = '''
@@ -81,6 +82,11 @@ void _manifest() {
         </receiver>
 ''';
 
+  // "tools:replace" settles a clash with the camera plugin's own limit.
+  text = text.replaceFirst(
+    '<manifest ',
+    '<manifest xmlns:tools="http://schemas.android.com/tools" ',
+  );
   text = text.replaceFirst('<application', '$permissions\n    <application');
   text = text.replaceFirst('</application>', '$receivers    </application>');
   text = text.replaceFirst(
