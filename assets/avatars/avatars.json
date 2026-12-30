@@ -1,0 +1,1959 @@
+{
+ "thumbs": {
+  "width": 700,
+  "height": 680,
+  "bodyMove": "breathe",
+  "phase": 1.3,
+  "foot": {
+   "centreX": 0.5317,
+   "y": 0.9858,
+   "width": 0.5795
+  },
+  "shadow": true,
+  "headband": {
+   "file": "thumbs_tail.webp",
+   "x": 0.75115,
+   "y": 0.21471,
+   "w": 0.24078,
+   "h": 0.24199,
+   "pivot": [
+    0.75239,
+    0.27406
+   ]
+  },
+  "base": {
+   "file": "thumbs.webp",
+   "x": 0.00922,
+   "y": 0.00949,
+   "w": 0.95161,
+   "h": 0.98221
+  },
+  "belts": {
+   "white": {
+    "file": "thumbs_belt_white.webp",
+    "x": 0.22581,
+    "y": 0.71056,
+    "w": 0.64401,
+    "h": 0.1637
+   },
+   "orange": {
+    "file": "thumbs_belt_orange.webp",
+    "x": 0.22581,
+    "y": 0.71056,
+    "w": 0.64401,
+    "h": 0.1637
+   },
+   "teal": {
+    "file": "thumbs_belt_teal.webp",
+    "x": 0.22581,
+    "y": 0.71056,
+    "w": 0.64401,
+    "h": 0.1637
+   },
+   "brown": {
+    "file": "thumbs_belt_brown.webp",
+    "x": 0.22581,
+    "y": 0.71056,
+    "w": 0.64401,
+    "h": 0.1637
+   },
+   "black": {
+    "file": "thumbs_belt_black.webp",
+    "x": 0.22581,
+    "y": 0.71056,
+    "w": 0.64401,
+    "h": 0.1637
+   }
+  },
+  "eyelids": {
+   "file": "thumbs_lid.webp",
+   "x": 0.30645,
+   "y": 0.27995,
+   "w": 0.42627,
+   "h": 0.19217
+  },
+  "extras": [
+   {
+    "file": "thumbs_star1.webp",
+    "x": 0.1106,
+    "y": 0.13879,
+    "w": 0.13018,
+    "h": 0.16489,
+    "move": "star",
+    "index": 1
+   }
+  ]
+ },
+ "wink": {
+  "width": 700,
+  "height": 667,
+  "bodyMove": "breathe",
+  "phase": 1.6,
+  "foot": {
+   "centreX": 0.4782,
+   "y": 0.9859,
+   "width": 0.5626
+  },
+  "shadow": true,
+  "base": {
+   "file": "wink.webp",
+   "x": 0.00895,
+   "y": 0.00939,
+   "w": 0.99105,
+   "h": 0.98239
+  },
+  "belts": {
+   "white": {
+    "file": "wink_belt_white.webp",
+    "x": 0.1868,
+    "y": 0.71596,
+    "w": 0.63199,
+    "h": 0.17488
+   },
+   "orange": {
+    "file": "wink_belt_orange.webp",
+    "x": 0.1868,
+    "y": 0.71596,
+    "w": 0.63199,
+    "h": 0.17488
+   },
+   "teal": {
+    "file": "wink_belt_teal.webp",
+    "x": 0.1868,
+    "y": 0.71596,
+    "w": 0.63199,
+    "h": 0.17488
+   },
+   "brown": {
+    "file": "wink_belt_brown.webp",
+    "x": 0.1868,
+    "y": 0.71596,
+    "w": 0.63199,
+    "h": 0.17488
+   },
+   "black": {
+    "file": "wink_belt_black.webp",
+    "x": 0.1868,
+    "y": 0.71596,
+    "w": 0.63199,
+    "h": 0.17488
+   }
+  },
+  "eyelids": {
+   "file": "wink_lid.webp",
+   "x": 0.31432,
+   "y": 0.31338,
+   "w": 0.15996,
+   "h": 0.17723
+  },
+  "extras": [
+   {
+    "file": "wink_line0.webp",
+    "x": 0.77517,
+    "y": 0.20775,
+    "w": 0.10403,
+    "h": 0.13732,
+    "move": "line",
+    "index": 0
+   }
+  ]
+ },
+ "drink": {
+  "width": 631,
+  "height": 700,
+  "bodyMove": "breathe",
+  "phase": 0.9,
+  "foot": {
+   "centreX": 0.4579,
+   "y": 0.9858,
+   "width": 0.6474
+  },
+  "shadow": true,
+  "headband": {
+   "file": "drink_tail.webp",
+   "x": 0.79868,
+   "y": 0.24911,
+   "w": 0.19079,
+   "h": 0.21945,
+   "pivot": [
+    0.80124,
+    0.29454
+   ]
+  },
+  "base": {
+   "file": "drink.webp",
+   "x": 0.01053,
+   "y": 0.00949,
+   "w": 0.85,
+   "h": 0.98221
+  },
+  "belts": {
+   "white": {
+    "file": "drink_belt_white.webp",
+    "x": 0.11053,
+    "y": 0.6987,
+    "w": 0.73816,
+    "h": 0.17438
+   },
+   "orange": {
+    "file": "drink_belt_orange.webp",
+    "x": 0.11053,
+    "y": 0.6987,
+    "w": 0.73816,
+    "h": 0.17438
+   },
+   "teal": {
+    "file": "drink_belt_teal.webp",
+    "x": 0.11053,
+    "y": 0.6987,
+    "w": 0.73816,
+    "h": 0.17438
+   },
+   "brown": {
+    "file": "drink_belt_brown.webp",
+    "x": 0.11053,
+    "y": 0.6987,
+    "w": 0.73816,
+    "h": 0.17438
+   },
+   "black": {
+    "file": "drink_belt_black.webp",
+    "x": 0.11053,
+    "y": 0.6987,
+    "w": 0.73816,
+    "h": 0.17438
+   }
+  },
+  "extras": []
+ },
+ "jog": {
+  "width": 700,
+  "height": 644,
+  "bodyMove": "jog",
+  "phase": 1.4,
+  "foot": {
+   "centreX": 0.2636,
+   "y": 0.9858,
+   "width": 0.1692
+  },
+  "shadow": true,
+  "headband": {
+   "file": "jog_tail.webp",
+   "x": 0.70087,
+   "y": 0.16489,
+   "w": 0.24782,
+   "h": 0.2242,
+   "pivot": [
+    0.70204,
+    0.24677
+   ]
+  },
+  "base": {
+   "file": "jog.webp",
+   "x": 0.00873,
+   "y": 0.00949,
+   "w": 0.90611,
+   "h": 0.98221
+  },
+  "belts": {
+   "white": {
+    "file": "jog_belt_white.webp",
+    "x": 0.23144,
+    "y": 0.63701,
+    "w": 0.54258,
+    "h": 0.18387
+   },
+   "orange": {
+    "file": "jog_belt_orange.webp",
+    "x": 0.23144,
+    "y": 0.63701,
+    "w": 0.54258,
+    "h": 0.18387
+   },
+   "teal": {
+    "file": "jog_belt_teal.webp",
+    "x": 0.23144,
+    "y": 0.63701,
+    "w": 0.54258,
+    "h": 0.18387
+   },
+   "brown": {
+    "file": "jog_belt_brown.webp",
+    "x": 0.23144,
+    "y": 0.63701,
+    "w": 0.54258,
+    "h": 0.18387
+   },
+   "black": {
+    "file": "jog_belt_black.webp",
+    "x": 0.23144,
+    "y": 0.63701,
+    "w": 0.54258,
+    "h": 0.18387
+   }
+  },
+  "eyelids": {
+   "file": "jog_lid.webp",
+   "x": 0.23362,
+   "y": 0.293,
+   "w": 0.3155,
+   "h": 0.17912
+  },
+  "extras": [
+   {
+    "file": "jog_dash.webp",
+    "x": 0.83952,
+    "y": 0.69632,
+    "w": 0.15393,
+    "h": 0.0949,
+    "move": "dash",
+    "index": 0
+   },
+   {
+    "file": "jog_sweat.webp",
+    "x": 0.09934,
+    "y": 0.17082,
+    "w": 0.1048,
+    "h": 0.13286,
+    "move": "sweat",
+    "index": 0
+   }
+  ]
+ },
+ "study": {
+  "width": 645,
+  "height": 700,
+  "bodyMove": "breathe",
+  "phase": 0.8,
+  "foot": {
+   "centreX": 0.4538,
+   "y": 0.9858,
+   "width": 0.5897
+  },
+  "shadow": true,
+  "headband": {
+   "file": "study_tail.webp",
+   "x": 0.7141,
+   "y": 0.20897,
+   "w": 0.27564,
+   "h": 0.23495,
+   "pivot": [
+    0.71548,
+    0.29874
+   ]
+  },
+  "base": {
+   "file": "study.webp",
+   "x": 0.01026,
+   "y": 0.00945,
+   "w": 0.89615,
+   "h": 0.98229
+  },
+  "belts": {
+   "white": {
+    "file": "study_belt_white.webp",
+    "x": 0.73205,
+    "y": 0.72019,
+    "w": 0.16282,
+    "h": 0.12279
+   },
+   "orange": {
+    "file": "study_belt_orange.webp",
+    "x": 0.73205,
+    "y": 0.72019,
+    "w": 0.16282,
+    "h": 0.12279
+   },
+   "teal": {
+    "file": "study_belt_teal.webp",
+    "x": 0.73205,
+    "y": 0.72019,
+    "w": 0.16282,
+    "h": 0.12279
+   },
+   "brown": {
+    "file": "study_belt_brown.webp",
+    "x": 0.73205,
+    "y": 0.72019,
+    "w": 0.16282,
+    "h": 0.12279
+   },
+   "black": {
+    "file": "study_belt_black.webp",
+    "x": 0.73205,
+    "y": 0.72019,
+    "w": 0.16282,
+    "h": 0.12279
+   }
+  },
+  "extras": [
+   {
+    "file": "study_bulb.webp",
+    "x": 0.02179,
+    "y": 0.07084,
+    "w": 0.17692,
+    "h": 0.2314,
+    "move": "bulb",
+    "index": 0
+   }
+  ]
+ },
+ "sleep": {
+  "width": 700,
+  "height": 581,
+  "bodyMove": "snore",
+  "phase": 1.0,
+  "foot": {
+   "centreX": 0.5496,
+   "y": 0.9852,
+   "width": 0.4652
+  },
+  "shadow": false,
+  "base": {
+   "file": "sleep.webp",
+   "x": 0.00818,
+   "y": 0.10222,
+   "w": 0.98466,
+   "h": 0.88916
+  },
+  "belts": {
+   "white": {
+    "file": "sleep_belt_white.webp",
+    "x": 0.58896,
+    "y": 0.35591,
+    "w": 0.2454,
+    "h": 0.4532
+   },
+   "orange": {
+    "file": "sleep_belt_orange.webp",
+    "x": 0.58896,
+    "y": 0.35591,
+    "w": 0.2454,
+    "h": 0.4532
+   },
+   "teal": {
+    "file": "sleep_belt_teal.webp",
+    "x": 0.58896,
+    "y": 0.35591,
+    "w": 0.2454,
+    "h": 0.4532
+   },
+   "brown": {
+    "file": "sleep_belt_brown.webp",
+    "x": 0.58896,
+    "y": 0.35591,
+    "w": 0.2454,
+    "h": 0.4532
+   },
+   "black": {
+    "file": "sleep_belt_black.webp",
+    "x": 0.58896,
+    "y": 0.35591,
+    "w": 0.2454,
+    "h": 0.4532
+   }
+  },
+  "extras": [
+   {
+    "file": "sleep_zed0.webp",
+    "x": 0.59816,
+    "y": 0.11207,
+    "w": 0.06748,
+    "h": 0.08128,
+    "move": "zed",
+    "index": 0
+   },
+   {
+    "file": "sleep_zed1.webp",
+    "x": 0.67689,
+    "y": 0.00985,
+    "w": 0.08589,
+    "h": 0.09975,
+    "move": "zed",
+    "index": 1
+   }
+  ]
+ },
+ "sad": {
+  "width": 601,
+  "height": 700,
+  "bodyMove": "sob",
+  "phase": 0.6,
+  "foot": {
+   "centreX": 0.4788,
+   "y": 0.9859,
+   "width": 0.5226
+  },
+  "shadow": true,
+  "base": {
+   "file": "sad.webp",
+   "x": 0.01094,
+   "y": 0.13514,
+   "w": 0.87141,
+   "h": 0.85664
+  },
+  "belts": {
+   "white": {
+    "file": "sad_belt_white.webp",
+    "x": 0.171,
+    "y": 0.71563,
+    "w": 0.67989,
+    "h": 0.17861
+   },
+   "orange": {
+    "file": "sad_belt_orange.webp",
+    "x": 0.171,
+    "y": 0.71563,
+    "w": 0.67989,
+    "h": 0.17861
+   },
+   "teal": {
+    "file": "sad_belt_teal.webp",
+    "x": 0.171,
+    "y": 0.71563,
+    "w": 0.67989,
+    "h": 0.17861
+   },
+   "brown": {
+    "file": "sad_belt_brown.webp",
+    "x": 0.171,
+    "y": 0.71563,
+    "w": 0.67989,
+    "h": 0.17861
+   },
+   "black": {
+    "file": "sad_belt_black.webp",
+    "x": 0.171,
+    "y": 0.71563,
+    "w": 0.67989,
+    "h": 0.17861
+   }
+  },
+  "extras": [
+   {
+    "file": "sad_cloud.webp",
+    "x": 0.62517,
+    "y": 0.0094,
+    "w": 0.36525,
+    "h": 0.18214,
+    "move": "cloud",
+    "index": 0
+   },
+   {
+    "file": "sad_drop0.webp",
+    "x": 0.68536,
+    "y": 0.18214,
+    "w": 0.1751,
+    "h": 0.13631,
+    "move": "drop",
+    "index": 0
+   },
+   {
+    "file": "sad_drop1.webp",
+    "x": 0.72367,
+    "y": 0.18919,
+    "w": 0.18878,
+    "h": 0.10693,
+    "move": "drop",
+    "index": 1
+   }
+  ]
+ },
+ "happy": {
+  "width": 700,
+  "height": 663,
+  "bodyMove": "hop",
+  "phase": 0.2,
+  "foot": {
+   "centreX": 0.4672,
+   "y": 0.9846,
+   "width": 0.7112
+  },
+  "shadow": true,
+  "headband": {
+   "file": "happy_tail.webp",
+   "x": 0.70388,
+   "y": 0.11538,
+   "w": 0.28762,
+   "h": 0.22051,
+   "pivot": [
+    0.70518,
+    0.26542
+   ]
+  },
+  "base": {
+   "file": "happy.webp",
+   "x": 0.00971,
+   "y": 0.01026,
+   "w": 0.97816,
+   "h": 0.98077
+  },
+  "belts": {
+   "white": {
+    "file": "happy_belt_white.webp",
+    "x": 0.16869,
+    "y": 0.69359,
+    "w": 0.63956,
+    "h": 0.11795
+   },
+   "orange": {
+    "file": "happy_belt_orange.webp",
+    "x": 0.16869,
+    "y": 0.69359,
+    "w": 0.63956,
+    "h": 0.11795
+   },
+   "teal": {
+    "file": "happy_belt_teal.webp",
+    "x": 0.16869,
+    "y": 0.69359,
+    "w": 0.63956,
+    "h": 0.11795
+   },
+   "brown": {
+    "file": "happy_belt_brown.webp",
+    "x": 0.16869,
+    "y": 0.69359,
+    "w": 0.63956,
+    "h": 0.11795
+   },
+   "black": {
+    "file": "happy_belt_black.webp",
+    "x": 0.16869,
+    "y": 0.69359,
+    "w": 0.63956,
+    "h": 0.11795
+   }
+  },
+  "extras": [
+   {
+    "file": "happy_star0.webp",
+    "x": 0.8665,
+    "y": 0.60641,
+    "w": 0.09102,
+    "h": 0.11538,
+    "move": "star",
+    "index": 0
+   },
+   {
+    "file": "happy_star1.webp",
+    "x": 0.02063,
+    "y": 0.5859,
+    "w": 0.08859,
+    "h": 0.11538,
+    "move": "star",
+    "index": 1
+   },
+   {
+    "file": "happy_star2.webp",
+    "x": 0.1165,
+    "y": 0.07308,
+    "w": 0.13107,
+    "h": 0.16667,
+    "move": "star",
+    "index": 2
+   }
+  ]
+ },
+ "excited": {
+  "width": 623,
+  "height": 700,
+  "bodyMove": "bounce",
+  "phase": 1.1,
+  "foot": {
+   "centreX": 0.4842,
+   "y": 0.9847,
+   "width": 0.6464
+  },
+  "shadow": true,
+  "headband": {
+   "file": "excited_tail.webp",
+   "x": 0.74802,
+   "y": 0.24178,
+   "w": 0.24274,
+   "h": 0.21831,
+   "pivot": [
+    0.74944,
+    0.33572
+   ]
+  },
+  "base": {
+   "file": "excited.webp",
+   "x": 0.04222,
+   "y": 0.00939,
+   "w": 0.88391,
+   "h": 0.98239
+  },
+  "belts": {
+   "white": {
+    "file": "excited_belt_white.webp",
+    "x": 0.1372,
+    "y": 0.73239,
+    "w": 0.72691,
+    "h": 0.14789
+   },
+   "orange": {
+    "file": "excited_belt_orange.webp",
+    "x": 0.1372,
+    "y": 0.73239,
+    "w": 0.72691,
+    "h": 0.14789
+   },
+   "teal": {
+    "file": "excited_belt_teal.webp",
+    "x": 0.1372,
+    "y": 0.73239,
+    "w": 0.72691,
+    "h": 0.14789
+   },
+   "brown": {
+    "file": "excited_belt_brown.webp",
+    "x": 0.1372,
+    "y": 0.73239,
+    "w": 0.72691,
+    "h": 0.14789
+   },
+   "black": {
+    "file": "excited_belt_black.webp",
+    "x": 0.1372,
+    "y": 0.73239,
+    "w": 0.72691,
+    "h": 0.14789
+   }
+  },
+  "extras": [
+   {
+    "file": "excited_star0.webp",
+    "x": 0.75858,
+    "y": 0.09859,
+    "w": 0.11346,
+    "h": 0.12559,
+    "move": "star",
+    "index": 0
+   },
+   {
+    "file": "excited_star1.webp",
+    "x": 0.01055,
+    "y": 0.25235,
+    "w": 0.10686,
+    "h": 0.11385,
+    "move": "star",
+    "index": 1
+   },
+   {
+    "file": "excited_star2.webp",
+    "x": 0.07124,
+    "y": 0.07981,
+    "w": 0.15303,
+    "h": 0.17136,
+    "move": "star",
+    "index": 2
+   }
+  ]
+ },
+ "build": {
+  "width": 689,
+  "height": 700,
+  "bodyMove": "breathe",
+  "phase": 0.1,
+  "foot": {
+   "centreX": 0.7048,
+   "y": 0.9861,
+   "width": 0.3955
+  },
+  "shadow": true,
+  "base": {
+   "file": "build.webp",
+   "x": 0.00939,
+   "y": 0.00924,
+   "w": 0.98239,
+   "h": 0.98268
+  },
+  "belts": {
+   "white": {
+    "file": "build_belt_white.webp",
+    "x": 0.11972,
+    "y": 0.64203,
+    "w": 0.58685,
+    "h": 0.1097
+   },
+   "orange": {
+    "file": "build_belt_orange.webp",
+    "x": 0.11972,
+    "y": 0.64203,
+    "w": 0.58685,
+    "h": 0.1097
+   },
+   "teal": {
+    "file": "build_belt_teal.webp",
+    "x": 0.11972,
+    "y": 0.64203,
+    "w": 0.58685,
+    "h": 0.1097
+   },
+   "brown": {
+    "file": "build_belt_brown.webp",
+    "x": 0.11972,
+    "y": 0.64203,
+    "w": 0.58685,
+    "h": 0.1097
+   },
+   "black": {
+    "file": "build_belt_black.webp",
+    "x": 0.11972,
+    "y": 0.64203,
+    "w": 0.58685,
+    "h": 0.1097
+   }
+  },
+  "eyelids": {
+   "file": "build_lid.webp",
+   "x": 0.33099,
+   "y": 0.35219,
+   "w": 0.3392,
+   "h": 0.15012
+  },
+  "extras": [
+   {
+    "file": "build_still.webp",
+    "x": 0.26291,
+    "y": 0.86952,
+    "w": 0.21244,
+    "h": 0.11547,
+    "move": "still",
+    "index": 0
+   }
+  ]
+ },
+ "think": {
+  "width": 657,
+  "height": 700,
+  "bodyMove": "tilt",
+  "phase": 1.5,
+  "foot": {
+   "centreX": 0.4785,
+   "y": 0.9853,
+   "width": 0.6206
+  },
+  "shadow": true,
+  "headband": {
+   "file": "think_tail.webp",
+   "x": 0.70535,
+   "y": 0.20808,
+   "w": 0.28553,
+   "h": 0.26438,
+   "pivot": [
+    0.70744,
+    0.32207
+   ]
+  },
+  "base": {
+   "file": "think.webp",
+   "x": 0.06519,
+   "y": 0.00979,
+   "w": 0.87484,
+   "h": 0.98164
+  },
+  "belts": {
+   "white": {
+    "file": "think_belt_white.webp",
+    "x": 0.14602,
+    "y": 0.70991,
+    "w": 0.69492,
+    "h": 0.15912
+   },
+   "orange": {
+    "file": "think_belt_orange.webp",
+    "x": 0.14602,
+    "y": 0.70991,
+    "w": 0.69492,
+    "h": 0.15912
+   },
+   "teal": {
+    "file": "think_belt_teal.webp",
+    "x": 0.14602,
+    "y": 0.70991,
+    "w": 0.69492,
+    "h": 0.15912
+   },
+   "brown": {
+    "file": "think_belt_brown.webp",
+    "x": 0.14602,
+    "y": 0.70991,
+    "w": 0.69492,
+    "h": 0.15912
+   },
+   "black": {
+    "file": "think_belt_black.webp",
+    "x": 0.14602,
+    "y": 0.70991,
+    "w": 0.69492,
+    "h": 0.15912
+   }
+  },
+  "eyelids": {
+   "file": "think_lid.webp",
+   "x": 0.23598,
+   "y": 0.28519,
+   "w": 0.41721,
+   "h": 0.18237
+  },
+  "extras": [
+   {
+    "file": "think_ask.webp",
+    "x": 0.01043,
+    "y": 0.01714,
+    "w": 0.16428,
+    "h": 0.23501,
+    "move": "ask",
+    "index": 0
+   }
+  ]
+ },
+ "party": {
+  "width": 700,
+  "height": 639,
+  "bodyMove": "hop",
+  "phase": 1.6,
+  "foot": {
+   "centreX": 0.6543,
+   "y": 0.9861,
+   "width": 0.1247
+  },
+  "shadow": true,
+  "base": {
+   "file": "party.webp",
+   "x": 0.09937,
+   "y": 0.00927,
+   "w": 0.89323,
+   "h": 0.98262
+  },
+  "belts": {
+   "white": {
+    "file": "party_belt_white.webp",
+    "x": 0.26216,
+    "y": 0.69409,
+    "w": 0.50211,
+    "h": 0.07068
+   },
+   "orange": {
+    "file": "party_belt_orange.webp",
+    "x": 0.26216,
+    "y": 0.69409,
+    "w": 0.50211,
+    "h": 0.07068
+   },
+   "teal": {
+    "file": "party_belt_teal.webp",
+    "x": 0.26216,
+    "y": 0.69409,
+    "w": 0.50211,
+    "h": 0.07068
+   },
+   "brown": {
+    "file": "party_belt_brown.webp",
+    "x": 0.26216,
+    "y": 0.69409,
+    "w": 0.50211,
+    "h": 0.07068
+   },
+   "black": {
+    "file": "party_belt_black.webp",
+    "x": 0.26216,
+    "y": 0.69409,
+    "w": 0.50211,
+    "h": 0.07068
+   }
+  },
+  "extras": [
+   {
+    "file": "party_fall0.webp",
+    "x": 0.01586,
+    "y": 0.07532,
+    "w": 0.9482,
+    "h": 0.58864,
+    "move": "fall",
+    "index": 0
+   },
+   {
+    "file": "party_fall1.webp",
+    "x": 0.04017,
+    "y": 0.10776,
+    "w": 0.94715,
+    "h": 0.64079,
+    "move": "fall",
+    "index": 1
+   },
+   {
+    "file": "party_fall2.webp",
+    "x": 0.00846,
+    "y": 0.04635,
+    "w": 0.79281,
+    "h": 0.54461,
+    "move": "fall",
+    "index": 2
+   }
+  ]
+ },
+ "love": {
+  "width": 641,
+  "height": 700,
+  "bodyMove": "breathe",
+  "phase": 1.3,
+  "foot": {
+   "centreX": 0.4888,
+   "y": 0.9855,
+   "width": 0.6161
+  },
+  "shadow": true,
+  "headband": {
+   "file": "love_tail.webp",
+   "x": 0.7942,
+   "y": 0.22947,
+   "w": 0.19657,
+   "h": 0.21981,
+   "pivot": [
+    0.79606,
+    0.27459
+   ]
+  },
+  "base": {
+   "file": "love.webp",
+   "x": 0.05409,
+   "y": 0.00966,
+   "w": 0.86675,
+   "h": 0.98188
+  },
+  "belts": {
+   "white": {
+    "file": "love_belt_white.webp",
+    "x": 0.15699,
+    "y": 0.72585,
+    "w": 0.69393,
+    "h": 0.14855
+   },
+   "orange": {
+    "file": "love_belt_orange.webp",
+    "x": 0.15699,
+    "y": 0.72585,
+    "w": 0.69393,
+    "h": 0.14855
+   },
+   "teal": {
+    "file": "love_belt_teal.webp",
+    "x": 0.15699,
+    "y": 0.72585,
+    "w": 0.69393,
+    "h": 0.14855
+   },
+   "brown": {
+    "file": "love_belt_brown.webp",
+    "x": 0.15699,
+    "y": 0.72585,
+    "w": 0.69393,
+    "h": 0.14855
+   },
+   "black": {
+    "file": "love_belt_black.webp",
+    "x": 0.15699,
+    "y": 0.72585,
+    "w": 0.69393,
+    "h": 0.14855
+   }
+  },
+  "extras": [
+   {
+    "file": "love_heart0.webp",
+    "x": 0.75462,
+    "y": 0.06884,
+    "w": 0.14116,
+    "h": 0.12681,
+    "move": "heart",
+    "index": 0
+   },
+   {
+    "file": "love_heart1.webp",
+    "x": 0.05013,
+    "y": 0.10749,
+    "w": 0.14908,
+    "h": 0.13527,
+    "move": "heart",
+    "index": 1
+   },
+   {
+    "file": "love_heart2.webp",
+    "x": 0.01055,
+    "y": 0.30676,
+    "w": 0.10554,
+    "h": 0.09783,
+    "move": "heart",
+    "index": 2
+   }
+  ]
+ },
+ "eat": {
+  "width": 673,
+  "height": 700,
+  "bodyMove": "breathe",
+  "phase": 0.8,
+  "foot": {
+   "centreX": 0.4592,
+   "y": 0.9848,
+   "width": 0.8103
+  },
+  "shadow": true,
+  "base": {
+   "file": "eat.webp",
+   "x": 0.01054,
+   "y": 0.01013,
+   "w": 0.98024,
+   "h": 0.98101
+  },
+  "extras": []
+ },
+ "angry": {
+  "width": 700,
+  "height": 693,
+  "bodyMove": "shake",
+  "phase": 0.1,
+  "foot": {
+   "centreX": 0.5006,
+   "y": 0.9849,
+   "width": 0.5839
+  },
+  "shadow": true,
+  "headband": {
+   "file": "angry_tail.webp",
+   "x": 0.76025,
+   "y": 0.23588,
+   "w": 0.21242,
+   "h": 0.22836,
+   "pivot": [
+    0.76201,
+    0.28877
+   ]
+  },
+  "base": {
+   "file": "angry.webp",
+   "x": 0.00994,
+   "y": 0.01004,
+   "w": 0.98137,
+   "h": 0.98118
+  },
+  "belts": {
+   "white": {
+    "file": "angry_belt_white.webp",
+    "x": 0.19006,
+    "y": 0.71644,
+    "w": 0.65839,
+    "h": 0.15809
+   },
+   "orange": {
+    "file": "angry_belt_orange.webp",
+    "x": 0.19006,
+    "y": 0.71644,
+    "w": 0.65839,
+    "h": 0.15809
+   },
+   "teal": {
+    "file": "angry_belt_teal.webp",
+    "x": 0.19006,
+    "y": 0.71644,
+    "w": 0.65839,
+    "h": 0.15809
+   },
+   "brown": {
+    "file": "angry_belt_brown.webp",
+    "x": 0.19006,
+    "y": 0.71644,
+    "w": 0.65839,
+    "h": 0.15809
+   },
+   "black": {
+    "file": "angry_belt_black.webp",
+    "x": 0.19006,
+    "y": 0.71644,
+    "w": 0.65839,
+    "h": 0.15809
+   }
+  },
+  "extras": [
+   {
+    "file": "angry_puff0.webp",
+    "x": 0.08944,
+    "y": 0.07779,
+    "w": 0.15776,
+    "h": 0.1606,
+    "move": "puff",
+    "index": 0
+   },
+   {
+    "file": "angry_puff1.webp",
+    "x": 0.73665,
+    "y": 0.05521,
+    "w": 0.16522,
+    "h": 0.16688,
+    "move": "puff",
+    "index": 1
+   }
+  ]
+ },
+ "cook": {
+  "width": 700,
+  "height": 560,
+  "bodyMove": "breathe",
+  "phase": 0.3,
+  "foot": {
+   "centreX": 0.4098,
+   "y": 0.9857,
+   "width": 0.3903
+  },
+  "shadow": true,
+  "base": {
+   "file": "cook.webp",
+   "x": 0.00763,
+   "y": 0.00955,
+   "w": 0.98569,
+   "h": 0.9821
+  },
+  "belts": {
+   "white": {
+    "file": "cook_belt_white.webp",
+    "x": 0.18989,
+    "y": 0.72673,
+    "w": 0.33015,
+    "h": 0.14558
+   },
+   "orange": {
+    "file": "cook_belt_orange.webp",
+    "x": 0.18989,
+    "y": 0.72673,
+    "w": 0.33015,
+    "h": 0.14558
+   },
+   "teal": {
+    "file": "cook_belt_teal.webp",
+    "x": 0.18989,
+    "y": 0.72673,
+    "w": 0.33015,
+    "h": 0.14558
+   },
+   "brown": {
+    "file": "cook_belt_brown.webp",
+    "x": 0.18989,
+    "y": 0.72673,
+    "w": 0.33015,
+    "h": 0.14558
+   },
+   "black": {
+    "file": "cook_belt_black.webp",
+    "x": 0.18989,
+    "y": 0.72673,
+    "w": 0.33015,
+    "h": 0.14558
+   }
+  },
+  "eyelids": {
+   "file": "cook_lid.webp",
+   "x": 0.29008,
+   "y": 0.35322,
+   "w": 0.28721,
+   "h": 0.15871
+  },
+  "extras": [
+   {
+    "file": "cook_egg.webp",
+    "x": 0.7376,
+    "y": 0.29117,
+    "w": 0.21374,
+    "h": 0.18854,
+    "move": "egg",
+    "index": 0
+   }
+  ]
+ },
+ "shock": {
+  "width": 609,
+  "height": 700,
+  "bodyMove": "shake",
+  "phase": 0.9,
+  "foot": {
+   "centreX": 0.4573,
+   "y": 0.9854,
+   "width": 0.6541
+  },
+  "shadow": true,
+  "headband": {
+   "file": "shock_tail.webp",
+   "x": 0.7409,
+   "y": 0.22655,
+   "w": 0.2493,
+   "h": 0.24604,
+   "pivot": [
+    0.74342,
+    0.30544
+   ]
+  },
+  "base": {
+   "file": "shock.webp",
+   "x": 0.0112,
+   "y": 0.00974,
+   "w": 0.88936,
+   "h": 0.98173
+  },
+  "belts": {
+   "white": {
+    "file": "shock_belt_white.webp",
+    "x": 0.10784,
+    "y": 0.72107,
+    "w": 0.7381,
+    "h": 0.14738
+   },
+   "orange": {
+    "file": "shock_belt_orange.webp",
+    "x": 0.10784,
+    "y": 0.72107,
+    "w": 0.7381,
+    "h": 0.14738
+   },
+   "teal": {
+    "file": "shock_belt_teal.webp",
+    "x": 0.10784,
+    "y": 0.72107,
+    "w": 0.7381,
+    "h": 0.14738
+   },
+   "brown": {
+    "file": "shock_belt_brown.webp",
+    "x": 0.10784,
+    "y": 0.72107,
+    "w": 0.7381,
+    "h": 0.14738
+   },
+   "black": {
+    "file": "shock_belt_black.webp",
+    "x": 0.10784,
+    "y": 0.72107,
+    "w": 0.7381,
+    "h": 0.14738
+   }
+  },
+  "extras": [
+   {
+    "file": "shock_bang.webp",
+    "x": 0.01541,
+    "y": 0.06456,
+    "w": 0.11905,
+    "h": 0.21924,
+    "move": "bang",
+    "index": 0
+   },
+   {
+    "file": "shock_line0.webp",
+    "x": 0.69608,
+    "y": 0.0877,
+    "w": 0.14846,
+    "h": 0.14251,
+    "move": "line",
+    "index": 0
+   }
+  ]
+ },
+ "dance": {
+  "width": 672,
+  "height": 700,
+  "bodyMove": "sway",
+  "phase": 1.4,
+  "foot": {
+   "centreX": 0.5292,
+   "y": 0.9857,
+   "width": 0.4938
+  },
+  "shadow": true,
+  "base": {
+   "file": "dance.webp",
+   "x": 0.04478,
+   "y": 0.00956,
+   "w": 0.94652,
+   "h": 0.98208
+  },
+  "belts": {
+   "white": {
+    "file": "dance_belt_white.webp",
+    "x": 0.20896,
+    "y": 0.67384,
+    "w": 0.58582,
+    "h": 0.12067
+   },
+   "orange": {
+    "file": "dance_belt_orange.webp",
+    "x": 0.20896,
+    "y": 0.67384,
+    "w": 0.58582,
+    "h": 0.12067
+   },
+   "teal": {
+    "file": "dance_belt_teal.webp",
+    "x": 0.20896,
+    "y": 0.67384,
+    "w": 0.58582,
+    "h": 0.12067
+   },
+   "brown": {
+    "file": "dance_belt_brown.webp",
+    "x": 0.20896,
+    "y": 0.67384,
+    "w": 0.58582,
+    "h": 0.12067
+   },
+   "black": {
+    "file": "dance_belt_black.webp",
+    "x": 0.20896,
+    "y": 0.67384,
+    "w": 0.58582,
+    "h": 0.12067
+   }
+  },
+  "extras": [
+   {
+    "file": "dance_lines.webp",
+    "x": 0.83458,
+    "y": 0.76344,
+    "w": 0.07214,
+    "h": 0.10514,
+    "move": "still",
+    "index": 0
+   },
+   {
+    "file": "dance_note0.webp",
+    "x": 0.81219,
+    "y": 0.07168,
+    "w": 0.13557,
+    "h": 0.14934,
+    "move": "note",
+    "index": 0
+   },
+   {
+    "file": "dance_note1.webp",
+    "x": 0.10323,
+    "y": 0.1147,
+    "w": 0.09328,
+    "h": 0.14217,
+    "move": "note",
+    "index": 1
+   },
+   {
+    "file": "dance_note2.webp",
+    "x": 0.00995,
+    "y": 0.64038,
+    "w": 0.13308,
+    "h": 0.16129,
+    "move": "note",
+    "index": 2
+   }
+  ]
+ },
+ "wave": {
+  "width": 700,
+  "height": 651,
+  "bodyMove": "breathe",
+  "phase": 1.0,
+  "foot": {
+   "centreX": 0.5561,
+   "y": 0.9851,
+   "width": 0.541
+  },
+  "shadow": true,
+  "headband": {
+   "file": "wave_tail.webp",
+   "x": 0.77341,
+   "y": 0.22733,
+   "w": 0.2185,
+   "h": 0.22484,
+   "pivot": [
+    0.77534,
+    0.27909
+   ]
+  },
+  "base": {
+   "file": "wave.webp",
+   "x": 0.16879,
+   "y": 0.00994,
+   "w": 0.79653,
+   "h": 0.98137
+  },
+  "belts": {
+   "white": {
+    "file": "wave_belt_white.webp",
+    "x": 0.2659,
+    "y": 0.71801,
+    "w": 0.60578,
+    "h": 0.14783
+   },
+   "orange": {
+    "file": "wave_belt_orange.webp",
+    "x": 0.2659,
+    "y": 0.71801,
+    "w": 0.60578,
+    "h": 0.14783
+   },
+   "teal": {
+    "file": "wave_belt_teal.webp",
+    "x": 0.2659,
+    "y": 0.71801,
+    "w": 0.60578,
+    "h": 0.14783
+   },
+   "brown": {
+    "file": "wave_belt_brown.webp",
+    "x": 0.2659,
+    "y": 0.71801,
+    "w": 0.60578,
+    "h": 0.14783
+   },
+   "black": {
+    "file": "wave_belt_black.webp",
+    "x": 0.2659,
+    "y": 0.71801,
+    "w": 0.60578,
+    "h": 0.14783
+   }
+  },
+  "eyelids": {
+   "file": "wave_lid.webp",
+   "x": 0.37457,
+   "y": 0.28696,
+   "w": 0.3341,
+   "h": 0.17019
+  },
+  "arm": {
+   "file": "wave_arm.webp",
+   "x": 0.06821,
+   "y": 0.30311,
+   "w": 0.23237,
+   "h": 0.32422,
+   "pivot": [
+    0.28208,
+    0.49441
+   ],
+   "mirrored": false
+  },
+  "extras": [
+   {
+    "file": "wave_line0.webp",
+    "x": 0.00925,
+    "y": 0.23727,
+    "w": 0.24509,
+    "h": 0.28075,
+    "move": "line",
+    "index": 0
+   }
+  ]
+ },
+ "m_hello": {
+  "width": 386,
+  "height": 437,
+  "bodyMove": "breathe",
+  "phase": 0.5,
+  "foot": {
+   "centreX": 0.4935,
+   "y": 0.9725,
+   "width": 0.6503
+  },
+  "shadow": true,
+  "base": {
+   "file": "m_hello.webp",
+   "x": 0.02073,
+   "y": 0.01831,
+   "w": 0.87565,
+   "h": 0.96568
+  },
+  "belts": {
+   "white": {
+    "file": "m_hello_belt_white.webp",
+    "x": 0.16062,
+    "y": 0.6865,
+    "w": 0.48187,
+    "h": 0.15789
+   },
+   "orange": {
+    "file": "m_hello_belt_orange.webp",
+    "x": 0.16062,
+    "y": 0.6865,
+    "w": 0.48187,
+    "h": 0.15789
+   },
+   "teal": {
+    "file": "m_hello_belt_teal.webp",
+    "x": 0.16062,
+    "y": 0.6865,
+    "w": 0.48187,
+    "h": 0.15789
+   },
+   "brown": {
+    "file": "m_hello_belt_brown.webp",
+    "x": 0.16062,
+    "y": 0.6865,
+    "w": 0.48187,
+    "h": 0.15789
+   },
+   "black": {
+    "file": "m_hello_belt_black.webp",
+    "x": 0.16062,
+    "y": 0.6865,
+    "w": 0.48187,
+    "h": 0.15789
+   }
+  },
+  "eyelids": {
+   "file": "m_hello_lid.webp",
+   "x": 0.2487,
+   "y": 0.30664,
+   "w": 0.48446,
+   "h": 0.19222
+  },
+  "arm": {
+   "file": "m_hello_arm.webp",
+   "x": 0.76166,
+   "y": 0.34783,
+   "w": 0.22021,
+   "h": 0.32723,
+   "pivot": [
+    0.79016,
+    0.59497
+   ],
+   "mirrored": true
+  },
+  "extras": [
+   {
+    "file": "m_hello_line0.webp",
+    "x": 0.76425,
+    "y": 0.12586,
+    "w": 0.18135,
+    "h": 0.16018,
+    "move": "line",
+    "index": 0
+   }
+  ]
+ },
+ "m_peek": {
+  "width": 268,
+  "height": 410,
+  "bodyMove": "peek",
+  "phase": 1.3,
+  "foot": {
+   "centreX": 0.722,
+   "y": 0.9707,
+   "width": 0.3769
+  },
+  "shadow": false,
+  "base": {
+   "file": "m_peek.webp",
+   "x": 0.02985,
+   "y": 0.01463,
+   "w": 0.94403,
+   "h": 0.97073
+  },
+  "eyelids": {
+   "file": "m_peek_lid.webp",
+   "x": 0.42537,
+   "y": 0.42195,
+   "w": 0.29478,
+   "h": 0.20244
+  },
+  "extras": []
+ },
+ "m_tired": {
+  "width": 465,
+  "height": 375,
+  "bodyMove": "snore",
+  "phase": 0.9,
+  "foot": {
+   "centreX": 0.5452,
+   "y": 0.968,
+   "width": 0.8581
+  },
+  "shadow": true,
+  "base": {
+   "file": "m_tired.webp",
+   "x": 0.0172,
+   "y": 0.30667,
+   "w": 0.96774,
+   "h": 0.67467
+  },
+  "belts": {
+   "white": {
+    "file": "m_tired_belt_white.webp",
+    "x": 0.69462,
+    "y": 0.33333,
+    "w": 0.08387,
+    "h": 0.58667
+   },
+   "orange": {
+    "file": "m_tired_belt_orange.webp",
+    "x": 0.69462,
+    "y": 0.33333,
+    "w": 0.08387,
+    "h": 0.58667
+   },
+   "teal": {
+    "file": "m_tired_belt_teal.webp",
+    "x": 0.69462,
+    "y": 0.33333,
+    "w": 0.08387,
+    "h": 0.58667
+   },
+   "brown": {
+    "file": "m_tired_belt_brown.webp",
+    "x": 0.69462,
+    "y": 0.33333,
+    "w": 0.08387,
+    "h": 0.58667
+   },
+   "black": {
+    "file": "m_tired_belt_black.webp",
+    "x": 0.69462,
+    "y": 0.33333,
+    "w": 0.08387,
+    "h": 0.58667
+   }
+  },
+  "extras": [
+   {
+    "file": "m_tired_zed0.webp",
+    "x": 0.3957,
+    "y": 0.16267,
+    "w": 0.07957,
+    "h": 0.09867,
+    "move": "zed",
+    "index": 0
+   },
+   {
+    "file": "m_tired_zed1.webp",
+    "x": 0.46237,
+    "y": 0.02133,
+    "w": 0.10753,
+    "h": 0.13867,
+    "move": "zed",
+    "index": 1
+   }
+  ]
+ },
+ "m_cheer": {
+  "width": 556,
+  "height": 432,
+  "bodyMove": "bounce",
+  "phase": 0.9,
+  "foot": {
+   "centreX": 0.4748,
+   "y": 0.9722,
+   "width": 0.4496
+  },
+  "shadow": true,
+  "base": {
+   "file": "m_cheer.webp",
+   "x": 0.01439,
+   "y": 0.01852,
+   "w": 0.97482,
+   "h": 0.96528
+  },
+  "belts": {
+   "white": {
+    "file": "m_cheer_belt_white.webp",
+    "x": 0.2464,
+    "y": 0.69907,
+    "w": 0.33273,
+    "h": 0.14352
+   },
+   "orange": {
+    "file": "m_cheer_belt_orange.webp",
+    "x": 0.2464,
+    "y": 0.69907,
+    "w": 0.33273,
+    "h": 0.14352
+   },
+   "teal": {
+    "file": "m_cheer_belt_teal.webp",
+    "x": 0.2464,
+    "y": 0.69907,
+    "w": 0.33273,
+    "h": 0.14352
+   },
+   "brown": {
+    "file": "m_cheer_belt_brown.webp",
+    "x": 0.2464,
+    "y": 0.69907,
+    "w": 0.33273,
+    "h": 0.14352
+   },
+   "black": {
+    "file": "m_cheer_belt_black.webp",
+    "x": 0.2464,
+    "y": 0.69907,
+    "w": 0.33273,
+    "h": 0.14352
+   }
+  },
+  "extras": []
+ },
+ "m_hide": {
+  "width": 500,
+  "height": 313,
+  "bodyMove": "breathe",
+  "phase": 0.2,
+  "foot": {
+   "centreX": 0.493,
+   "y": 0.9617,
+   "width": 0.938
+  },
+  "shadow": true,
+  "base": {
+   "file": "m_hide.webp",
+   "x": 0.016,
+   "y": 0.02556,
+   "w": 0.97,
+   "h": 0.95208
+  },
+  "eyelids": {
+   "file": "m_hide_lid.webp",
+   "x": 0.226,
+   "y": 0.37061,
+   "w": 0.348,
+   "h": 0.29712
+  },
+  "extras": []
+ },
+ "m_shy": {
+  "width": 316,
+  "height": 435,
+  "bodyMove": "tilt",
+  "phase": 0.0,
+  "foot": {
+   "centreX": 0.4826,
+   "y": 0.9724,
+   "width": 0.7943
+  },
+  "shadow": true,
+  "base": {
+   "file": "m_shy.webp",
+   "x": 0.02532,
+   "y": 0.01839,
+   "w": 0.95253,
+   "h": 0.96552
+  },
+  "belts": {
+   "white": {
+    "file": "m_shy_belt_white.webp",
+    "x": 0.07595,
+    "y": 0.69425,
+    "w": 0.59177,
+    "h": 0.14483
+   },
+   "orange": {
+    "file": "m_shy_belt_orange.webp",
+    "x": 0.07595,
+    "y": 0.69425,
+    "w": 0.59177,
+    "h": 0.14483
+   },
+   "teal": {
+    "file": "m_shy_belt_teal.webp",
+    "x": 0.07595,
+    "y": 0.69425,
+    "w": 0.59177,
+    "h": 0.14483
+   },
+   "brown": {
+    "file": "m_shy_belt_brown.webp",
+    "x": 0.07595,
+    "y": 0.69425,
+    "w": 0.59177,
+    "h": 0.14483
+   },
+   "black": {
+    "file": "m_shy_belt_black.webp",
+    "x": 0.07595,
+    "y": 0.69425,
+    "w": 0.59177,
+    "h": 0.14483
+   }
+  },
+  "extras": []
+ },
+ "m_roll": {
+  "width": 459,
+  "height": 347,
+  "bodyMove": "rock",
+  "phase": 1.6,
+  "foot": {
+   "centreX": 0.4194,
+   "y": 0.9654,
+   "width": 0.5251
+  },
+  "shadow": true,
+  "base": {
+   "file": "m_roll.webp",
+   "x": 0.01743,
+   "y": 0.02305,
+   "w": 0.97821,
+   "h": 0.95677
+  },
+  "belts": {
+   "white": {
+    "file": "m_roll_belt_white.webp",
+    "x": 0.13943,
+    "y": 0.38905,
+    "w": 0.4902,
+    "h": 0.5072
+   },
+   "orange": {
+    "file": "m_roll_belt_orange.webp",
+    "x": 0.13943,
+    "y": 0.38905,
+    "w": 0.4902,
+    "h": 0.5072
+   },
+   "teal": {
+    "file": "m_roll_belt_teal.webp",
+    "x": 0.13943,
+    "y": 0.38905,
+    "w": 0.4902,
+    "h": 0.5072
+   },
+   "brown": {
+    "file": "m_roll_belt_brown.webp",
+    "x": 0.13943,
+    "y": 0.38905,
+    "w": 0.4902,
+    "h": 0.5072
+   },
+   "black": {
+    "file": "m_roll_belt_black.webp",
+    "x": 0.13943,
+    "y": 0.38905,
+    "w": 0.4902,
+    "h": 0.5072
+   }
+  },
+  "extras": [
+   {
+    "file": "m_roll_line0.webp",
+    "x": 0.07843,
+    "y": 0.04323,
+    "w": 0.15904,
+    "h": 0.19597,
+    "move": "line",
+    "index": 0
+   },
+   {
+    "file": "m_roll_line1.webp",
+    "x": 0.77778,
+    "y": 0.71758,
+    "w": 0.13508,
+    "h": 0.17003,
+    "move": "line",
+    "index": 1
+   }
+  ]
+ }
+}

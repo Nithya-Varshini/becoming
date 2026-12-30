@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models/task.dart';
+import '../features/debug/view/avatars_screen.dart';
 import '../features/editor/view/editor_screen.dart';
 import '../features/home/view/all_done_screen.dart';
 import '../features/home/view/done_screen.dart';
@@ -57,6 +59,9 @@ abstract final class AppRoutes {
   static const recaps = '/recaps';
   static const recapAll = '/recaps/all';
   static const me = '/me';
+
+  /// Only in debug builds.
+  static const avatars = '/debug/avatars';
 
   static String task(String id) => '/task/$id';
   static String editTask(String id) => '/task/$id/edit';
@@ -122,6 +127,7 @@ GoRouter createRouter({required String start}) => GoRouter(
     _screen(AppRoutes.recapAll, (_) => const RecapPlayerScreen()),
     _screen('/recaps/task/:id', (s) => RecapPlayerScreen(taskId: _id(s))),
     _screen(AppRoutes.me, (_) => const MeScreen()),
+    if (kDebugMode) _screen(AppRoutes.avatars, (_) => const AvatarsScreen()),
   ],
   errorBuilder: (_, _) => const HomeScreen(),
 );

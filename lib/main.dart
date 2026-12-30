@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'core/avatar/avatar_spec.dart';
 import 'core/network/api_client.dart';
 import 'core/services/media_service.dart';
 import 'core/services/reminder_service.dart';
@@ -11,6 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
+  await AvatarSpec.load();
   final storage = await StorageService.open();
   final media = await MediaService.open();
   final reminders = ReminderService();

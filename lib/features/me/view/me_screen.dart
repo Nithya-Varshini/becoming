@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,6 +152,13 @@ class MeScreen extends StatelessWidget {
             style: body(15, color: c.sub),
           ),
         ),
+        if (kDebugMode)
+          PillButton(
+            'Avatars (debug)',
+            onTap: () => context.push(AppRoutes.avatars),
+            color: c.soft,
+            textColor: c.text,
+          ),
       ],
     );
   }

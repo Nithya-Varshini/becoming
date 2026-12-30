@@ -47,6 +47,9 @@ flutter:
   assets:
     - assets/coach/
     - assets/anim/
+    - assets/avatars/
+    - assets/avatars/parts/
+    - assets/avatars/small/
   fonts:
     - family: SchibstedGrotesk
       fonts:
