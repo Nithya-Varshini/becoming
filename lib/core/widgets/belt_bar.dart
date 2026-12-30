@@ -8,11 +8,19 @@ import '../theme/app_theme.dart';
 
 /// The way from this belt to the next, with a knot that moves every day.
 class BeltBar extends StatelessWidget {
-  const BeltBar({super.key, required this.days, this.thickness = 14});
+  const BeltBar({
+    super.key,
+    required this.days,
+    this.thickness = 14,
+    this.track = Palette.track,
+  });
 
   /// Finished days of the task.
   final int days;
   final double thickness;
+
+  /// The colour of the part still to go.
+  final Color track;
 
   @override
   Widget build(BuildContext context) {
@@ -24,24 +32,25 @@ class BeltBar extends StatelessWidget {
           : '${belt.label} belt, ${next.day - days} days to ${next.label.toLowerCase()}',
       child: CustomPaint(
         size: const Size(double.infinity, 26),
-        painter: _BarPainter(belt, Belt.progress(days), thickness),
+        painter: _BarPainter(belt, Belt.progress(days), thickness, track),
       ),
     );
   }
 }
 
 class _BarPainter extends CustomPainter {
-  const _BarPainter(this.belt, this.progress, this.h);
+  const _BarPainter(this.belt, this.progress, this.h, this.track);
 
   final Belt belt;
   final double progress;
   final double h;
+  final Color track;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     const y = 13.0;
-    canvas.drawRRect(_pill(0, y, w, h), Paint()..color = Palette.track);
+    canvas.drawRRect(_pill(0, y, w, h), Paint()..color = track);
     final next = belt.next;
     if (next != null) {
       final center = Offset(w - h / 2, y);
@@ -55,7 +64,7 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      old.belt != belt || old.progress != progress || old.h != h;
+      old.belt != belt || old.progress != progress || old.h != h || old.track != track;
 }
 
 /// All five steps to 1,000 days.

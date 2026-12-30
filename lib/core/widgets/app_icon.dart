@@ -27,33 +27,13 @@ abstract final class AppIcons {
   static const ghost = 'M4 4h11v11H4zM9 9h11v11H9z';
 }
 
-/// Task pictures, drawn on a 48 by 48 grid.
-const taskIconPaths = {
-  'drop': 'M24 7c7 10 12 14 12 21a12 12 0 0 1-24 0c0-7 5-11 12-21z',
-  'shoe':
-      'M6 32V17l7 4 6-6 8 10 11 3c4 1 5 3 5 6v2H6zM20 22l4-3M25 27l4-3',
-  'book':
-      'M24 14c-4-4-10-4-17-3v25c7-1 13-1 17 3 4-4 10-4 17-3V11c-7-1-13-1-17 3zM24 14v25',
-  'pencil': 'M10 38l3-11L32 8l8 8-19 19zM27 13l8 8',
-  'moon': 'M37 29A15 15 0 1 1 20 10a12 12 0 0 0 17 19z',
-  'note':
-      'M18 35V12l20-4v23M18 35a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM38 31a5 5 0 1 1-10 0 5 5 0 0 1 10 0z',
-};
-
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.path, {super.key, this.size = 24, this.color, this.width = 1.9})
-    : grid = 24;
-
-  AppIcon.task(String name, {super.key, this.size = 32, this.color})
-    : path = taskIconPaths[name] ?? taskIconPaths['drop']!,
-      width = 3,
-      grid = 48;
+  const AppIcon(this.path, {super.key, this.size = 24, this.color, this.width = 1.9});
 
   final String path;
   final double size;
   final Color? color;
   final double width;
-  final double grid;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -62,22 +42,20 @@ class AppIcon extends StatelessWidget {
       path,
       color ?? DefaultTextStyle.of(context).style.color ?? Colors.black,
       width,
-      grid,
     ),
   );
 }
 
 class _IconPainter extends CustomPainter {
-  const _IconPainter(this.path, this.color, this.width, this.grid);
+  const _IconPainter(this.path, this.color, this.width);
 
   final String path;
   final Color color;
   final double width;
-  final double grid;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / grid);
+    canvas.scale(size.width / 24);
     canvas.drawPath(
       svgPath(path),
       Paint()

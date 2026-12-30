@@ -13,7 +13,7 @@ class StepDots extends StatelessWidget {
     return Semantics(
       label: 'Step ${step + 1} of 6',
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -43,7 +43,7 @@ class BigTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(10, 14, 10, 0),
+    padding: const EdgeInsets.fromLTRB(10, 26, 10, 0),
     child: Semantics(
       header: true,
       child: Text(

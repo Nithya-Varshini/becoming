@@ -8,6 +8,8 @@ enum Mood { ready, happy, calm, wink, surprised, thinking, sleeping }
 class Coach extends StatelessWidget {
   const Coach(this.mood, {super.key, required this.belt, required this.width});
 
+  static const heightByWidth = 527 / 500;
+
   final Mood mood;
   final Belt belt;
   final double width;
@@ -16,7 +18,7 @@ class Coach extends StatelessWidget {
   Widget build(BuildContext context) => Image.asset(
     'assets/coach/${mood.name}_${belt.name}.webp',
     width: width,
-    height: width * 527 / 500,
+    height: width * heightByWidth,
     fit: BoxFit.contain,
     gaplessPlayback: true,
     excludeFromSemantics: true,
@@ -25,28 +27,20 @@ class Coach extends StatelessWidget {
 
 /// The coach's face in a circle.
 class CoachHead extends StatelessWidget {
-  const CoachHead({super.key, this.size = 46});
+  const CoachHead({super.key, this.size = 48});
 
   final double size;
 
   @override
   Widget build(BuildContext context) => ClipOval(
-    child: Container(
-      width: size,
-      height: size,
+    child: ColoredBox(
       color: Belt.yellow.color,
-      child: OverflowBox(
-        alignment: Alignment.topLeft,
-        maxWidth: size * 1.2,
-        maxHeight: size * 1.2,
-        child: Padding(
-          padding: EdgeInsets.only(top: size * .2),
-          child: Image.asset(
-            'assets/coach/head.webp',
-            width: size * 1.18,
-            excludeFromSemantics: true,
-          ),
-        ),
+      child: Image.asset(
+        'assets/avatars/small/face.webp',
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
       ),
     ),
   );

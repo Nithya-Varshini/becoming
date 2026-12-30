@@ -8,8 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/day.dart';
 import '../../../core/widgets/app_dock.dart';
-import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/coach.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/flame.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
@@ -187,7 +187,7 @@ class _TaskLine extends StatelessWidget {
         height: 52,
         child: Row(
           children: [
-            AppIcon.task(task.icon, size: 28),
+            SmallAvatar(task.icon, belt: belt, size: 40),
             const SizedBox(width: 14),
             Expanded(
               child: Text(

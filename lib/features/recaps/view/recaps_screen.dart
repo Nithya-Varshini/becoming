@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/coach.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/flame.dart';
 import '../../../core/widgets/screen.dart';
 import '../../../data/models/task.dart';
@@ -61,7 +62,11 @@ class RecapsScreen extends StatelessWidget {
         for (final t in ordered)
           if (t != top)
             _Line(
-              icon: AppIcon.task(t.icon, size: 34),
+              icon: SmallAvatar(
+                t.icon,
+                belt: Belt.forDays(tasks.doneDays(t.id)),
+                size: 46,
+              ),
               title: t.name,
               text: switch (clips(t)) {
                 0 => 'No clips yet',

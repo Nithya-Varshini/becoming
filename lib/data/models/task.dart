@@ -2,8 +2,30 @@ import 'package:equatable/equatable.dart';
 
 import '../../core/utils/day.dart';
 
-/// The pictures a task can use.
-const taskIcons = ['drop', 'shoe', 'book', 'pencil', 'moon', 'note'];
+/// The pictures a task can use. Each is something the coach is doing.
+const taskIcons = [
+  'drink',
+  'jog',
+  'study',
+  'cook',
+  'sleep',
+  'dance',
+  'build',
+  'eat',
+];
+
+/// Pictures that tasks saved by the first version may still have.
+const _oldIcons = {
+  'drop': 'drink',
+  'shoe': 'jog',
+  'book': 'study',
+  'pencil': 'study',
+  'moon': 'sleep',
+  'note': 'dance',
+};
+
+String _iconFrom(String saved) =>
+    _oldIcons[saved] ?? (taskIcons.contains(saved) ? saved : taskIcons.first);
 
 class Task extends Equatable {
   const Task({
@@ -22,7 +44,7 @@ class Task extends Equatable {
   factory Task.fromJson(Map<String, dynamic> j) => Task(
     id: j['id'] as String,
     name: j['name'] as String,
-    icon: j['icon'] as String,
+    icon: _iconFrom(j['icon'] as String),
     pathDays: j['pathDays'] as int,
     startDay: parseDay(j['startDay'] as String),
     becoming: j['becoming'] as String? ?? '',

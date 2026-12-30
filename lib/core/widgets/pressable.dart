@@ -65,6 +65,8 @@ class PillButton extends StatelessWidget {
     this.icon,
     this.height = 60,
     this.border,
+    this.offColor,
+    this.offTextColor,
   });
 
   final String text;
@@ -75,17 +77,21 @@ class PillButton extends StatelessWidget {
   final double height;
   final Color? border;
 
+  /// How it looks while it can't be pressed. Faded when these aren't given.
+  final Color? offColor;
+  final Color? offTextColor;
+
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     child: Opacity(
-      opacity: onTap == null ? .45 : 1,
+      opacity: onTap == null && offColor == null ? .45 : 1,
       child: Container(
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: color,
+          color: onTap == null ? offColor ?? color : color,
           borderRadius: BorderRadius.circular(height / 2),
           border: border == null ? null : Border.all(color: border!, width: 1.5),
         ),
@@ -101,7 +107,11 @@ class PillButton extends StatelessWidget {
               Text(
                 text,
                 maxLines: 1,
-                style: body(17, color: textColor, weight: FontWeight.w600),
+                style: body(
+                  17,
+                  color: onTap == null ? offTextColor ?? textColor : textColor,
+                  weight: FontWeight.w600,
+                ),
               ),
             ],
           ),

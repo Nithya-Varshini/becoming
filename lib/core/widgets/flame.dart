@@ -121,13 +121,15 @@ class StreakChip extends StatelessWidget {
     super.key,
     this.onTap,
     this.large = true,
-    this.color = Palette.chip,
+    this.color,
   });
 
   final Streak streak;
   final VoidCallback? onTap;
   final bool large;
-  final Color color;
+
+  /// Follows dark and light mode when it isn't given.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +141,11 @@ class StreakChip extends StatelessWidget {
         height: 50,
         padding: const EdgeInsets.only(left: 12, right: 16),
         decoration: BoxDecoration(
-          color: color,
+          color:
+              color ??
+              (Theme.of(context).brightness == Brightness.dark
+                  ? Palette.chip
+                  : Palette.ink),
           borderRadius: BorderRadius.circular(25),
         ),
         child: Row(
@@ -150,7 +156,11 @@ class StreakChip extends StatelessWidget {
               switchInCurve: Curves.elasticOut,
               transitionBuilder: (child, animation) =>
                   ScaleTransition(scale: animation, child: child),
-              child: Flame(look, key: ValueKey(look), size: large ? 30 : 26),
+              child: SizedBox(
+                key: ValueKey(look),
+                width: 24,
+                child: Center(child: Flame(look, size: 26)),
+              ),
             ),
             const SizedBox(width: 7),
             Text(

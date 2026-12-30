@@ -2,11 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/belt_bar.dart';
-import '../../../core/widgets/coach.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
 import '../../../router/app_router.dart';
@@ -34,57 +35,74 @@ class WelcomeBackScreen extends StatelessWidget {
     final name = context.watch<ProfileBloc>().state.profile.name;
     final tasks = context.watch<TasksBloc>().state;
     final next = tasks.nextUp;
-    final belt = tasks.topBelt;
     final days = next == null ? 0 : tasks.doneDays(next.id);
-    final nextBelt = Belt.forDays(days).next;
-    final width = MediaQuery.sizeOf(context).width - 20;
 
     return Screen(
-      color: belt == Belt.white ? Belt.yellow.color : belt.color,
-      textColor: belt.isDark ? Palette.milk : Palette.ink,
+      color: Belt.yellow.color,
+      textColor: Palette.ink,
       children: [
-        BigTitle('Welcome back, $name'),
+        BigTitle('Welcome\nback, $name', size: 46),
         const Spacer(),
-        Center(
-          child: CoachFilm(
-            'login_cheer_${belt.name}',
-            size: width,
-            still: Coach(Mood.happy, belt: belt, width: 250),
-          ),
-        ),
+        Center(child: CoachAvatar(Pose.wave, belt: tasks.topBelt, width: 310)),
         const Spacer(),
-        Panel(
-          color: Palette.ink,
-          textColor: Palette.milk,
-          radius: 38,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (next != null) ...[
-                Text(
-                  '${next.name}: day ${tasks.dayNumber(next.id)} is waiting',
-                  style: heading(24),
-                ),
-                const SizedBox(height: 10),
-                BeltBar(days: days, thickness: 18),
-                const SizedBox(height: 8),
-                if (nextBelt != null)
+        _RiseIn(
+          child: Panel(
+            color: Palette.ink,
+            textColor: Palette.milk,
+            radius: 38,
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (next != null) ...[
                   Text(
-                    '${nextBelt.day - days} days to your ${nextBelt.label.toLowerCase()} belt',
-                    style: body(16, color: Palette.muted),
+                    'Day ${tasks.dayNumber(next.id)} is waiting',
+                    style: heading(26),
                   ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+                  BeltBar(days: days, thickness: 18, track: Palette.slate),
+                  const SizedBox(height: 14),
+                  Text(
+                    Belt.toNext(days),
+                    style: body(17, color: Palette.mist),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                PillButton(
+                  'Let’s go',
+                  color: Palette.milk,
+                  textColor: Palette.ink,
+                  onTap: () => _go(context, tasks),
+                ),
               ],
-              PillButton(
-                'Let’s go',
-                color: Palette.milk,
-                textColor: Palette.ink,
-                onTap: () => _go(context, tasks),
-              ),
-            ],
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+/// Comes up a little when the page opens.
+class _RiseIn extends StatelessWidget {
+  const _RiseIn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.disableAnimationsOf(context)
+      ? child
+      : TweenAnimationBuilder(
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 450),
+          curve: const Cubic(.2, .8, .2, 1),
+          builder: (_, t, child) => Opacity(
+            opacity: t,
+            child: Transform.translate(
+              offset: Offset(0, 26 * (1 - t)),
+              child: child,
+            ),
+          ),
+          child: child,
+        );
 }

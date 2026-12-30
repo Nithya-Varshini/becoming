@@ -2,12 +2,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/services/reminder_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/coach.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
 import '../../../data/models/profile.dart';
@@ -20,6 +21,11 @@ class RemindersScreen extends StatelessWidget {
   const RemindersScreen({super.key});
 
   static const _names = ['Morning', 'Afternoon', 'Evening'];
+  static const _avatars = [
+    (Pose.mHello, 62.0),
+    (Pose.eat, 66.0),
+    (Pose.mTired, 76.0),
+  ];
 
   Future<void> _turnOn(BuildContext context) async {
     final profile = context.read<ProfileBloc>();
@@ -68,56 +74,75 @@ class RemindersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profile = context.watch<ProfileBloc>().state.profile;
-    return Screen(
-      color: Belt.orange.color,
-      textColor: Palette.ink,
-      children: [
-        if (profile.onboarded)
-          TopBar(
-            '',
-            onBack: () => _leaveQuietly(context),
-            buttonColor: Palette.ink,
-            iconColor: Palette.milk,
-          ),
-        const BigTitle('When should I nudge you?'),
-        const Spacer(),
-        const Center(child: Coach(Mood.wink, belt: Belt.white, width: 210)),
-        Panel(
-          color: Palette.ink,
-          radius: 40,
-          padding: const EdgeInsets.all(10),
-          child: Column(
+    return PrecacheAvatars(
+      const [(Pose.excited, Belt.white), (Pose.happy, Belt.white)],
+      child: Screen(
+        color: Belt.orange.color,
+        textColor: Palette.ink,
+        children: [
+          if (profile.onboarded)
+            TopBar(
+              '',
+              onBack: () => _leaveQuietly(context),
+              buttonColor: Palette.ink,
+              iconColor: Palette.milk,
+            ),
+          const BigTitle('When should\nI nudge you?'),
+          const Spacer(),
+          Column(
             children: [
-              for (final (i, r) in profile.reminders.indexed) ...[
-                if (i > 0) const SizedBox(height: 8),
-                _Slot(
-                  name: _names[i],
-                  reminder: r,
-                  note: i == 2 ? ', only if nothing is done' : '',
-                  onToggle: () => context.read<ProfileBloc>().add(
-                    ProfileReminderChanged(i, r.copyWith(on: !r.on)),
-                  ),
-                  onTime: () => _pickTime(context, i, r),
+              CoachAvatar(
+                Pose.thumbs,
+                belt: context.select((TasksBloc b) => b.state.topBelt),
+                width: 218,
+              ),
+              Panel(
+                color: Palette.ink,
+                radius: 42,
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  children: [
+                    for (final (i, r) in profile.reminders.indexed) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      _Slot(
+                        name: _names[i],
+                        avatar: _avatars[i],
+                        reminder: r,
+                        note: i == 2 ? ', if nothing is done' : '',
+                        onToggle: () => context.read<ProfileBloc>().add(
+                          ProfileReminderChanged(i, r.copyWith(on: !r.on)),
+                        ),
+                        onTime: () => _pickTime(context, i, r),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
-        ),
-        if (!profile.onboarded) const StepDots(5),
-        PillButton(
-          profile.remindersOn ? 'Save' : 'Turn on reminders',
-          color: Palette.ink,
-          textColor: Palette.milk,
-          onTap: () => _turnOn(context),
-        ),
-        PillButton(
-          profile.remindersOn ? 'Turn off' : 'Not now',
-          height: 46,
-          color: Colors.transparent,
-          textColor: Palette.ink,
-          onTap: () => _turnOff(context),
-        ),
-      ],
+          const Spacer(),
+          if (!profile.onboarded) const StepDots(5),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PillButton(
+                profile.remindersOn ? 'Save' : 'Turn on reminders',
+                color: Palette.ink,
+                textColor: Palette.milk,
+                onTap: () => _turnOn(context),
+              ),
+              const SizedBox(height: 4),
+              PillButton(
+                profile.remindersOn ? 'Turn off' : 'Not now',
+                height: 44,
+                color: Colors.transparent,
+                textColor: Palette.ink,
+                onTap: () => _turnOff(context),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -128,6 +153,7 @@ class RemindersScreen extends StatelessWidget {
 class _Slot extends StatelessWidget {
   const _Slot({
     required this.name,
+    required this.avatar,
     required this.reminder,
     required this.note,
     required this.onToggle,
@@ -135,6 +161,7 @@ class _Slot extends StatelessWidget {
   });
 
   final String name;
+  final (Pose, double) avatar;
   final Reminder reminder;
   final String note;
   final VoidCallback onToggle;
@@ -144,15 +171,28 @@ class _Slot extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = reminder.on;
     final text = on ? Palette.ink : Palette.milk;
+    final (pose, width) = avatar;
     return Container(
-      constraints: const BoxConstraints(minHeight: 74),
-      padding: const EdgeInsets.fromLTRB(20, 8, 14, 8),
+      constraints: const BoxConstraints(minHeight: 88),
+      padding: const EdgeInsets.fromLTRB(14, 8, 13, 8),
       decoration: BoxDecoration(
         color: on ? Palette.milk : Palette.slate,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(32),
       ),
       child: Row(
         children: [
+          SizedBox(
+            width: 76,
+            child: Center(
+              child: CoachAvatar(
+                pose,
+                belt: Belt.yellow,
+                width: width,
+                onDark: !on,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Pressable(
               onTap: onTime,

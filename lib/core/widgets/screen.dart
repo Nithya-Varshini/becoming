@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../belts.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'app_icon.dart';
@@ -262,6 +263,7 @@ class LineField extends StatelessWidget {
     this.hintColor,
     this.lineColor,
     this.lineWidth = 1.5,
+    this.pad = 11,
     this.maxLength,
     this.onChanged,
     this.autofocus = false,
@@ -277,6 +279,9 @@ class LineField extends StatelessWidget {
   final Color? hintColor;
   final Color? lineColor;
   final double lineWidth;
+
+  /// Space above and below the text.
+  final double pad;
   final int? maxLength;
   final ValueChanged<String>? onChanged;
   final bool autofocus;
@@ -285,6 +290,8 @@ class LineField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // Without this, text fields space their letters out.
+    final spacing = size >= 30 ? size * -.03 : 0.0;
     final line = UnderlineInputBorder(
       borderSide: BorderSide(color: lineColor ?? c.sub.withValues(alpha: .5), width: lineWidth),
     );
@@ -302,12 +309,20 @@ class LineField extends StatelessWidget {
             if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
           ],
           cursorColor: color ?? c.text,
-          style: body(size, color: color ?? c.text, weight: weight),
+          style: body(
+            size,
+            color: color ?? c.text,
+            weight: weight,
+          ).copyWith(letterSpacing: spacing),
           decoration: InputDecoration(
             isDense: true,
             hintText: hint,
-            hintStyle: body(size, color: hintColor ?? c.sub, weight: weight),
-            contentPadding: const EdgeInsets.symmetric(vertical: 11),
+            hintStyle: body(
+              size,
+              color: hintColor ?? c.sub,
+              weight: weight,
+            ).copyWith(letterSpacing: spacing),
+            contentPadding: EdgeInsets.symmetric(vertical: pad),
             enabledBorder: line,
             focusedBorder: line.copyWith(
               borderSide: BorderSide(color: color ?? c.text, width: lineWidth + .5),
@@ -372,7 +387,7 @@ void showNote(BuildContext context, String text) {
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Palette.milk,
+        backgroundColor: Belt.yellow.color,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         content: Text(text, style: body(16, color: Palette.ink, weight: FontWeight.w500)),
       ),

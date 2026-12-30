@@ -12,6 +12,7 @@ abstract final class Palette {
   static const greyFlame = Color(0xFF6B8486);
   static const greyFlameCore = Color(0xFF3E5659);
   static const muted = Color(0xFFA9BCBC);
+  static const mist = Color(0xFFC6D2D1);
   static const blue = Color(0xFF3D8BE8);
   static const flameCore = Color(0xFFFFF1BE);
 }

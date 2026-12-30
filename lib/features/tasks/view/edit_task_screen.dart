@@ -149,7 +149,8 @@ class _FormState extends State<_Form> {
               const SizedBox(height: 18),
               IconRow(
                 selected: _icon,
-                color: Palette.milk,
+                color: Palette.milk.withValues(alpha: .35),
+                selectedColor: Palette.milk,
                 onPicked: (icon) => setState(() => _icon = icon),
               ),
             ],

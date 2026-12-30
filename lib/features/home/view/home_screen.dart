@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/belt_bar.dart';
 import '../../../core/widgets/coach.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/flame.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
@@ -31,7 +33,10 @@ class HomeScreen extends StatelessWidget {
       for (final t in tasks.active)
         if (t != next) t,
     ];
-    final firstDay = tasks.active.length == 1 && tasks.streak.best <= 1;
+    // One task, and nothing done before today.
+    final firstDay =
+        tasks.active.length == 1 &&
+        tasks.entries.every((e) => e.day == tasks.today);
 
     return Screen(
       bottom: const AppDock(DockTab.home),
@@ -49,21 +54,26 @@ class HomeScreen extends StatelessWidget {
                       const CoachHead(),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: body(17, weight: FontWeight.w600),
-                            ),
-                            Text(
-                              shortDate(tasks.today),
-                              style: body(15, color: context.colors.sub),
-                            ),
-                          ],
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.1,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: body(17, weight: FontWeight.w600),
+                              ),
+                              Text(
+                                firstDay
+                                    ? 'Your first day'
+                                    : shortDate(tasks.today),
+                                style: body(15, color: context.colors.sub),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -78,23 +88,27 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        Segments(
-          labels: const ['Today', 'Recaps'],
-          selected: 0,
-          onChanged: (i) {
-            if (i == 1) context.go(AppRoutes.recaps);
-          },
-        ),
+        if (!firstDay)
+          Segments(
+            labels: const ['Today', 'Recaps'],
+            selected: 0,
+            onChanged: (i) {
+              if (i == 1) context.go(AppRoutes.recaps);
+            },
+          ),
         if (tasks.active.isEmpty)
           const _NoTasks()
-        else if (next == null)
-          _AllDoneCard(firstDay: firstDay)
         else if (firstDay)
-          _FirstTask(task: next)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: _FirstTask(task: tasks.active.single),
+          )
+        else if (next == null)
+          const _AllDoneCard()
         else
           _NextUp(task: next),
         if (firstDay) _FirstFlame(tasks: tasks),
-        if (rest.isNotEmpty)
+        if (!firstDay && rest.isNotEmpty)
           Rows(children: [for (final t in rest) _SmallTask(task: t)]),
       ],
     );
@@ -106,13 +120,43 @@ void _finish(BuildContext context, Task task) {
   context.read<TasksBloc>().add(TaskCompleted(task.id));
 }
 
+/// Marks today as done, or undoes it.
+Future<void> _toggle(BuildContext context, Task task) async {
+  final bloc = context.read<TasksBloc>();
+  final tasks = bloc.state;
+  HapticFeedback.selectionClick();
+  final entry = tasks.entry(task.id, tasks.today);
+  if (entry == null) {
+    bloc.add(TaskCompleted(task.id, celebrate: false));
+    return;
+  }
+  if (entry.isFilmed) {
+    final sure = await confirm(
+      context,
+      title: 'Undo today?',
+      message: 'Today’s clip of “${task.name}” will be deleted.',
+      action: 'Undo and delete',
+    );
+    if (!sure) return;
+  }
+  bloc.add(TaskUndone(task.id, tasks.today));
+}
+
 /// "Film it" and "Done".
 class _Actions extends StatelessWidget {
-  const _Actions({required this.task, required this.height, this.doneColor = Palette.milk});
+  const _Actions({
+    required this.task,
+    required this.height,
+    this.doneColor = Palette.milk,
+    this.onDone,
+  });
 
   final Task task;
   final double height;
   final Color doneColor;
+
+  /// Instead of finishing the task.
+  final VoidCallback? onDone;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -137,7 +181,7 @@ class _Actions extends StatelessWidget {
           height: height,
           color: doneColor,
           textColor: Palette.ink,
-          onTap: () => _finish(context, task),
+          onTap: onDone ?? () => _finish(context, task),
         ),
       ),
     ],
@@ -220,6 +264,7 @@ class _FirstTask extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tasks = context.watch<TasksBloc>().state;
+    final done = tasks.isDone(task.id);
     return Panel(
       color: Palette.milk,
       textColor: Palette.ink,
@@ -230,12 +275,30 @@ class _FirstTask extends StatelessWidget {
         children: [
           Text(_dayText(tasks, task), style: body(17, weight: FontWeight.w500)),
           const SizedBox(height: 4),
-          Text(task.name, style: heading(42)),
-          const SizedBox(height: 14),
-          const Center(child: Coach(Mood.ready, belt: Belt.white, width: 220)),
+          Text(
+            task.name,
+            style: heading(40).copyWith(letterSpacing: 40 * -.045),
+          ),
+          SizedBox(
+            height: 269,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: CoachAvatar(
+                done ? Pose.happy : Pose.excited,
+                belt: Belt.white,
+                width: done ? 262 : 212,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
           BeltBar(days: tasks.doneDays(task.id), thickness: 18),
           const SizedBox(height: 10),
-          _Actions(task: task, height: 56, doneColor: Palette.sand),
+          _Actions(
+            task: task,
+            height: 56,
+            doneColor: done ? Belt.yellow.color : Palette.sand,
+            onDone: done ? () => _toggle(context, task) : null,
+          ),
         ],
       ),
     );
@@ -253,7 +316,13 @@ class _FirstFlame extends StatelessWidget {
     return Panel(
       child: Row(
         children: [
-          Flame(FlameLook.of(tasks.streak), size: 46),
+          SizedBox(
+            width: 37,
+            height: 46,
+            child: Center(
+              child: LivingFlame(FlameLook.of(tasks.streak), size: 40),
+            ),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -266,7 +335,7 @@ class _FirstFlame extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   lit
-                      ? 'Come back tomorrow for the next day'
+                      ? 'Come back tomorrow for day 2'
                       : 'Any one task turns it yellow',
                   style: body(16, color: context.colors.sub),
                 ),
@@ -280,9 +349,7 @@ class _FirstFlame extends StatelessWidget {
 }
 
 class _AllDoneCard extends StatelessWidget {
-  const _AllDoneCard({required this.firstDay});
-
-  final bool firstDay;
+  const _AllDoneCard();
 
   @override
   Widget build(BuildContext context) {
@@ -300,10 +367,7 @@ class _AllDoneCard extends StatelessWidget {
               children: [
                 Text('All done today', style: heading(33)),
                 const SizedBox(height: 8),
-                Text(
-                  firstDay ? 'That was day 1.' : 'See you tomorrow.',
-                  style: body(16),
-                ),
+                Text('See you tomorrow.', style: body(16)),
               ],
             ),
           ),
@@ -347,26 +411,6 @@ class _SmallTask extends StatelessWidget {
 
   final Task task;
 
-  Future<void> _toggle(BuildContext context, TasksState tasks) async {
-    final bloc = context.read<TasksBloc>();
-    HapticFeedback.selectionClick();
-    final entry = tasks.entry(task.id, tasks.today);
-    if (entry == null) {
-      bloc.add(TaskCompleted(task.id, celebrate: false));
-      return;
-    }
-    if (entry.isFilmed) {
-      final sure = await confirm(
-        context,
-        title: 'Undo today?',
-        message: 'Today’s clip of “${task.name}” will be deleted.',
-        action: 'Undo and delete',
-      );
-      if (!sure) return;
-    }
-    bloc.add(TaskUndone(task.id, tasks.today));
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -381,14 +425,18 @@ class _SmallTask extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              AppIcon.task(task.icon, color: c.text),
+              SmallAvatar(
+                task.icon,
+                belt: Belt.forDays(tasks.doneDays(task.id)),
+                size: 44,
+              ),
               TickButton(
                 on: done,
                 label: done ? 'Undo ${task.name}' : 'Mark ${task.name} done',
                 color: c.on,
                 tickColor: c.onText,
                 lineColor: Palette.greyFlame,
-                onTap: () => _toggle(context, tasks),
+                onTap: () => _toggle(context, task),
               ),
             ],
           ),

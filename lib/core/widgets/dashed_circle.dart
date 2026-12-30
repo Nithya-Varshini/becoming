@@ -1,0 +1,49 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+/// A day that was missed.
+class DashedCircle extends StatelessWidget {
+  const DashedCircle({
+    super.key,
+    required this.size,
+    this.color = const Color(0xFF7D9294),
+    this.width = 2.5,
+  });
+
+  final double size;
+  final Color color;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _DashedPainter(color, width),
+  );
+}
+
+class _DashedPainter extends CustomPainter {
+  const _DashedPainter(this.color, this.width);
+
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = (Offset.zero & size).deflate(width / 2);
+    // A dash is twice as long as the line is wide, a gap a little shorter.
+    final count = (box.width * math.pi / (width * 3.6)).round();
+    final step = 2 * math.pi / count;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    for (var i = 0; i < count; i++) {
+      canvas.drawArc(box, i * step, step * .56, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedPainter old) =>
+      old.color != color || old.width != width;
+}

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../router/app_router.dart';
+import '../belts.dart';
 import '../theme/app_colors.dart';
 import 'app_icon.dart';
 import 'pressable.dart';
@@ -67,7 +68,7 @@ class AppDock extends StatelessWidget {
               AppIcons.plus,
               label: 'New task',
               size: 66,
-              color: Palette.milk,
+              color: Belt.yellow.color,
               iconColor: Palette.ink,
               onTap: () => context.push(AppRoutes.newTask),
             ),

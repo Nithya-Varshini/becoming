@@ -53,6 +53,57 @@ class CoachAvatar extends StatefulWidget {
   State<CoachAvatar> createState() => _CoachAvatarState();
 }
 
+/// A still picture of an avatar, for lists and anything below 70 points.
+class SmallAvatar extends StatelessWidget {
+  const SmallAvatar(this.picture, {super.key, required this.belt, required this.size});
+
+  /// One of the task pictures.
+  final String picture;
+  final Belt belt;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    // This one has a single look.
+    final worn = picture == 'eat' ? Belt.white : belt;
+    return Image.asset(
+      'assets/avatars/small/${picture}_${worn.name}.webp',
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    );
+  }
+}
+
+/// Loads the avatars of the next screen while this one is open.
+class PrecacheAvatars extends StatefulWidget {
+  const PrecacheAvatars(this.avatars, {super.key, required this.child});
+
+  final List<(Pose, Belt)> avatars;
+  final Widget child;
+
+  @override
+  State<PrecacheAvatars> createState() => _PrecacheAvatarsState();
+}
+
+class _PrecacheAvatarsState extends State<PrecacheAvatars> {
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    for (final (pose, belt) in widget.avatars) {
+      unawaited(CoachAvatar.precache(context, pose, belt));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _CoachAvatarState extends State<CoachAvatar>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;

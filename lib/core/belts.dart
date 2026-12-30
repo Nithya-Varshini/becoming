@@ -24,6 +24,14 @@ enum Belt {
   static Belt forDays(int days) =>
       Belt.values.lastWhere((b) => days >= b.day, orElse: () => Belt.white);
 
+  /// "18 days to orange"
+  static String toNext(int days) {
+    final next = forDays(days).next;
+    if (next == null) return 'Your last belt';
+    final left = next.day - days;
+    return '$left ${left == 1 ? 'day' : 'days'} to ${next.label.toLowerCase()}';
+  }
+
   /// How far along the way to the next belt, from 0 to 1.
   static double progress(int days) {
     final now = forDays(days);

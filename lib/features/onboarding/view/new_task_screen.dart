@@ -2,19 +2,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/day.dart';
-import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/coach.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
 import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
-import '../../profile/bloc/profile_bloc.dart';
 import '../../tasks/bloc/tasks_bloc.dart';
-import 'step_dots.dart';
 
 class NewTaskScreen extends StatefulWidget {
   const NewTaskScreen({super.key});
@@ -60,179 +58,233 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
     );
   }
 
+  /// "Ends on day 100, with your teal belt"
+  String get _ends {
+    final days = _days;
+    if (days == null) return 'Pick any number of days';
+    return days < Belt.black.day
+        ? 'Ends on day $days, with your ${Belt.forDays(days).label.toLowerCase()} belt'
+        : 'All six belts, to day ${withComma(days)}';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final onboarded = context.read<ProfileBloc>().state.profile.onboarded;
-    final today = context.read<TasksBloc>().state.today;
+    final c = context.colors;
     final days = _days;
     final ready = days != null && _name.text.trim().isNotEmpty;
-    final belt = Belt.forDays(days ?? 1);
 
-    return Screen(
-      color: AppColors.dark.ground,
-      textColor: Palette.milk,
+    return PrecacheAvatars(
+      const [(Pose.study, Belt.white)],
+      child: Screen(
+        children: [
+          TopBar(
+            'New task',
+            close: true,
+            onBack: context.canPop() ? () => context.pop() : null,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: _picture(context),
+          ),
+          Expanded(
+            child: Panel(
+              radius: 38,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text('For how long?', style: heading(20)),
+                  ),
+                  const SizedBox(height: 12),
+                  Rows(
+                    children: [
+                      for (final p in _paths)
+                        _Path(
+                          title: '${withComma(p)} days',
+                          text: '${Belt.forDays(p).label} belt',
+                          on: _path == p,
+                          color: Belt.forDays(p).color,
+                          textColor: Belt.forDays(p).isDark
+                              ? Palette.milk
+                              : Palette.ink,
+                          onTap: () => setState(() => _path = p),
+                        ),
+                      _Path(
+                        title: 'Custom',
+                        text: 'You choose',
+                        on: _path == null,
+                        color: Palette.milk,
+                        textColor: Palette.ink,
+                        onTap: () => setState(() => _path = null),
+                      ),
+                    ],
+                  ),
+                  if (_path == null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+                      child: TextField(
+                        controller: _custom,
+                        keyboardType: TextInputType.number,
+                        onChanged: (_) => setState(() {}),
+                        cursorColor: c.text,
+                        style: body(21, color: c.text, weight: FontWeight.w600),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          hintText: 'How many days?',
+                          hintStyle: body(21, color: c.sub),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(_ends, style: body(16, color: c.sub)),
+                  ),
+                  const SizedBox(height: 12),
+                  PillButton(
+                    'Next',
+                    height: 58,
+                    color: c.on,
+                    textColor: c.onText,
+                    onTap: ready ? () => _next(days) : null,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The name of the task and its picture.
+  Widget _picture(BuildContext context) => Panel(
+    color: Palette.milk,
+    textColor: Palette.ink,
+    radius: 38,
+    padding: EdgeInsets.zero,
+    child: Stack(
       children: [
-        TopBar(
-          'New task',
-          close: onboarded,
-          onBack: context.canPop() ? () => context.pop() : null,
-          buttonColor: Palette.chip,
-          iconColor: Palette.milk,
+        Positioned(
+          right: 14,
+          top: 20,
+          child: CoachAvatar(
+            Pose.think,
+            belt: context.select((TasksBloc b) => b.state.topBelt),
+            width: 140,
+          ),
         ),
-        Panel(
-          color: Palette.milk,
-          textColor: Palette.ink,
-          radius: 38,
-          padding: const EdgeInsets.all(22),
+        Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('What will you do every day?', style: heading(40)),
-              const SizedBox(height: 18),
-              LineField(
-                controller: _name,
-                hint: 'Drink 2 litres',
-                size: 23,
-                color: Palette.ink,
-                hintColor: const Color(0xFF6B7272),
-                lineColor: Palette.ink,
-                lineWidth: 2,
-                maxLength: 28,
-                action: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Large text gets smaller here, so it stays beside the coach.
+                    Padding(
+                      padding: const EdgeInsets.only(right: 136),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'What will\nyou do\nevery day?',
+                          style: heading(37).copyWith(letterSpacing: 37 * -.04),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 25),
+                    LineField(
+                      controller: _name,
+                      hint: 'Drink 2 litres',
+                      size: 22,
+                      pad: 12,
+                      color: Palette.ink,
+                      hintColor: const Color(0xFF5B6464),
+                      lineColor: Palette.ink,
+                      lineWidth: 2,
+                      maxLength: 28,
+                      action: TextInputAction.done,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 25),
+                    Text(
+                      'Pick its picture',
+                      style: body(15, weight: FontWeight.w500),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 11),
               IconRow(
                 selected: _icon,
+                inset: 22,
                 onPicked: (icon) => setState(() => _icon = icon),
               ),
             ],
           ),
         ),
-        Panel(
-          color: Palette.chip,
-          radius: 38,
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 14),
-                child: Text('For how long?', style: heading(20)),
-              ),
-              Rows(
-                children: [
-                  for (final p in _paths)
-                    _Path(
-                      title: '${withComma(p)} days',
-                      text: '${Belt.forDays(p).label} belt',
-                      on: _path == p,
-                      onTap: () => setState(() => _path = p),
-                    ),
-                  _Path(
-                    title: 'Custom',
-                    text: 'You choose',
-                    on: _path == null,
-                    onTap: () => setState(() => _path = null),
-                  ),
-                ],
-              ),
-              if (_path == null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
-                  child: TextField(
-                    controller: _custom,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
-                    cursorColor: Palette.milk,
-                    style: body(21, color: Palette.milk, weight: FontWeight.w600),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      hintText: 'How many days?',
-                      hintStyle: body(21, color: Palette.muted),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Coach(Mood.thinking, belt: belt, width: 108),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (days != null)
-                          Text(
-                            'Every day until\n${longDate(addDays(today, days - 1))}',
-                            textAlign: TextAlign.center,
-                            style: body(15),
-                          ),
-                        const SizedBox(height: 10),
-                        PillButton(
-                          'Next',
-                          height: 58,
-                          color: Palette.milk,
-                          textColor: Palette.ink,
-                          onTap: ready ? () => _next(days) : null,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const Spacer(),
-        if (!onboarded) const StepDots(3),
       ],
-    );
-  }
+    ),
+  );
 }
 
-/// The six pictures a task can have.
+/// The eight pictures a task can have. It scrolls sideways.
 class IconRow extends StatelessWidget {
   const IconRow({
     super.key,
     required this.selected,
     required this.onPicked,
     this.color = Palette.sand,
+    this.selectedColor,
+    this.inset = 0,
   });
 
   final String selected;
   final ValueChanged<String> onPicked;
   final Color color;
 
+  /// Yellow when it isn't given.
+  final Color? selectedColor;
+
+  /// Space before the first picture and after the last one.
+  final double inset;
+
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      for (final icon in taskIcons)
-        Flexible(
-          child: Pressable(
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: EdgeInsets.symmetric(horizontal: inset),
+    child: Row(
+      children: [
+        for (final (i, icon) in taskIcons.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Pressable(
             onTap: () => onPicked(icon),
             label: 'Picture: $icon',
             selected: icon == selected,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              constraints: const BoxConstraints(maxWidth: 48),
-              height: 48,
+              duration: const Duration(milliseconds: 200),
+              width: 68,
+              height: 68,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: icon == selected ? Palette.ink : color,
+                color: icon == selected
+                    ? selectedColor ?? Belt.yellow.color
+                    : color,
               ),
-              child: AppIcon.task(
-                icon,
-                size: 28,
-                color: icon == selected ? Palette.milk : Palette.ink,
-              ),
+              child: SmallAvatar(icon, belt: Belt.white, size: 54),
             ),
           ),
-        ),
-    ],
+        ],
+      ],
+    ),
   );
 }
 
@@ -241,12 +293,18 @@ class _Path extends StatelessWidget {
     required this.title,
     required this.text,
     required this.on,
+    required this.color,
+    required this.textColor,
     required this.onTap,
   });
 
   final String title;
   final String text;
   final bool on;
+
+  /// Used when this is the chosen one.
+  final Color color;
+  final Color textColor;
   final VoidCallback onTap;
 
   @override
@@ -254,16 +312,16 @@ class _Path extends StatelessWidget {
     onTap: onTap,
     selected: on,
     child: AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      height: 86,
+      duration: const Duration(milliseconds: 200),
+      height: 76,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
-        color: on ? Palette.milk : AppColors.dark.dock,
+        color: on ? color : context.colors.dock,
         borderRadius: BorderRadius.circular(28),
       ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: on ? Palette.ink : Palette.milk),
+        style: TextStyle(color: on ? textColor : Palette.milk),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -271,8 +329,8 @@ class _Path extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: heading(25)),
-              const SizedBox(height: 2),
+              Text(title, style: heading(24)),
+              const SizedBox(height: 1),
               Text(text, style: body(15)),
             ],
           ),
