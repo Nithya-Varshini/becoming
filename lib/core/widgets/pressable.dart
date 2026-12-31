@@ -208,7 +208,8 @@ class RoundButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     label: label,
-    child: Container(
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
       width: size,
       height: size,
       alignment: Alignment.center,

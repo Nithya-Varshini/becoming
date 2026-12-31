@@ -19,16 +19,12 @@ class Screen extends StatelessWidget {
     this.color,
     this.textColor,
     this.gap = 8,
-    this.bottom,
   });
 
   final List<Widget> children;
   final Color? color;
   final Color? textColor;
   final double gap;
-
-  /// Stays at the bottom and never scrolls.
-  final Widget? bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +61,6 @@ class Screen extends StatelessWidget {
                     ),
                   ),
                 ),
-                ?bottom,
               ],
             ),
           ),
@@ -380,15 +375,9 @@ Future<bool> confirm(
     false;
 
 /// A short message above the bar at the bottom.
-void showNote(
-  BuildContext context,
-  String text, {
-  String? action,
-  VoidCallback? onAction,
-}) {
+void showNote(BuildContext context, String text) {
   final c = context.colors;
-  final messenger = ScaffoldMessenger.of(context);
-  messenger
+  ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
@@ -401,41 +390,12 @@ void showNote(
           Space.large,
           Space.small,
         ),
-        padding: EdgeInsets.only(
-          left: Space.section,
-          right: action == null ? Space.section : Space.small,
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.section,
+          vertical: Space.large,
         ),
         shape: const RoundedRectangleBorder(borderRadius: Corners.card),
-        duration: action == null
-            ? const Duration(seconds: 4)
-            : const Duration(milliseconds: 4500),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Sizes.button),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Space.medium),
-                  child: Text(
-                    text,
-                    maxLines: action == null ? null : 2,
-                    overflow: action == null ? null : TextOverflow.ellipsis,
-                    style: AppText.detail.copyWith(color: c.onText),
-                  ),
-                ),
-              ),
-              if (action != null)
-                PillButton.text(
-                  action,
-                  textColor: c.onText,
-                  onTap: () {
-                    messenger.hideCurrentSnackBar();
-                    onAction?.call();
-                  },
-                ),
-            ],
-          ),
-        ),
+        content: Text(text, style: AppText.detail.copyWith(color: c.onText)),
       ),
     );
 }

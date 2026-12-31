@@ -11,6 +11,8 @@ Future<T?> showAppSheet<T>(
   bool handle = true,
 }) => showModalBottomSheet<T>(
   context: context,
+  // Over the bar at the bottom too.
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   backgroundColor: context.colors.ground,

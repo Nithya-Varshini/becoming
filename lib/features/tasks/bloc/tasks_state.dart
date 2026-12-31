@@ -10,6 +10,7 @@ class Completion extends Equatable {
     required this.celebrate,
     this.newBelt,
     this.hitSixty = false,
+    this.allDone = false,
     this.waits = false,
   });
 
@@ -22,12 +23,13 @@ class Completion extends Equatable {
   final Belt? newBelt;
   final bool hitSixty;
 
+  /// This was the last open task of today.
+  final bool allDone;
+
   /// Ticked on Today, and the sheet that asks what next is still open.
   final bool waits;
 
-  bool get hasNews => newBelt != null || hitSixty;
-
-  bool get needsScreen => celebrate || hasNews;
+  bool get needsScreen => celebrate || newBelt != null || hitSixty || allDone;
 
   @override
   List<Object?> get props => [
@@ -38,6 +40,7 @@ class Completion extends Equatable {
     celebrate,
     newBelt,
     hitSixty,
+    allDone,
     waits,
   ];
 }
@@ -85,15 +88,15 @@ class TasksState extends Equatable {
       if (e.taskId == taskId) e,
   ]..sort((a, b) => a.day.compareTo(b.day));
 
-  int doneDays(String taskId) => entries.where((e) => e.taskId == taskId).length;
+  int doneDays(String taskId) =>
+      entries.where((e) => e.taskId == taskId).length;
 
   bool isDone(String taskId, [DateTime? day]) =>
       entry(taskId, day ?? today) != null;
 
   /// "Day 12" is the twelfth day the task was really done. While today is
   /// still open, it is the day the user is about to finish.
-  int dayNumber(String taskId) =>
-      doneDays(taskId) + (isDone(taskId) ? 0 : 1);
+  int dayNumber(String taskId) => doneDays(taskId) + (isDone(taskId) ? 0 : 1);
 
   /// Which day number a finished day was.
   int numberOf(Entry entry) =>

@@ -24,97 +24,115 @@ class AllDoneScreen extends StatelessWidget {
         .where((t) => tasks.entry(t.id, tasks.today)?.isFilmed ?? false)
         .length;
     final first = active.isEmpty ? null : active.first;
-    void leave() =>
-        context.canPop() ? context.pop() : context.go(AppRoutes.home);
+    void leave() => context.go(AppRoutes.home);
 
-    return Screen(
-      color: AppColors.dark.ground,
-      textColor: Palette.milk,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(width: 12),
-            Expanded(child: Text('All done.\nSleep well.', style: heading(44))),
-            StreakChip(
-              tasks.streak,
-              onTap: () => context.push(AppRoutes.streak),
-            ),
-            const SizedBox(width: 4),
-          ],
-        ),
-        const SizedBox(height: 4),
-        SizedBox(
-          height: 330,
-          child: Panel(
-            color: Palette.night,
-            radius: 38,
-            padding: EdgeInsets.zero,
-            child: Stack(
-              children: [
-                const Positioned.fill(child: CustomPaint(painter: _NightSky())),
-                Align(
-                  alignment: const Alignment(0, .85),
-                  child: Coach(Mood.sleeping, belt: tasks.topBelt, width: 232),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Panel(
-          color: Palette.chip,
-          child: Row(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) leave();
+      },
+      child: Screen(
+        color: AppColors.dark.ground,
+        textColor: Palette.milk,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${tasks.doneToday} of ${active.length} today',
-                      style: heading(22),
-                    ),
-                    Text(
-                      filmed == 0 ? 'None of them filmed' : '$filmed of them filmed',
-                      style: body(15, color: Palette.muted),
-                    ),
-                  ],
-                ),
+                child: Text('All done.\nSleep well.', style: heading(44)),
               ),
-              Flexible(
-                child: Wrap(
-                  spacing: 5,
-                  runSpacing: 5,
-                  alignment: WrapAlignment.end,
-                  children: [
-                    for (final t in active.take(8))
-                      _Tick(Belt.forDays(tasks.doneDays(t.id))),
-                  ],
-                ),
+              StreakChip(
+                tasks.streak,
+                onTap: () => context.push(AppRoutes.streak),
               ),
+              const SizedBox(width: 4),
             ],
           ),
-        ),
-        if (first != null)
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 330,
+            child: Panel(
+              color: Palette.night,
+              radius: 38,
+              padding: EdgeInsets.zero,
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: CustomPaint(painter: _NightSky()),
+                  ),
+                  Align(
+                    alignment: const Alignment(0, .85),
+                    child: Coach(
+                      Mood.sleeping,
+                      belt: tasks.topBelt,
+                      width: 232,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           Panel(
             color: Palette.chip,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text('First thing tomorrow', style: body(15, color: Palette.muted)),
-                Text(first.name, style: heading(22)),
-                if (first.cue.isNotEmpty)
-                  Text(first.cue, style: body(15, color: Palette.muted)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${tasks.doneToday} of ${active.length} today',
+                        style: heading(22),
+                      ),
+                      Text(
+                        filmed == 0
+                            ? 'None of them filmed'
+                            : '$filmed of them filmed',
+                        style: body(15, color: Palette.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: Wrap(
+                    spacing: 5,
+                    runSpacing: 5,
+                    alignment: WrapAlignment.end,
+                    children: [
+                      for (final t in active.take(8))
+                        _Tick(Belt.forDays(tasks.doneDays(t.id))),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        const Spacer(),
-        PillButton(
-          'Good night',
-          color: Palette.milk,
-          textColor: Palette.ink,
-          onTap: leave,
-        ),
-      ],
+          if (first != null)
+            Panel(
+              color: Palette.chip,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'First thing tomorrow',
+                    style: body(15, color: Palette.muted),
+                  ),
+                  Text(first.name, style: heading(22)),
+                  if (first.cue.isNotEmpty)
+                    Text(first.cue, style: body(15, color: Palette.muted)),
+                ],
+              ),
+            ),
+          const Spacer(),
+          PillButton(
+            'Good night',
+            color: Palette.milk,
+            textColor: Palette.ink,
+            onTap: leave,
+          ),
+        ],
+      ),
     );
   }
 }

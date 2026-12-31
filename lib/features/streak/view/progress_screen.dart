@@ -7,7 +7,6 @@ import '../../../core/services/streak_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/utils/day.dart';
-import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/flame.dart';
@@ -32,7 +31,6 @@ class ProgressScreen extends StatelessWidget {
         'Progress',
         trailing: StreakChip(tasks.streak, onTap: openStreak),
       ),
-      bar: const AppDock(DockTab.progress),
       gap: Space.section,
       children: [
         Pressable(onTap: openStreak, child: _Week(tasks)),

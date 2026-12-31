@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/coach.dart';
 import '../../../core/widgets/coach_avatar.dart';
@@ -31,7 +30,6 @@ class RecapsScreen extends StatelessWidget {
     final all = tasks.entries.where((e) => e.isFilmed).length;
 
     return Screen(
-      bottom: const AppDock(DockTab.recaps),
       children: [
         SizedBox(
           height: 50,

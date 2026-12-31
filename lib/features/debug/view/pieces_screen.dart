@@ -62,7 +62,6 @@ class _PiecesScreenState extends State<PiecesScreen> {
           ],
         ),
         gap: Space.section,
-        bar: const AppDock(DockTab.me),
         children: [
           _part('Logo', [
             const LogoAndName(),
@@ -200,6 +199,7 @@ class _PiecesScreenState extends State<PiecesScreen> {
               ],
             ),
           ]),
+          _part('Bottom bar', [const AppDock(DockTab.home)]),
           _part('Sheets', [
             PillButton.light('Open a sheet', onTap: () => _sheet(context)),
             PillButton.light(

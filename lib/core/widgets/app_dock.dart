@@ -21,7 +21,8 @@ enum DockTab {
   final String route;
 }
 
-/// The bar at the bottom of the four main pages. The open tab is yellow.
+/// The bar at the bottom of the four main pages. There is one for all of them,
+/// around the pages, so it stays where it is. The open tab is yellow.
 class AppDock extends StatelessWidget {
   const AppDock(this.current, {super.key});
 
@@ -61,12 +62,8 @@ class AppDock extends StatelessWidget {
       ),
     );
 
-    // The back button leads to Today first, and only then out of the app.
-    return PopScope(
-      canPop: current == DockTab.home,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(AppRoutes.home);
-      },
+    return SafeArea(
+      top: false,
       child: Padding(
         padding: const EdgeInsets.only(top: Space.tiny, bottom: Space.medium),
         child: Row(

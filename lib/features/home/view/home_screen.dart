@@ -9,7 +9,6 @@ import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_sizes.dart';
-import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/coach_says.dart';
@@ -46,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   GoRouter? _router;
   bool _cameraOpen = false;
 
+  late final TasksBloc _bloc = context.read();
   Timer? _next;
   Timer? _calm;
 
@@ -69,6 +69,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    // Another tab was opened before the sheet came. Does nothing when the tick
+    // is settled already.
+    if (_ticked != null && !_bloc.isClosed) {
+      _bloc.add(const TickSettled(goodNight: false));
+    }
     _stopFollowing();
     _next?.cancel();
     _calm?.cancel();
@@ -77,11 +82,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _tick(Task task) {
     if (_ticked != null && !_leaving) return;
+    // The task before this one was still leaving.
+    if (_leaving) _bloc.add(const TickSettled());
     HapticFeedback.mediumImpact();
     _next?.cancel();
     _calm?.cancel();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    context.read<TasksBloc>().add(TaskTicked(task.id));
+    _bloc.add(TaskTicked(task.id));
     setState(() {
       _ticked = task.id;
       _leaving = false;
@@ -92,8 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _ask(Task task) async {
-    final bloc = context.read<TasksBloc>();
-    final choice = await showTaskSheet(context, bloc.state, task);
+    final choice = await showTaskSheet(context, _bloc.state, task);
     if (!mounted) return;
     switch (choice) {
       case AfterTick.film:
@@ -102,45 +107,27 @@ class _HomeScreenState extends State<HomeScreen> {
       case AfterTick.progress:
         // A new belt still comes first, see `_onCompletion` in app.dart.
         context.go(AppRoutes.progress);
-        bloc.add(const TickSettled());
+        _bloc.add(const TickSettled(goodNight: false));
       case AfterTick.skip:
         _finish();
     }
   }
 
-  /// The ticked task leaves the list, and can be put back for a moment.
+  /// The ticked task leaves the list. After the last one the night screen
+  /// comes, see `_onCompletion` in app.dart.
   void _finish() {
-    final bloc = context.read<TasksBloc>();
-    final tasks = bloc.state;
-    final completion = tasks.completion;
-    final task = tasks.task(_ticked);
     setState(() => _leaving = true);
+    // The sheet closes first.
     _next = Timer(const Duration(milliseconds: 340), () {
       setState(() {
         _ticked = null;
         _leaving = false;
       });
+      _bloc.add(const TickSettled());
     });
     _calm = Timer(const Duration(seconds: 3), () {
       setState(() => _cheer = false);
     });
-    bloc.add(const TickSettled());
-    if (completion == null || task == null || completion.hasNews) return;
-    showNote(
-      context,
-      '${task.name} is done',
-      action: 'Undo',
-      onAction: () {
-        bloc.add(TaskUndone(task.id, completion.day));
-        if (!mounted) return;
-        _next?.cancel();
-        _calm?.cancel();
-        setState(() {
-          _ticked = null;
-          _leaving = _cheer = false;
-        });
-      },
-    );
   }
 
   @override
@@ -158,10 +145,6 @@ class _HomeScreenState extends State<HomeScreen> {
       value: resting ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: context.colors.ground,
-        bottomNavigationBar: const SafeArea(
-          top: false,
-          child: AppDock(DockTab.home),
-        ),
         body: PrecacheAvatars(
           [(Pose.happy, tasks.topBelt), (Pose.sleep, tasks.topBelt)],
           child: AbsorbPointer(
@@ -218,13 +201,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (left > 0) const SizedBox(height: Space.small),
                           if (firstDay) ...[
                             _FirstFlame(tasks),
-                            const SizedBox(height: Space.large),
-                          ],
-                          if (tasks.allDone) ...[
-                            PillButton(
-                              'Good night',
-                              onTap: () => context.push(AppRoutes.allDone),
-                            ),
                             const SizedBox(height: Space.large),
                           ],
                           PillButton.light(

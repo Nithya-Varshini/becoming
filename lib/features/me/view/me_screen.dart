@@ -7,7 +7,6 @@ import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/day.dart';
-import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/coach.dart';
 import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/flame.dart';
@@ -49,7 +48,6 @@ class MeScreen extends StatelessWidget {
     final days = start == null ? 0 : daysBetween(start, tasks.today) + 1;
 
     return Screen(
-      bottom: const AppDock(DockTab.me),
       children: [
         SizedBox(
           height: 50,

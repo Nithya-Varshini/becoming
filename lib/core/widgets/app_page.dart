@@ -16,7 +16,6 @@ class AppPage extends StatelessWidget {
     this.top,
     required this.children,
     this.buttons = const [],
-    this.bar,
     this.gap = Space.large,
     this.above = Space.small,
     this.color,
@@ -29,9 +28,6 @@ class AppPage extends StatelessWidget {
 
   /// Under each other, the most important one first.
   final List<Widget> buttons;
-
-  /// The bar with the tabs.
-  final Widget? bar;
 
   /// Between the parts.
   final double gap;
@@ -52,10 +48,6 @@ class AppPage extends StatelessWidget {
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: ground,
-        // Here, so that short messages appear above it.
-        bottomNavigationBar: bar == null
-            ? null
-            : SafeArea(top: false, child: bar!),
         body: DefaultTextStyle(
           style: AppText.body.copyWith(color: textColor ?? context.colors.text),
           child: Column(

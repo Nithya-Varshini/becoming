@@ -10,10 +10,12 @@ import 'package:becoming/core/services/reminder_service.dart';
 import 'package:becoming/core/services/storage_service.dart';
 import 'package:becoming/core/services/usage_service.dart';
 import 'package:becoming/core/utils/day.dart';
+import 'package:becoming/core/widgets/app_dock.dart';
 import 'package:becoming/core/widgets/task_row.dart';
 import 'package:becoming/data/models/entry.dart';
 import 'package:becoming/data/models/profile.dart';
 import 'package:becoming/data/models/task.dart';
+import 'package:becoming/features/home/view/all_done_screen.dart';
 import 'package:becoming/features/home/view/home_screen.dart';
 import 'package:becoming/features/streak/view/progress_screen.dart';
 import 'package:becoming/features/tasks/bloc/tasks_bloc.dart';
@@ -87,12 +89,13 @@ void main() {
     WidgetTester tester,
     List<int> days, {
     double textSize = 1,
+    bool moving = false,
   }) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = textSize;
     tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
+        FakeAccessibilityFeatures(disableAnimations: !moving);
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     final storage = _Memory();
@@ -148,9 +151,7 @@ void main() {
     }
   }
 
-  testWidgets('a ticked task leaves the list, and Undo puts it back', (
-    tester,
-  ) async {
+  testWidgets('a ticked task leaves the list', (tester) async {
     final bloc = await open(tester, [11, 3]);
     expect(find.text('2 tasks left today'), findsOneWidget);
     expect(find.text('Day 12/100'), findsOneWidget);
@@ -161,11 +162,8 @@ void main() {
     await choose(tester, 'Skip');
     expect(find.byType(TaskRow), findsOneWidget);
     expect(find.text('1 of 2 done'), findsOneWidget);
-    expect(find.text('Task 0 is done'), findsOneWidget);
-
-    await choose(tester, 'Undo');
-    expect(find.byType(TaskRow), findsNWidgets(2));
-    expect(bloc.state.streak.count, 11);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Undo'), findsNothing);
     await tester.pump(const Duration(seconds: 5));
   });
 
@@ -176,7 +174,6 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('Task 1 is done'), findsOneWidget);
     expect(find.byType(TaskRow), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
@@ -197,7 +194,6 @@ void main() {
       expect(find.byType(NewBeltScreen), findsNothing);
       await choose(tester, choice);
       expect(find.byType(NewBeltScreen), findsOneWidget);
-      expect(find.text('Undo'), findsNothing);
     });
   }
 
@@ -223,25 +219,84 @@ void main() {
     await tick(tester, 'Task 0');
     await choose(tester, 'Film it');
     expect(find.byType(HomeScreen), findsNothing);
-    expect(find.text('Task 0 is done'), findsNothing);
     GoRouter.of(tester.element(find.byType(Scaffold).last)).pop();
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('Task 0 is done'), findsOneWidget);
+    expect(find.text('1 of 2 done'), findsOneWidget);
     expect(find.byType(TaskRow), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('the last task of the day lets the coach sleep', (tester) async {
+  testWidgets('after the last task the night screen comes by itself', (
+    tester,
+  ) async {
     await open(tester, [11], textSize: 1.3);
     await tick(tester, 'Task 0');
+    expect(find.byType(AllDoneScreen), findsNothing);
     await choose(tester, 'Skip');
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.text('All done for today'), findsOneWidget);
+    expect(find.byType(AllDoneScreen), findsOneWidget);
+
+    // The phone's back button leads to Today, not out of the app.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AllDoneScreen), findsNothing);
     expect(find.text('All done. Go rest, Asha'), findsOneWidget);
-    expect(find.text('Good night'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('Good night'), findsNothing);
+  });
+
+  testWidgets('a new belt on the last task comes before the night', (
+    tester,
+  ) async {
+    await open(tester, [6]);
+    await tick(tester, 'Task 0');
+    await choose(tester, 'Skip');
+    expect(find.byType(NewBeltScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AllDoneScreen), findsOneWidget);
+  });
+
+  testWidgets('See progress after the last task stays on Progress', (
+    tester,
+  ) async {
+    await open(tester, [11]);
+    await tick(tester, 'Task 0');
+    await choose(tester, 'See progress');
+    expect(find.byType(ProgressScreen), findsOneWidget);
+    expect(find.byType(AllDoneScreen), findsNothing);
+  });
+
+  testWidgets('the bar stays in place while the page above it changes', (
+    tester,
+  ) async {
+    await open(tester, [11, 3], moving: true);
+    final bar = find.byType(AppDock);
+    final place = tester.getRect(bar);
+    final element = tester.element(bar);
+    for (final tab in ['Progress', 'Recaps', 'You', 'Today']) {
+      await tester.tap(find.bySemanticsLabel(tab).last);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(tester.getRect(bar), place);
+        expect(tester.element(bar), same(element));
+      }
+    }
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('the back button leads to Today first', (tester) async {
+    await open(tester, [11, 3]);
+    await tester.tap(find.bySemanticsLabel('Progress'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(HomeScreen), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('without tasks there is only one thing to do', (tester) async {

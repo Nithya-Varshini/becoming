@@ -77,7 +77,13 @@ class TaskTicked extends TasksEvent {
 
 /// The sheet after a tick is closed, and nothing was filmed.
 class TickSettled extends TasksEvent {
-  const TickSettled();
+  const TickSettled({this.goodNight = true});
+
+  /// Show the night screen after the last task of the day.
+  final bool goodNight;
+
+  @override
+  List<Object?> get props => [goodNight];
 }
 
 class TaskUndone extends TasksEvent {

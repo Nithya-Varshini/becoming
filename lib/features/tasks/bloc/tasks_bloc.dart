@@ -132,6 +132,7 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
       entry,
     ];
 
+    final wasAllDone = state.allDone;
     final before = state.streak.count;
     final after = _next(entries: entries);
     final days = after.doneDays(event.taskId);
@@ -163,6 +164,7 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
               (before < Streak.blueFrom &&
                   after.streak.count >= Streak.blueFrom) ||
               (tick?.hitSixty ?? false),
+          allDone: (after.allDone && !wasAllDone) || (tick?.allDone ?? false),
           waits: waits,
         ),
       ),
@@ -184,6 +186,7 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
           celebrate: false,
           newBelt: tick.newBelt,
           hitSixty: tick.hitSixty,
+          allDone: tick.allDone && event.goodNight,
         ),
       ),
     );
