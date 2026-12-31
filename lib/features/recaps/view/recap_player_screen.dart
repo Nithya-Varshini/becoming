@@ -3,220 +3,539 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
+import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/utils/day.dart';
 import '../../../core/widgets/app_icon.dart';
-import '../../../core/widgets/clip_view.dart';
+import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/moment_page.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
+import '../../../core/widgets/task_row.dart';
 import '../../../router/app_router.dart';
 import '../../tasks/bloc/tasks_bloc.dart';
 import '../bloc/recap_bloc.dart';
 import '../services/recap_service.dart';
+import 'recap_shot.dart';
 
-/// All clips of a task, or of every task, one after the other with their notes.
-class RecapPlayerScreen extends StatelessWidget {
-  const RecapPlayerScreen({super.key, this.taskId});
+/// A recap: the clips of a task on the whole screen, melting into each other.
+class RecapPlayerScreen extends StatefulWidget {
+  const RecapPlayerScreen({
+    super.key,
+    required this.taskId,
+    required this.part,
+  });
 
-  /// Null plays the clips of all tasks.
-  final String? taskId;
+  final String taskId;
+
+  /// See [Recap.part].
+  final String part;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (context) {
-      final tasks = context.read<TasksBloc>().state;
-      return RecapBloc(
-        const RecapService().clips(tasks.tasks, tasks.entries, taskId: taskId),
-      );
-    },
-    child: const _Player(),
-  );
+  State<RecapPlayerScreen> createState() => _RecapPlayerScreenState();
 }
 
-class _Player extends StatelessWidget {
-  const _Player();
+class _RecapPlayerScreenState extends State<RecapPlayerScreen> {
+  /// Found once, so the clips stay the same while they play.
+  late final Recap? _recap = () {
+    final tasks = context.read<TasksBloc>().state;
+    final task = tasks.task(widget.taskId);
+    return task == null
+        ? null
+        : const RecapService().find(task, widget.part, tasks.entries);
+  }();
+
+  void _leave() =>
+      context.canPop() ? context.pop() : context.go(AppRoutes.recaps);
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<RecapBloc>().state;
-    final bloc = context.read<RecapBloc>();
-    final clip = state.current;
-    void leave() =>
-        context.canPop() ? context.pop() : context.go(AppRoutes.recaps);
-
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: Palette.track,
-        body: SafeArea(
-          child: DefaultTextStyle(
-            style: body(16, color: Palette.milk),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 12, 10, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TopBar(
-                    clip?.taskName ?? 'Recap',
-                    close: true,
-                    onBack: leave,
-                    buttonColor: Palette.chip,
-                    iconColor: Palette.milk,
-                  ),
-                  const SizedBox(height: 12),
-                  if (clip == null)
-                    Expanded(
-                      child: Center(
-                        child: Text('No clips yet', style: heading(28)),
-                      ),
-                    )
-                  else ...[
-                    Expanded(child: _view(context, state, clip)),
-                    const SizedBox(height: 14),
-                    _Progress(state: state, color: clip.belt.color),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        RoundButton(
-                          AppIcons.back,
-                          size: 60,
-                          label: 'Clip before',
-                          color: Palette.chip,
-                          iconColor: state.index > 0 ? Palette.milk : Palette.greyFlame,
-                          onTap: state.index > 0
-                              ? () => bloc.add(const RecapSkipped(forward: false))
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PillButton(
-                            state.ended
-                                ? 'Watch again'
-                                : state.playing
-                                ? 'Pause'
-                                : 'Play',
-                            color: Palette.milk,
-                            textColor: Palette.ink,
-                            onTap: () => bloc.add(const RecapPlayToggled()),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        RoundButton(
-                          AppIcons.next,
-                          size: 60,
-                          label: 'Next clip',
-                          color: Palette.chip,
-                          iconColor: state.index + 1 < state.clips.length
-                              ? Palette.milk
-                              : Palette.greyFlame,
-                          onTap: state.index + 1 < state.clips.length
-                              ? () => bloc.add(const RecapSkipped(forward: true))
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+    final recap = _recap;
+    if (recap == null) {
+      return AppPage(
+        top: TopBar('', close: true, onBack: _leave),
+        children: const [
+          Spacer(),
+          Center(child: CoachAvatar(Pose.think, belt: Belt.yellow, width: 208)),
+          CenteredTitle('No clips yet', 'Film a day to start your recap.'),
+          Spacer(),
+        ],
+      );
+    }
+    return BlocProvider(
+      create: (_) => RecapBloc(clips: recap.clips.length),
+      child: BlocSelector<RecapBloc, RecapState, bool>(
+        selector: (state) => state.ended,
+        builder: (context, ended) => AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 340),
+          child: ended
+              ? _End(recap, onLeave: _leave)
+              : _Player(recap, onLeave: _leave),
         ),
       ),
     );
   }
+}
 
-  Widget _view(BuildContext context, RecapState state, RecapClip clip) {
-    final bloc = context.read<RecapBloc>();
-    final note = clip.entry.note;
-    final index = state.index;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(38),
-      child: Stack(
-        fit: StackFit.expand,
+class _Player extends StatefulWidget {
+  const _Player(this.recap, {required this.onLeave});
+
+  final Recap recap;
+  final VoidCallback onLeave;
+
+  @override
+  State<_Player> createState() => _PlayerState();
+}
+
+class _PlayerState extends State<_Player>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: recapFade,
+    value: 1,
+  )..addStatusListener((_) => setState(() {}));
+  final _progress = ValueNotifier<double>(0);
+
+  /// The clip that is melting away.
+  int? _before;
+  int _now = 0;
+  DateTime _touched = DateTime.now();
+  bool _hidden = false;
+
+  RecapBloc get _bloc => context.read<RecapBloc>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _fade.dispose();
+    _progress.dispose();
+    super.dispose();
+  }
+
+  /// No sound from a clip while the app is in the background.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      setState(() => _hidden = state != AppLifecycleState.resumed);
+
+  void _onClip(int to) {
+    _progress.value = 0;
+    if (to == _now) return;
+    _before = _now;
+    _now = to;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _fade.value = 1;
+    } else {
+      _fade.forward(from: 0);
+    }
+  }
+
+  void _onUp(TapUpDetails touch) {
+    _bloc.add(const RecapHeld(held: false));
+    // A long touch only stopped the clip.
+    if (DateTime.now().difference(_touched).inMilliseconds > 260) return;
+    final width = MediaQuery.sizeOf(context).width;
+    _bloc.add(RecapSkipped(forward: touch.globalPosition.dx > width * .31));
+  }
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light,
+    child: Scaffold(
+      backgroundColor: Palette.track,
+      body: DefaultTextStyle(
+        style: AppText.body.copyWith(color: Palette.milk),
+        child: BlocConsumer<RecapBloc, RecapState>(
+          listenWhen: (a, b) => a.round != b.round,
+          listener: (_, state) => _onClip(state.index),
+          builder: (context, state) => Stack(
+            fit: StackFit.expand,
+            children: [
+              ..._shots(state),
+              Semantics(
+                label:
+                    'Clip ${state.index + 1} of ${state.count}. Tap for the next one',
+                onTap: () => _bloc.add(const RecapSkipped(forward: true)),
+                onScrollRight: () =>
+                    _bloc.add(const RecapSkipped(forward: false)),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTapDown: (_) {
+                    _touched = DateTime.now();
+                    _bloc.add(const RecapHeld(held: true));
+                  },
+                  onTapUp: _onUp,
+                  onTapCancel: () => _bloc.add(const RecapHeld(held: false)),
+                ),
+              ),
+              SafeArea(
+                bottom: false,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: _Top(
+                    widget.recap,
+                    state: state,
+                    progress: _progress,
+                    onLeave: widget.onLeave,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: Space.large,
+                right: Space.large,
+                bottom: Space.under(context),
+                child: IgnorePointer(
+                  child: _Words(widget.recap, index: state.index),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// The clip before, this one and the next one. This one is on top, and the
+  /// one it comes from stays behind it, so nothing dark is ever seen.
+  List<Widget> _shots(RecapState state) {
+    final clips = widget.recap.clips;
+    final now = _now;
+    final fading = _fade.isAnimating;
+    final before = _before;
+    final around = {
+      if (now > 0) now - 1,
+      if (now + 1 < clips.length) now + 1,
+      ?before,
+    }..remove(now);
+    final order = [
+      ...around.where((i) => i != before),
+      if (before != null && before != now) before,
+      now,
+    ];
+    return [
+      for (final i in order)
+        FadeTransition(
+          key: ValueKey(i),
+          opacity: i == now
+              ? _fade
+              : AlwaysStoppedAnimation(i == before && fading ? 1 : 0),
+          child: RecapShot(
+            entry: clips[i].entry,
+            round: i == now ? state.round : null,
+            playing:
+                !state.held &&
+                !_hidden &&
+                (i == now || (i == before && fading)),
+            zoomIn: i.isEven,
+            isLast: i == clips.length - 1,
+            progress: _progress,
+            onEnding: () => _bloc.add(RecapClipEnded(i)),
+          ),
+        ),
+    ];
+  }
+}
+
+/// The bars, whose recap it is, and the close button.
+class _Top extends StatelessWidget {
+  const _Top(
+    this.recap, {
+    required this.state,
+    required this.progress,
+    required this.onLeave,
+  });
+
+  final Recap recap;
+  final RecapState state;
+  final ValueNotifier<double> progress;
+  final VoidCallback onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final belt = Belt.forDays(
+      context.read<TasksBloc>().state.doneDays(recap.task.id),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Space.large,
+        Space.small,
+        Space.large,
+        0,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: Space.medium,
         children: [
-          ClipPlayer(
-            key: ValueKey(clip.entry.key),
-            clip: clip.entry.clip!,
-            thumb: clip.entry.thumb,
-            playing: state.playing,
-            showButton: false,
-            onDone: () => bloc.add(RecapClipEnded(index)),
-          ),
-          Positioned(
-            left: 14,
-            top: 14,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              decoration: BoxDecoration(
-                color: clip.belt.color,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Text(
-                'Day ${clip.dayNumber}',
-                style: heading(
-                  52,
-                  color: clip.belt.isDark ? Palette.milk : Palette.ink,
+          ExcludeSemantics(
+            child: SizedBox(
+              height: 4,
+              child: ValueListenableBuilder(
+                valueListenable: progress,
+                builder: (_, value, _) => CustomPaint(
+                  size: Size.infinite,
+                  painter: _Bars(state.count, state.index, value),
                 ),
               ),
             ),
           ),
-          if (note.isNotEmpty)
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 14,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-                  decoration: BoxDecoration(
-                    color: Palette.ink,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Text(
-                    '“$note”',
-                    style: body(20, weight: FontWeight.w500, color: Palette.milk),
+          Row(
+            spacing: Space.small,
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: Sizes.touch),
+                    padding: const EdgeInsets.only(
+                      left: Space.tiny,
+                      right: Space.large,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Palette.overCamera,
+                      borderRadius: Corners.round,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Space.small,
+                      children: [
+                        TaskPicture(
+                          recap.task.icon,
+                          belt: belt,
+                          size: 40,
+                          inside: 34,
+                        ),
+                        Flexible(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                recap.task.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.detail.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                recap.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.label.copyWith(
+                                  color: Palette.mist,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
+              RoundButton(
+                AppIcons.close,
+                label: 'Close',
+                color: Palette.overCamera,
+                iconColor: Palette.milk,
+                onTap: onLeave,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _Progress extends StatelessWidget {
-  const _Progress({required this.state, required this.color});
+/// One thin bar for each clip. One long bar when there are too many to see.
+class _Bars extends CustomPainter {
+  const _Bars(this.count, this.index, this.value);
 
-  final RecapState state;
-  final Color color;
+  final int count;
+  final int index;
+  final double value;
+
+  static const _most = 40;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Clip ${state.index + 1} of ${state.clips.length}',
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        height: 16,
-        child: ColoredBox(
-          color: AppColors.dark.dock,
-          child: AnimatedFractionallySizedBox(
-            duration: const Duration(milliseconds: 400),
-            curve: Curves.easeOut,
-            alignment: Alignment.centerLeft,
-            widthFactor: (state.index + 1) / state.clips.length,
-            heightFactor: 1,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(8),
-              ),
+  void paint(Canvas canvas, Size size) {
+    final many = count > _most;
+    final bars = many ? 1 : count;
+    final gap = many
+        ? 0.0
+        : count > 20
+        ? 2.0
+        : 4.0;
+    final width = (size.width - gap * (bars - 1)) / bars;
+    final back = Paint()..color = Palette.track.withValues(alpha: .35);
+    final front = Paint()..color = AppColors.light.tile;
+    for (var i = 0; i < bars; i++) {
+      final full = many
+          ? (index + value) / count
+          : i < index
+          ? 1.0
+          : i == index
+          ? value
+          : 0.0;
+      RRect bar(double w) => RRect.fromLTRBR(
+        i * (width + gap),
+        0,
+        i * (width + gap) + w,
+        size.height,
+        Radius.circular(size.height / 2),
+      );
+      canvas.drawRRect(bar(width), back);
+      if (full > 0) canvas.drawRRect(bar(width * full), front);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Bars old) =>
+      old.index != index || old.value != value || old.count != count;
+}
+
+/// The day, its date and its note.
+class _Words extends StatelessWidget {
+  const _Words(this.recap, {required this.index});
+
+  final Recap recap;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final clip = recap.clips[index];
+    final note = clip.entry.note;
+    final slow = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : recapFade;
+    Widget dark(
+      Widget child, {
+      double x = Space.medium,
+      double y = Space.tiny,
+    }) => Container(
+      padding: EdgeInsets.symmetric(horizontal: x, vertical: y),
+      decoration: BoxDecoration(
+        color: Palette.track.withValues(alpha: .72),
+        borderRadius: Corners.card,
+      ),
+      child: child,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.small,
+      children: [
+        if (index == 0)
+          RiseIn(
+            child: dark(
+              Text(recap.title, style: AppText.title),
+              x: Space.bigCard,
+              y: Space.medium,
+            ),
+          ),
+        AnimatedContainer(
+          duration: slow,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.bigCard,
+            vertical: Space.small,
+          ),
+          decoration: BoxDecoration(
+            color: clip.belt.color,
+            borderRadius: Corners.round,
+          ),
+          child: AnimatedDefaultTextStyle(
+            duration: slow,
+            style: AppText.title.copyWith(
+              color: clip.belt.isDark ? Palette.milk : Palette.ink,
+            ),
+            child: Text('Day ${withComma(clip.dayNumber)}'),
+          ),
+        ),
+        if (note.isNotEmpty)
+          dark(
+            Text(
+              '“$note”',
+              style: AppText.body.copyWith(fontWeight: FontWeight.w500),
+            ),
+            x: Space.large,
+            y: Space.small,
+          ),
+        dark(Text(longDate(clip.entry.day), style: AppText.detail)),
+      ],
+    );
+  }
+}
+
+class _End extends StatelessWidget {
+  const _End(this.recap, {required this.onLeave});
+
+  final Recap recap;
+  final VoidCallback onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = recap.clips.last;
+    final belt = last.belt;
+    final front = belt.isDark ? Palette.milk : Palette.ink;
+    final back = belt.isDark ? Palette.ink : Palette.milk;
+    return AppPage(
+      color: belt.color,
+      textColor: front,
+      top: SizedBox(
+        height: Sizes.topBar,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: Space.tiny),
+            child: RoundButton(
+              AppIcons.close,
+              label: 'Close',
+              iconColor: front,
+              onTap: onLeave,
             ),
           ),
         ),
       ),
-    ),
-  );
+      buttons: [
+        PillButton(
+          'Watch again',
+          color: front,
+          textColor: back,
+          onTap: () => context.read<RecapBloc>().add(const RecapRestarted()),
+        ),
+      ],
+      gap: 0,
+      children: [
+        const Spacer(),
+        Center(child: CoachAvatar(Pose.party, belt: belt, width: 280)),
+        const SizedBox(height: Space.section),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('Day ${withComma(last.dayNumber)}', style: AppText.big),
+        ),
+        const SizedBox(height: Space.tiny),
+        Text(
+          '${recap.task.name}, ${clipsText(recap)}',
+          textAlign: TextAlign.center,
+          style: AppText.body.copyWith(fontWeight: FontWeight.w500),
+        ),
+        const Spacer(),
+      ],
+    );
+  }
 }
+
+/// "49 clips"
+String clipsText(Recap recap) => '${withComma(recap.clips.length)} clips';

@@ -56,26 +56,12 @@ class PhotoView extends StatelessWidget {
   );
 }
 
-/// Plays one saved clip. Tap to play or pause.
+/// Plays one saved clip. Tap to play or stop it.
 class ClipPlayer extends StatefulWidget {
-  const ClipPlayer({
-    super.key,
-    required this.clip,
-    this.thumb,
-    this.autoplay = false,
-    this.showButton = true,
-    this.playing,
-    this.onDone,
-  });
+  const ClipPlayer({super.key, required this.clip, this.thumb});
 
   final String clip;
   final String? thumb;
-  final bool autoplay;
-  final bool showButton;
-
-  /// When given, the parent decides if the clip plays, and taps do nothing.
-  final bool? playing;
-  final VoidCallback? onDone;
 
   @override
   State<ClipPlayer> createState() => _ClipPlayerState();
@@ -85,21 +71,13 @@ class _ClipPlayerState extends State<ClipPlayer> {
   late final _video = VideoPlayerController.file(
     context.read<MediaService>().file(widget.clip),
   );
-  late bool _playing = widget.playing ?? widget.autoplay;
   bool _ready = false;
-  bool _finished = false;
+  bool _playing = false;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load());
-  }
-
-  @override
-  void didUpdateWidget(ClipPlayer old) {
-    super.didUpdateWidget(old);
-    final playing = widget.playing;
-    if (playing != null && playing != _playing) _set(playing);
   }
 
   @override
@@ -112,42 +90,32 @@ class _ClipPlayerState extends State<ClipPlayer> {
   Future<void> _load() async {
     try {
       await _video.initialize();
-      if (!mounted) return;
-      _video.addListener(_onVideo);
-      setState(() => _ready = true);
-      if (_playing) await _video.play();
     } catch (_) {
-      // A broken clip must not stop a recap.
-      if (mounted) _done();
+      // Only the small picture is shown.
+      return;
     }
+    if (!mounted) return;
+    _video.addListener(_onVideo);
+    setState(() => _ready = true);
   }
 
   void _onVideo() {
-    if (mounted && _video.value.isCompleted) _done();
+    if (_playing && _video.value.isCompleted) setState(() => _playing = false);
   }
 
-  void _done() {
-    if (_finished) return;
-    _finished = true;
-    if (widget.playing == null) setState(() => _playing = false);
-    widget.onDone?.call();
-  }
-
-  void _set(bool playing) {
-    setState(() => _playing = playing);
+  Future<void> _toggle() async {
     if (!_ready) return;
-    if (!playing) {
-      unawaited(_video.pause());
-    } else {
-      if (_finished) unawaited(_video.seekTo(Duration.zero));
-      _finished = false;
-      unawaited(_video.play());
-    }
+    setState(() => _playing = !_playing);
+    if (!_playing) return _video.pause();
+    if (_video.value.isCompleted) await _video.seekTo(Duration.zero);
+    await _video.play();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final view = Stack(
+  Widget build(BuildContext context) => Pressable(
+    label: _playing ? 'Stop the clip' : 'Play the clip',
+    onTap: _toggle,
+    child: Stack(
       fit: StackFit.expand,
       children: [
         ClipThumb(widget.thumb, radius: 0),
@@ -161,7 +129,7 @@ class _ClipPlayerState extends State<ClipPlayer> {
               child: VideoPlayer(_video),
             ),
           ),
-        if (widget.showButton && !_playing)
+        if (!_playing)
           Center(
             child: Container(
               width: 64,
@@ -173,40 +141,41 @@ class _ClipPlayerState extends State<ClipPlayer> {
               ),
               child: const PlayMark(size: 27, color: Palette.ink),
             ),
-          ),
-        if (widget.showButton && _playing)
+          )
+        else
           Positioned(
             left: Space.section,
             right: Space.section,
             bottom: Space.medium,
             height: Sizes.progress,
-            child: ClipRRect(
-              borderRadius: Corners.round,
-              child: ColoredBox(
-                color: Palette.overCamera,
-                child: ValueListenableBuilder(
-                  valueListenable: _video,
-                  builder: (_, video, _) => FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: video.duration == Duration.zero
-                        ? 0
-                        : (video.position.inMilliseconds /
-                                  video.duration.inMilliseconds)
-                              .clamp(0, 1),
-                    child: ColoredBox(color: Belt.yellow.color),
-                  ),
-                ),
-              ),
-            ),
+            child: _Progress(_video),
           ),
       ],
-    );
-    return widget.playing != null
-        ? view
-        : Pressable(
-            label: _playing ? 'Pause the clip' : 'Play the clip',
-            onTap: () => _set(!_playing),
-            child: view,
-          );
-  }
+    ),
+  );
+}
+
+class _Progress extends StatelessWidget {
+  const _Progress(this.video);
+
+  final VideoPlayerController video;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: Corners.round,
+    child: ColoredBox(
+      color: Palette.overCamera,
+      child: ValueListenableBuilder(
+        valueListenable: video,
+        builder: (_, now, _) => FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: now.duration == Duration.zero
+              ? 0
+              : (now.position.inMilliseconds / now.duration.inMilliseconds)
+                    .clamp(0, 1),
+          child: ColoredBox(color: Belt.yellow.color),
+        ),
+      ),
+    ),
+  );
 }

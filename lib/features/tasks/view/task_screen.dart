@@ -16,6 +16,7 @@ import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
 import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
+import '../../recaps/services/recap_service.dart';
 import '../bloc/tasks_bloc.dart';
 import 'day_grid.dart';
 
@@ -39,6 +40,7 @@ class TaskScreen extends StatelessWidget {
     final entries = tasks.entriesOf(task.id);
     final clips = entries.where((e) => e.isFilmed).length;
     final next = Belt.forDays(entries.length).next;
+    final recap = const RecapService().newest(task, tasks.entries);
     final open = !tasks.isDone(task.id) && !tasks.isPaused(task);
 
     return AppPage(
@@ -105,10 +107,10 @@ class TaskScreen extends StatelessWidget {
               'Past days',
               onTap: () => context.push(AppRoutes.pastDays(task.id)),
             ),
-            if (clips > 0)
+            if (recap != null)
               LinkRow(
                 'Recap',
-                onTap: () => context.push(AppRoutes.recap(task.id)),
+                onTap: () => context.push(AppRoutes.recap(task.id, recap.part)),
               ),
           ],
         ),

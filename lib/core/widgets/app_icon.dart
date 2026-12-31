@@ -13,6 +13,7 @@ abstract final class AppIcons {
   static const minus = 'M5 12h14';
   static const close = 'M6 6l12 12M18 6L6 18';
   static const home = 'M4 11l8-7 8 7v8.5H4z';
+  static const play = 'M8 5l11 7-11 7z';
   static const film = 'M4 5h16v14H4zM10 9l5 3-5 3z';
   static const belt =
       'M3 8c6 1.5 12 1.5 18 0v4c-6 1.5-12 1.5-18 0zM10.5 12.5L8 19M13.5 12.5L16 19';

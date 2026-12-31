@@ -66,7 +66,6 @@ abstract final class AppRoutes {
   // The rest
   static const newBelt = '/new-belt';
   static const recaps = '/recaps';
-  static const recapAll = '/recaps/all';
   static const me = '/me';
   static const privacy = '/me/privacy';
 
@@ -79,7 +78,7 @@ abstract final class AppRoutes {
   static String record(String id) => '/task/$id/record';
   static String day(String id, String day) => '/task/$id/day/$day';
   static String pastDays(String id) => '/task/$id/past';
-  static String recap(String id) => '/recaps/task/$id';
+  static String recap(String id, String part) => '/recaps/task/$id/$part';
 }
 
 /// Where to go once the "done" screen is closed: the biggest news first, and
@@ -161,13 +160,8 @@ GoRouter createRouter({required String start}) => GoRouter(
     _screen(AppRoutes.newBelt, (_) => const NewBeltScreen(), move: _Move.rise),
 
     _screen(
-      AppRoutes.recapAll,
-      (_) => const RecapPlayerScreen(),
-      move: _Move.rise,
-    ),
-    _screen(
-      '/recaps/task/:id',
-      (s) => RecapPlayerScreen(taskId: _id(s)),
+      '/recaps/task/:id/:part',
+      (s) => RecapPlayerScreen(taskId: _id(s), part: s.pathParameters['part']!),
       move: _Move.rise,
     ),
     _screen(AppRoutes.privacy, (_) => const PrivacyScreen()),

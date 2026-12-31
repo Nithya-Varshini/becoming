@@ -42,7 +42,6 @@ class NewBeltScreen extends StatelessWidget {
 
     final before = Belt.values[belt.index - 1];
     final next = belt.next;
-    final hasClips = tasks.entriesOf(task.id).any((e) => e.isFilmed);
     final width = MediaQuery.sizeOf(context).width;
     // The next piece of news, if there is more than one today.
     void leave() => context.go(afterBelt(completion));
@@ -97,32 +96,12 @@ class NewBeltScreen extends StatelessWidget {
               children: [
                 BeltBar(days: belt.day, thickness: 18),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    if (hasClips) ...[
-                      Expanded(
-                        child: PillButton(
-                          'Watch recap',
-                          height: 58,
-                          color: Palette.milk,
-                          textColor: Palette.ink,
-                          onTap: () => context.push(AppRoutes.recap(task.id)),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    Expanded(
-                      child: PillButton(
-                        'Keep going',
-                        height: 58,
-                        color: hasClips
-                            ? const Color(0xFF45595C)
-                            : Palette.milk,
-                        textColor: hasClips ? Palette.milk : Palette.ink,
-                        onTap: leave,
-                      ),
-                    ),
-                  ],
+                PillButton(
+                  'Keep going',
+                  height: 58,
+                  color: Palette.milk,
+                  textColor: Palette.ink,
+                  onTap: leave,
                 ),
               ],
             ),
