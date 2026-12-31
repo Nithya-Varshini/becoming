@@ -16,6 +16,15 @@ class ProfileNamed extends ProfileEvent {
   List<Object?> get props => [name];
 }
 
+class ProfileFacePicked extends ProfileEvent {
+  const ProfileFacePicked(this.face);
+
+  final String face;
+
+  @override
+  List<Object?> get props => [face];
+}
+
 class ProfileOnboarded extends ProfileEvent {
   const ProfileOnboarded();
 }

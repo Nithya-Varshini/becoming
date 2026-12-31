@@ -25,6 +25,7 @@ class Reminder extends Equatable {
 class Profile extends Equatable {
   const Profile({
     this.name = '',
+    this.face = 'thumbs',
     this.onboarded = false,
     this.darkMode = false,
     this.timer = 0,
@@ -40,6 +41,7 @@ class Profile extends Equatable {
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
     name: j['name'] as String? ?? '',
+    face: j['face'] as String? ?? 'thumbs',
     onboarded: j['onboarded'] as bool? ?? false,
     darkMode: j['darkMode'] as bool? ?? true,
     timer: j['timer'] as int? ?? 0,
@@ -53,6 +55,9 @@ class Profile extends Equatable {
   );
 
   final String name;
+
+  /// The name of the picture the user chose for themselves.
+  final String face;
   final bool onboarded;
   final bool darkMode;
 
@@ -71,8 +76,18 @@ class Profile extends Equatable {
   /// Send crashes and simple events, never what the user wrote or filmed.
   final bool shareUsage;
 
+  /// "7:30, 20:30", or "Off".
+  String get reminderTimes {
+    final on = [
+      for (final r in reminders)
+        if (r.on) r.clock,
+    ];
+    return !remindersOn || on.isEmpty ? 'Off' : on.join(', ');
+  }
+
   Profile copyWith({
     String? name,
+    String? face,
     bool? onboarded,
     bool? darkMode,
     int? timer,
@@ -82,6 +97,7 @@ class Profile extends Equatable {
     bool? shareUsage,
   }) => Profile(
     name: name ?? this.name,
+    face: face ?? this.face,
     onboarded: onboarded ?? this.onboarded,
     darkMode: darkMode ?? this.darkMode,
     timer: timer ?? this.timer,
@@ -93,6 +109,7 @@ class Profile extends Equatable {
 
   Map<String, dynamic> toJson() => {
     'name': name,
+    'face': face,
     'onboarded': onboarded,
     'darkMode': darkMode,
     'timer': timer,
@@ -105,6 +122,7 @@ class Profile extends Equatable {
   @override
   List<Object?> get props => [
     name,
+    face,
     onboarded,
     darkMode,
     timer,

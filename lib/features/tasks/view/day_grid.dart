@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_sizes.dart';
 import '../../../core/utils/day.dart';
 import '../../../data/models/entry.dart';
 import '../../../data/models/task.dart';
@@ -38,10 +38,14 @@ class DayGrid extends StatelessWidget {
                 e.day: (belt: Belt.forDays(i + 1), filmed: e.isFilmed),
             },
             start: task.startDay,
+            paused: task.isPausedOn,
             today: today,
-            line: c.sub.withValues(alpha: .55),
+            line: c.ring,
             text: c.text,
-            label: body(13, color: c.sub),
+            label: AppText.label.copyWith(
+              color: c.sub,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ),
       ),
@@ -53,6 +57,7 @@ class _GridPainter extends CustomPainter {
   _GridPainter({
     required this.entries,
     required this.start,
+    required this.paused,
     required this.today,
     required this.line,
     required this.text,
@@ -61,6 +66,7 @@ class _GridPainter extends CustomPainter {
 
   final Map<DateTime, ({Belt belt, bool filmed})> entries;
   final DateTime start;
+  final bool Function(DateTime day) paused;
   final DateTime today;
   final Color line;
   final Color text;
@@ -102,6 +108,7 @@ class _GridPainter extends CustomPainter {
         );
         final entry = entries[day];
         if (entry == null) {
+          if (paused(day)) continue;
           final isToday = day == today;
           canvas.drawRRect(
             box.deflate(isToday ? 1 : .75),
@@ -112,7 +119,7 @@ class _GridPainter extends CustomPainter {
           continue;
         }
         canvas.drawRRect(box, fill..color = entry.belt.color);
-        if (entry.belt == Belt.black) {
+        if (entry.belt == Belt.black || entry.belt == Belt.white) {
           canvas.drawRRect(box.deflate(.75), stroke..color = line);
         }
         if (entry.filmed) {
@@ -140,22 +147,23 @@ class DayGridLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Widget item(String text, {bool filled = true, bool dot = false}) => Row(
+    Widget item(String text, {required bool filmed}) => Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: Space.small,
       children: [
         Container(
-          width: 14,
-          height: 14,
+          width: 12,
+          height: 12,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: filled ? Belt.teal.color : null,
-            borderRadius: BorderRadius.circular(4),
-            border: filled ? null : Border.all(color: c.sub, width: 1.5),
+            color: filmed ? Belt.teal.color : null,
+            borderRadius: BorderRadius.circular(3.5),
+            border: filmed ? null : Border.all(color: c.ring, width: 1.5),
           ),
-          child: dot
+          child: filmed
               ? Container(
-                  width: 5,
-                  height: 5,
+                  width: 4.5,
+                  height: 4.5,
                   decoration: const BoxDecoration(
                     color: Palette.ink,
                     shape: BoxShape.circle,
@@ -163,18 +171,19 @@ class DayGridLegend extends StatelessWidget {
                 )
               : null,
         ),
-        const SizedBox(width: 7),
-        Text(text, style: body(15, color: c.sub)),
+        Text(
+          text,
+          style: AppText.label.copyWith(
+            color: c.sub,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
       ],
     );
     return Wrap(
-      spacing: 18,
-      runSpacing: 6,
-      children: [
-        item('Filmed', dot: true),
-        item('Done'),
-        item('Missed', filled: false),
-      ],
+      spacing: Space.large,
+      runSpacing: Space.tiny,
+      children: [item('Filmed', filmed: true), item('Missed', filmed: false)],
     );
   }
 }

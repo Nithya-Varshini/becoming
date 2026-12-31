@@ -14,6 +14,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ProfileNamed>(
       (e, emit) => _save(_now.copyWith(name: e.name.trim()), emit),
     );
+    on<ProfileFacePicked>(
+      (e, emit) => _save(_now.copyWith(face: e.face), emit),
+    );
     on<ProfileOnboarded>(
       (e, emit) => _save(_now.copyWith(onboarded: true), emit),
     );

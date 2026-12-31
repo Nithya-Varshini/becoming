@@ -147,7 +147,7 @@ class _TaskBelt extends StatelessWidget {
     final sub = AppText.detail.copyWith(color: context.colors.sub);
     final days = tasks.doneDays(task.id);
     return Opacity(
-      opacity: task.paused ? .55 : 1,
+      opacity: tasks.isPaused(task) ? .55 : 1,
       child: Panel(
         padding: const EdgeInsets.symmetric(
           horizontal: Space.large,
@@ -176,7 +176,7 @@ class _TaskBelt extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        task.paused ? 'Paused' : dayOfPath(tasks, task),
+                        dayOrBack(tasks, task),
                         style: sub,
                       ),
                     ],

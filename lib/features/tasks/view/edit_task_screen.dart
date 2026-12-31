@@ -2,15 +2,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_sizes.dart';
 import '../../../core/utils/day.dart';
+import '../../../core/widgets/app_field.dart';
+import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/link_card.dart';
+import '../../../core/widgets/moment_page.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
+import '../../../core/widgets/sheet.dart';
 import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
-import '../../../core/widgets/avatar_grid.dart';
+import '../../profile/bloc/profile_bloc.dart';
 import '../bloc/tasks_bloc.dart';
+import 'pause_sheet.dart';
 
 class EditTaskScreen extends StatelessWidget {
   const EditTaskScreen({super.key, required this.taskId});
@@ -21,8 +30,13 @@ class EditTaskScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final task = context.read<TasksBloc>().state.task(taskId);
     return task == null
-        ? Screen(
-            children: [TopBar('', onBack: () => context.go(AppRoutes.home))],
+        ? AppPage(
+            top: TopBar(
+              '',
+              close: true,
+              onBack: () => context.go(AppRoutes.me),
+            ),
+            children: const [],
           )
         : _Form(task: task);
   }
@@ -47,7 +61,7 @@ class _FormState extends State<_Form> {
   late final _goals = {
     for (final b in Belt.values.skip(1))
       if (b.day <= _task.pathDays)
-        b.day: TextEditingController(text: _task.goals[b.day] ?? ''),
+        b: TextEditingController(text: _task.goals[b.day] ?? ''),
   };
   late String _icon = _task.icon;
 
@@ -70,159 +84,204 @@ class _FormState extends State<_Form> {
     endGoal: _endGoal.text.trim(),
     cue: _cue.text.trim(),
     goals: {
-      for (final MapEntry(key: day, value: text) in _goals.entries)
-        if (text.text.trim().isNotEmpty) day: text.text.trim(),
+      for (final MapEntry(key: belt, value: text) in _goals.entries)
+        if (text.text.trim().isNotEmpty) belt.day: text.text.trim(),
     },
   );
 
   void _save() {
     context.read<TasksBloc>().add(TaskEdited(_edited));
     context.pop();
+    showNote(context, 'Saved');
   }
 
-  void _pause() {
-    context.read<TasksBloc>().add(
-      TaskEdited(_edited.copyWith(paused: !_task.paused)),
+  Future<void> _pause() async {
+    final bloc = context.read<TasksBloc>();
+    final today = bloc.state.today;
+    final until = await showPauseSheet(
+      context,
+      name: _name.text.trim(),
+      today: today,
     );
-    context.go(AppRoutes.home);
+    if (until == null || !mounted) return;
+    bloc.add(TaskEdited(_edited.pausedUntil(until, today: today)));
+    context.go(AppRoutes.me);
+  }
+
+  void _startAgain() {
+    final bloc = context.read<TasksBloc>();
+    bloc.add(TaskEdited(_edited.startedAgain(bloc.state.today)));
+    context.go(AppRoutes.me);
   }
 
   Future<void> _delete() async {
-    final sure = await confirm(
-      context,
-      title: 'Delete “${_task.name}”?',
-      message: 'All its days, belts and clips will be deleted from this phone.',
-      action: 'Delete task',
-    );
-    if (!sure || !mounted) return;
-    // Leave first, so that no page looks for the deleted task.
     final bloc = context.read<TasksBloc>();
-    context.go(AppRoutes.home);
+    final belt = Belt.forDays(bloc.state.doneDays(_task.id));
+    final sure = await showAppSheet<bool>(
+      context,
+      handle: false,
+      builder: (sheet) => [
+        Center(child: CoachAvatar(Pose.sad, belt: belt, width: 152)),
+        CenteredTitle(
+          'Delete ${_task.name}?',
+          'Its clips and belts go too. Pausing keeps them.',
+        ),
+        SheetButtons([
+          PillButton('Keep it', onTap: () => Navigator.of(sheet).pop(false)),
+          PillButton.text('Delete', onTap: () => Navigator.of(sheet).pop(true)),
+        ]),
+      ],
+    );
+    if (sure != true || !mounted) return;
+    // Leave first, so that no page looks for the deleted task.
+    context.go(AppRoutes.me);
     bloc.add(TaskDeleted(_task.id));
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final belt = Belt.forDays(
-      context.read<TasksBloc>().state.doneDays(_task.id),
-    );
-    final text = belt.isDark ? Palette.milk : Palette.ink;
+    final tasks = context.read<TasksBloc>().state;
+    final profile = context.watch<ProfileBloc>().state.profile;
     final ready = _name.text.trim().isNotEmpty;
+    final paused = tasks.isPaused(_task);
 
-    return Screen(
+    return AppPage(
+      top: TopBar('Edit task', close: true, onBack: () => context.pop()),
+      buttons: [PillButton('Save', onTap: ready ? _save : null)],
       children: [
-        TopBar(
-          'Edit task',
-          close: true,
-          onBack: () => context.pop(),
-          trailing: [
-            SizedBox(
-              width: 92,
-              child: PillButton(
-                'Save',
-                height: 50,
-                color: c.on,
-                textColor: c.onText,
-                onTap: ready ? _save : null,
-              ),
+        _Avatars(
+          selected: _icon,
+          onPicked: (icon) => setState(() => _icon = icon),
+        ),
+        AppField(
+          controller: _name,
+          label: 'Name',
+          hint: 'Name of the task',
+          maxLength: 28,
+          action: TextInputAction.next,
+          onChanged: (_) => setState(() {}),
+        ),
+        AppField(
+          controller: _becoming,
+          label: 'I’m becoming',
+          hint: 'someone who keeps going',
+          maxLength: 60,
+          action: TextInputAction.next,
+        ),
+        AppField(
+          controller: _endGoal,
+          label: 'End goal',
+          hint: 'What do you want to reach?',
+          maxLength: 60,
+          action: TextInputAction.next,
+        ),
+        AppField(
+          controller: _cue,
+          label: 'I’ll do it',
+          hint: 'after my morning tea',
+          maxLength: 40,
+        ),
+        LinkCard(
+          children: [
+            LinkRow(
+              'Reminders',
+              detail: profile.reminderTimes,
+              onTap: () => context.push(AppRoutes.reminders),
             ),
           ],
         ),
-        Panel(
-          color: belt.color,
-          textColor: text,
-          radius: 38,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LineField(
-                controller: _name,
-                hint: 'Name of the task',
-                size: 30,
-                weight: FontWeight.w600,
-                color: text,
-                hintColor: text.withValues(alpha: .6),
-                lineColor: text,
-                lineWidth: 2,
-                maxLength: 28,
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 18),
-              AvatarGrid(
-                selected: _icon,
-                onPicked: (icon) => setState(() => _icon = icon),
-              ),
-            ],
+        ButtonPair(
+          PillButton.light(
+            paused ? 'Start again now' : 'Pause task',
+            height: Sizes.smallButton,
+            onTap: !ready
+                ? null
+                : paused
+                ? _startAgain
+                : _pause,
           ),
-        ),
-        Panel(
-          child: Column(
-            children: [
-              LineField(
-                controller: _becoming,
-                label: 'I’m becoming',
-                hint: 'someone who keeps going',
-                maxLength: 60,
-              ),
-              const SizedBox(height: 14),
-              LineField(
-                controller: _endGoal,
-                label: 'End goal',
-                hint: 'What do you want to reach?',
-                maxLength: 60,
-              ),
-              const SizedBox(height: 14),
-              LineField(
-                controller: _cue,
-                label: 'I’ll do it',
-                hint: 'after my morning tea',
-                maxLength: 40,
-              ),
-            ],
-          ),
+          PillButton.text('Delete', onTap: _delete),
         ),
         if (_goals.isNotEmpty)
-          Panel(
-            child: Column(
-              children: [
-                for (final (i, MapEntry(key: day, value: controller))
-                    in _goals.entries.indexed) ...[
-                  if (i > 0) const SizedBox(height: 14),
-                  LineField(
-                    controller: controller,
-                    label: 'Goal for day ${withComma(day)}',
-                    hint: 'Optional',
-                    maxLength: 50,
-                  ),
+          Section(
+            'Goals along the way',
+            children: [
+              GoalFields(
+                rows: [
+                  for (final MapEntry(key: belt, value: text) in _goals.entries)
+                    (
+                      belt.color,
+                      'Day ${withComma(belt.day)}',
+                      'Your goal',
+                      text,
+                    ),
                 ],
-              ],
-            ),
+              ),
+            ],
           ),
-        const Spacer(),
-        Row(
-          children: [
-            Expanded(
-              child: PillButton(
-                _task.paused ? 'Start again' : 'Pause task',
-                color: c.dock,
-                textColor: c.text,
-                onTap: ready ? _pause : null,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: PillButton(
-                'Delete task',
-                color: Colors.transparent,
-                textColor: c.text,
-                border: c.sub,
-                onTap: _delete,
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
+}
+
+/// The avatars side by side. They scroll to both edges of the screen.
+class _Avatars extends StatefulWidget {
+  const _Avatars({required this.selected, required this.onPicked});
+
+  final String selected;
+  final ValueChanged<String> onPicked;
+
+  static const double _size = 64;
+
+  @override
+  State<_Avatars> createState() => _AvatarsState();
+}
+
+class _AvatarsState extends State<_Avatars> {
+  // Starts with the chosen avatar in view.
+  late final _scroll = ScrollController(
+    initialScrollOffset:
+        (taskIcons.indexOf(widget.selected) - 2).clamp(0, 3) *
+        (_Avatars._size + Space.small),
+  );
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: _Avatars._size,
+    child: OverflowBox(
+      maxWidth: MediaQuery.sizeOf(context).width,
+      child: ListView.separated(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Space.large),
+        itemCount: taskIcons.length,
+        separatorBuilder: (_, _) => const SizedBox(width: Space.small),
+        itemBuilder: (context, i) {
+          final icon = taskIcons[i];
+          final on = icon == widget.selected;
+          return Pressable(
+            onTap: () => widget.onPicked(icon),
+            label: 'Picture: $icon',
+            selected: on,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: _Avatars._size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: on ? Belt.yellow.color : context.colors.dock,
+              ),
+              child: SmallAvatar(icon, belt: Belt.white, size: 52),
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }

@@ -36,11 +36,16 @@ class Streak extends Equatable {
 /// * a day counts when any one task is done;
 /// * one missed day takes one off the number;
 /// * two missed days in a row set it back to 0;
-/// * today is never counted as missed while it isn't over.
+/// * today is never counted as missed while it isn't over;
+/// * a day on which every task was paused changes nothing.
 class StreakService {
   const StreakService();
 
-  Streak calculate(Iterable<DateTime> doneDays, DateTime today) {
+  Streak calculate(
+    Iterable<DateTime> doneDays,
+    DateTime today, {
+    bool Function(DateTime day)? rested,
+  }) {
     final done = {
       for (final d in doneDays)
         if (!d.isAfter(today)) dayKey(d),
@@ -54,11 +59,14 @@ class StreakService {
     var missed = 0;
 
     for (var i = 0; i <= total; i++) {
-      final isDone = done.contains(dayKey(addDays(first, i)));
+      final day = addDays(first, i);
+      final isDone = done.contains(dayKey(day));
       if (isDone) {
         count++;
         missed = 0;
         if (count > best) best = count;
+      } else if (rested?.call(day) ?? false) {
+        missed = 0;
       } else if (i < total) {
         missed++;
         count = missed >= 2 ? 0 : (count > 0 ? count - 1 : 0);

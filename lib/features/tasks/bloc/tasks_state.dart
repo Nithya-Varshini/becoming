@@ -65,8 +65,10 @@ class TasksState extends Equatable {
   /// Tasks that ask for something today.
   List<Task> get active => [
     for (final t in tasks)
-      if (!t.paused) t,
+      if (!isPaused(t)) t,
   ];
+
+  bool isPaused(Task task) => task.isPausedOn(today);
 
   Task? task(String? id) {
     for (final t in tasks) {
@@ -122,6 +124,13 @@ class TasksState extends Equatable {
 
   @override
   List<Object?> get props => [tasks, entries, today, streak, completion];
+}
+
+/// "Day 12/100", or "Back on 14 Jan" while the task is paused.
+String dayOrBack(TasksState tasks, Task task) {
+  if (!tasks.isPaused(task)) return dayOfPath(tasks, task);
+  final back = task.backOn(tasks.today);
+  return back == null ? 'Paused' : 'Back on ${dayAndMonth(back)}';
 }
 
 /// "Day 12/100". Past the chosen number of days it is only "Day 101".

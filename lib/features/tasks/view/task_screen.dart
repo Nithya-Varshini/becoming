@@ -2,232 +2,219 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_sizes.dart';
 import '../../../core/utils/day.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/belt_bar.dart';
-import '../../../core/widgets/coach.dart';
-import '../../../core/widgets/flame.dart';
+import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/link_card.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
-import '../../../data/models/entry.dart';
 import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
-import '../../recaps/view/recap_card.dart';
 import '../bloc/tasks_bloc.dart';
 import 'day_grid.dart';
-import 'month_view.dart';
 
-/// Inside a task: progress, past days and its recap.
-class TaskScreen extends StatefulWidget {
+/// Inside a task: the belt, the last weeks, past days and the recap.
+class TaskScreen extends StatelessWidget {
   const TaskScreen({super.key, required this.taskId});
 
   final String taskId;
 
   @override
-  State<TaskScreen> createState() => _TaskScreenState();
-}
-
-class _TaskScreenState extends State<TaskScreen> {
-  int _tab = 0;
-
-  void _leave() =>
-      context.canPop() ? context.pop() : context.go(AppRoutes.home);
-
-  @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final tasks = context.watch<TasksBloc>().state;
-    final task = tasks.task(widget.taskId);
-    if (task == null) return Screen(children: [TopBar('', onBack: _leave)]);
+    final task = tasks.task(taskId);
+    void leave() => context.canPop() ? context.pop() : context.go(AppRoutes.me);
+    if (task == null) {
+      return AppPage(
+        top: TopBar('', onBack: leave),
+        children: const [],
+      );
+    }
     final entries = tasks.entriesOf(task.id);
-    final done = tasks.isDone(task.id);
+    final clips = entries.where((e) => e.isFilmed).length;
+    final next = Belt.forDays(entries.length).next;
+    final open = !tasks.isDone(task.id) && !tasks.isPaused(task);
 
-    return Screen(
-      children: [
-        TopBar(
-          task.name,
-          onBack: _leave,
-          trailing: [
-            StreakChip(
-              tasks.streak,
-              onTap: () => context.push(AppRoutes.streak),
+    return AppPage(
+      top: TopBar(
+        task.name,
+        onBack: leave,
+        trailing: [
+          RoundButton(
+            AppIcons.pencil,
+            label: 'Edit task',
+            onTap: () => context.push(AppRoutes.editTask(task.id)),
+          ),
+        ],
+      ),
+      buttons: [
+        if (open)
+          ButtonPair(
+            PillButton.light(
+              'Done',
+              icon: AppIcons.check,
+              onTap: () =>
+                  context.read<TasksBloc>().add(TaskCompleted(task.id)),
             ),
-            RoundButton(
-              AppIcons.menu,
-              label: 'Edit task',
-              color: c.tile,
-              iconColor: c.text,
-              onTap: () => context.push(AppRoutes.editTask(task.id)),
+            PillButton(
+              'Film it',
+              icon: AppIcons.camera,
+              onTap: () => context.push(AppRoutes.record(task.id)),
+            ),
+          ),
+      ],
+      children: [
+        _BeltCard(tasks: tasks, task: task),
+        Panel(
+          child: Row(
+            children: [
+              _Number(
+                entries.length,
+                entries.length == 1 ? 'day done' : 'days done',
+              ),
+              _Number(clips, clips == 1 ? 'clip' : 'clips'),
+              if (next != null)
+                _Number(next.day - entries.length, 'to next belt'),
+            ],
+          ),
+        ),
+        Section(
+          'Last 19 weeks',
+          children: [
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.medium,
+                children: [
+                  DayGrid(task: task, entries: entries, today: tasks.today),
+                  const DayGridLegend(),
+                ],
+              ),
             ),
           ],
         ),
-        Segments(
-          labels: const ['Progress', 'Past', 'Recap'],
-          selected: _tab,
-          onChanged: (i) => setState(() => _tab = i),
-        ),
-        ...switch (_tab) {
-          0 => _progress(context, tasks, task, entries),
-          1 => [MonthView(task: task, entries: entries, today: tasks.today)],
-          _ => [RecapCard(task: task, entries: entries)],
-        },
-        const Spacer(),
-        if (_tab == 0 && !task.paused)
-          Row(
-            children: [
-              Expanded(
-                child: PillButton(
-                  done ? 'Film today again' : 'Film it',
-                  icon: AppIcons.camera,
-                  color: c.on,
-                  textColor: c.onText,
-                  onTap: () => context.push(AppRoutes.record(task.id)),
-                ),
+        LinkCard(
+          children: [
+            LinkRow(
+              'Past days',
+              onTap: () => context.push(AppRoutes.pastDays(task.id)),
+            ),
+            if (clips > 0)
+              LinkRow(
+                'Recap',
+                onTap: () => context.push(AppRoutes.recap(task.id)),
               ),
-              if (!done) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: PillButton(
-                    'Done',
-                    icon: AppIcons.check,
-                    color: c.dock,
-                    textColor: c.text,
-                    onTap: () =>
-                        context.read<TasksBloc>().add(TaskCompleted(task.id)),
-                  ),
-                ),
-              ],
-            ],
-          ),
+          ],
+        ),
       ],
     );
   }
+}
 
-  List<Widget> _progress(
-    BuildContext context,
-    TasksState tasks,
-    Task task,
-    List<Entry> entries,
-  ) {
-    final days = entries.length;
+/// The day number on the colour of the belt, and the way to the next one.
+class _BeltCard extends StatelessWidget {
+  const _BeltCard({required this.tasks, required this.task});
+
+  final TasksState tasks;
+  final Task task;
+
+  static const _room = Size(164, 136);
+
+  @override
+  Widget build(BuildContext context) {
+    final days = tasks.doneDays(task.id);
     final belt = Belt.forDays(days);
-    final next = belt.next;
-    return [
-      Panel(
-        color: belt.color,
-        textColor: belt.isDark ? Palette.milk : Palette.ink,
-        radius: 38,
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
-        onTap: () => context.push(AppRoutes.beltsOf(task.id)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final pose = Pose.values.byName(task.icon);
+    final back = dayOrBack(tasks, task);
+    final extra = tasks.isPaused(task)
+        ? ', ${back[0].toLowerCase()}${back.substring(1)}'
+        : tasks.isDone(task.id)
+        ? ', done today'
+        : '';
+    return Panel(
+      color: belt.color,
+      textColor: belt.isDark ? Palette.milk : Palette.ink,
+      padding: EdgeInsets.zero,
+      child: Stack(
+        children: [
+          Positioned(
+            right: Space.large,
+            bottom: 56,
+            child: CoachAvatar(
+              pose,
+              belt: belt,
+              width: CoachAvatar.fit(pose, _room),
+            ),
+          ),
+          Container(
+            constraints: const BoxConstraints(minHeight: 200),
+            padding: const EdgeInsets.fromLTRB(
+              Space.bigCard,
+              Space.bigCard,
+              Space.bigCard,
+              Space.huge,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${belt.label} belt',
-                  style: body(15, weight: FontWeight.w500),
+                  'Day',
+                  style: AppText.body.copyWith(fontWeight: FontWeight.w500),
                 ),
-                if (next != null)
-                  Text(
-                    '${withComma(next.day - days)} days to ${next.label.toLowerCase()}',
-                    style: body(15, weight: FontWeight.w500),
-                  ),
-              ],
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        '${tasks.dayNumber(task.id)}',
-                        style: heading(96).copyWith(height: 1),
-                      ),
-                    ),
-                  ),
+                Text(
+                  withComma(tasks.dayNumber(task.id)),
+                  maxLines: 1,
+                  style: AppText.big,
                 ),
-                Coach(Mood.ready, belt: belt, width: 150),
-              ],
-            ),
-            BeltStages(days: days),
-          ],
-        ),
-      ),
-      Panel(
-        padding: const EdgeInsets.fromLTRB(19, 18, 19, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                _Stat('$days', days == 1 ? 'day done' : 'days done'),
-                _Stat('${entries.where((e) => e.isFilmed).length}', 'clips'),
-                _Stat('${_bestRun(entries)}', 'best run'),
-              ],
-            ),
-            const SizedBox(height: 14),
-            DayGrid(task: task, entries: entries, today: tasks.today),
-            const SizedBox(height: 12),
-            const DayGridLegend(),
-          ],
-        ),
-      ),
-      if (task.becoming.isNotEmpty || task.endGoal.isNotEmpty)
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (task.becoming.isNotEmpty)
-                Text('I’m becoming ${task.becoming}.', style: heading(21)),
-              if (task.endGoal.isNotEmpty)
-                Padding(
-                  padding: EdgeInsets.only(top: task.becoming.isEmpty ? 0 : 6),
+                const SizedBox(height: Space.tiny),
+                // Beside the coach.
+                FractionallySizedBox(
+                  widthFactor: .56,
                   child: Text(
-                    'End goal: ${task.endGoal}',
-                    style: body(16, color: context.colors.sub),
+                    '${belt.label} belt$extra',
+                    style: AppText.detail.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
-        ),
-    ];
-  }
-
-  /// The most days of this task without a gap.
-  int _bestRun(List<Entry> entries) {
-    var best = 0, run = 0;
-    DateTime? last;
-    for (final e in entries) {
-      run = last != null && daysBetween(last, e.day) == 1 ? run + 1 : 1;
-      if (run > best) best = run;
-      last = e.day;
-    }
-    return best;
+          Positioned(
+            left: Space.bigCard,
+            right: Space.bigCard,
+            bottom: Space.medium,
+            child: BeltBar(days: days),
+          ),
+        ],
+      ),
+    );
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat(this.number, this.label);
+class _Number extends StatelessWidget {
+  const _Number(this.number, this.label);
 
-  final String number;
+  final int number;
   final String label;
 
   @override
   Widget build(BuildContext context) => Expanded(
     child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(number, style: heading(30)),
-        Text(label, style: body(15, color: context.colors.sub)),
+        Text(withComma(number), style: AppText.section),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: AppText.label.copyWith(
+            color: context.colors.sub,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
       ],
     ),
   );

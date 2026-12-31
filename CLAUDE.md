@@ -46,8 +46,9 @@ Hive boxes of JSON strings, with hand-written `toJson`/`fromJson` and no code ge
 ## Domain rules
 
 - A day is a local date at midnight. Use `core/utils/day.dart` (`dayOf`, `addDays`, `dayKey`) instead of `Duration` arithmetic on dates.
-- Streak (`core/services/streak_service.dart`): a day counts when any task is done; one missed day takes one off; two in a row reset to 0; today is never missed while it isn't over.
+- Streak (`core/services/streak_service.dart`): a day counts when any task is done; one missed day takes one off; two in a row reset to 0; today is never missed while it isn't over; days on which every task was paused are left out (`Task.restedOn`).
 - "Day 12" is the twelfth day the task was actually done, so belts (`core/belts.dart`) are earned per task.
+- A pause (`Task.pauses`) has a first day and a day to come back, so a task returns by itself. Ask `TasksState.isPaused` and never compare dates in a screen.
 - Only today and yesterday can be filled in (enforced in `TasksBloc`).
 - A day can hold a video or a photo (`Entry.kind`). Clips are five seconds at most. The limit is set twice: `RecorderBloc.maxLength` and `features/editor/bloc/trim_rules.dart`.
 - `ClipFilter` matrices have no offset column, so the on-screen preview and the rendered video match.

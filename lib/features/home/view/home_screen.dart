@@ -281,7 +281,11 @@ class _Top extends StatelessWidget {
                     label: 'You',
                     onTap: () => context.go(AppRoutes.me),
                     child: UserPicture(
-                      Face.thumbs,
+                      Face.named(
+                        context.select(
+                          (ProfileBloc b) => b.state.profile.face,
+                        ),
+                      ),
                       belt: tasks.topBelt,
                       size: Sizes.picture,
                     ),

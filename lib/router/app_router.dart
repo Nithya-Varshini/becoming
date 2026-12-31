@@ -30,10 +30,10 @@ import '../features/streak/view/progress_screen.dart';
 import '../features/streak/view/sixty_screen.dart';
 import '../features/streak/view/streak_screen.dart';
 import '../features/tasks/bloc/tasks_bloc.dart';
-import '../features/tasks/view/belts_screen.dart';
 import '../features/tasks/view/day_screen.dart';
 import '../features/tasks/view/edit_task_screen.dart';
 import '../features/tasks/view/new_belt_screen.dart';
+import '../features/tasks/view/past_days_screen.dart';
 import '../features/tasks/view/task_screen.dart';
 
 /// Every address in the app. Use these instead of writing paths by hand.
@@ -78,7 +78,7 @@ abstract final class AppRoutes {
   static String editTask(String id) => '/task/$id/edit';
   static String record(String id) => '/task/$id/record';
   static String day(String id, String day) => '/task/$id/day/$day';
-  static String beltsOf(String id) => '/task/$id/belts';
+  static String pastDays(String id) => '/task/$id/past';
   static String recap(String id) => '/recaps/task/$id';
 }
 
@@ -157,7 +157,7 @@ GoRouter createRouter({required String start}) => GoRouter(
       '/task/:id/day/:day',
       (s) => DayScreen(taskId: _id(s), dayKey: s.pathParameters['day']!),
     ),
-    _screen('/task/:id/belts', (s) => BeltsScreen(taskId: _id(s))),
+    _screen('/task/:id/past', (s) => PastDaysScreen(taskId: _id(s))),
     _screen(AppRoutes.newBelt, (_) => const NewBeltScreen(), move: _Move.rise),
 
     _screen(

@@ -54,7 +54,14 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
     tasks: tasks,
     entries: entries,
     today: today,
-    streak: streaks.calculate(entries.map((e) => e.day), today),
+    streak: streaks.calculate(
+      entries.map((e) => e.day),
+      today,
+      rested: (day) {
+        final then = tasks.where((t) => !t.startDay.isAfter(day));
+        return then.isNotEmpty && then.every((t) => t.restedOn(day));
+      },
+    ),
     completion: completion,
   );
 

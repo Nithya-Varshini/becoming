@@ -14,6 +14,10 @@ enum Face {
 
   const Face(this.color);
 
+  /// The face with this name, or the first one.
+  static Face named(String name) =>
+      values.firstWhere((f) => f.name == name, orElse: () => thumbs);
+
   /// Behind the face.
   final Color color;
 

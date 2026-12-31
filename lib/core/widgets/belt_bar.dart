@@ -11,7 +11,7 @@ class BeltBar extends StatelessWidget {
   const BeltBar({
     super.key,
     required this.days,
-    this.thickness = 14,
+    this.thickness = 16,
     this.track = Palette.track,
   });
 

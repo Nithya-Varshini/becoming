@@ -4,8 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
+import '../belts.dart';
 import '../services/media_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_sizes.dart';
 import 'app_icon.dart';
 import 'pressable.dart';
 
@@ -160,18 +162,41 @@ class _ClipPlayerState extends State<ClipPlayer> {
             ),
           ),
         if (widget.showButton && !_playing)
-          Positioned(
-            right: 18,
-            bottom: 18,
+          Center(
             child: Container(
-              width: 68,
-              height: 68,
+              width: 64,
+              height: 64,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
                 color: Palette.milk,
                 shape: BoxShape.circle,
               ),
-              child: const PlayMark(size: 28, color: Palette.ink),
+              child: const PlayMark(size: 27, color: Palette.ink),
+            ),
+          ),
+        if (widget.showButton && _playing)
+          Positioned(
+            left: Space.section,
+            right: Space.section,
+            bottom: Space.medium,
+            height: Sizes.progress,
+            child: ClipRRect(
+              borderRadius: Corners.round,
+              child: ColoredBox(
+                color: Palette.overCamera,
+                child: ValueListenableBuilder(
+                  valueListenable: _video,
+                  builder: (_, video, _) => FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: video.duration == Duration.zero
+                        ? 0
+                        : (video.position.inMilliseconds /
+                                  video.duration.inMilliseconds)
+                              .clamp(0, 1),
+                    child: ColoredBox(color: Belt.yellow.color),
+                  ),
+                ),
+              ),
             ),
           ),
       ],

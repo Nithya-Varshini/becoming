@@ -41,6 +41,9 @@ String monthShort(DateTime d) => monthNames[d.month - 1].substring(0, 3);
 /// Tue 29 Dec
 String shortDate(DateTime d) => '${weekdayShort(d)} ${d.day} ${monthShort(d)}';
 
+/// 29 Dec
+String dayAndMonth(DateTime d) => '${d.day} ${monthShort(d)}';
+
 /// 29 December 2026
 String longDate(DateTime d) => '${d.day} ${monthNames[d.month - 1]} ${d.year}';
 
