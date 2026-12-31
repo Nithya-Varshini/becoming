@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="becoming_yellow">#F7CD52</color>
+    <!-- Behind the app icon: Logo.ground -->
+    <color name="becoming_yellow">#F2C84B</color>
+    <!-- Behind the splash screen: Splash.sky -->
+    <color name="becoming_sky">#A9D6DA</color>
 </resources>

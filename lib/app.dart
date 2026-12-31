@@ -16,6 +16,7 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/day.dart';
 import 'features/profile/bloc/profile_bloc.dart';
 import 'features/profile/services/profile_service.dart';
+import 'features/splash/view/splash.dart';
 import 'features/tasks/bloc/tasks_bloc.dart';
 import 'features/tasks/services/tasks_service.dart';
 import 'features/tasks/services/widget_plan.dart';
@@ -30,6 +31,7 @@ class BecomingApp extends StatelessWidget {
     required this.usage,
     required this.widget,
     required this.api,
+    this.splash = false,
   });
 
   final StorageService storage;
@@ -38,6 +40,9 @@ class BecomingApp extends StatelessWidget {
   final UsageService usage;
   final WidgetService widget;
   final ApiClient api;
+
+  /// Starts with the splash screen. Off in tests.
+  final bool splash;
 
   @override
   Widget build(BuildContext context) => MultiRepositoryProvider(
@@ -57,13 +62,15 @@ class BecomingApp extends StatelessWidget {
               TasksBloc(TasksService(storage, media), const StreakService()),
         ),
       ],
-      child: const _AppView(),
+      child: _AppView(splash: splash),
     ),
   );
 }
 
 class _AppView extends StatefulWidget {
-  const _AppView();
+  const _AppView({required this.splash});
+
+  final bool splash;
 
   @override
   State<_AppView> createState() => _AppViewState();
@@ -201,6 +208,7 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
         darkTheme: appTheme(dark: true),
         themeMode: dark ? ThemeMode.dark : ThemeMode.light,
         routerConfig: _router,
+        builder: (_, child) => widget.splash ? Splash(child: child!) : child!,
       ),
     ),
   );

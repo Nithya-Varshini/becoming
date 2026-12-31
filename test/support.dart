@@ -124,6 +124,7 @@ Future<MemoryStorage> startApp(
   Size size = const Size(360, 780),
   double textSize = 1,
   bool moving = false,
+  bool splash = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -149,6 +150,7 @@ Future<MemoryStorage> startApp(
       usage: UsageService.off(),
       widget: WidgetService(),
       api: ApiClient(),
+      splash: splash,
     ),
   );
   await tester.pump();
