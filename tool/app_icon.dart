@@ -1,11 +1,16 @@
-// Draws the app icon from the logo: flutter test tool/app_icon.dart
+// Cuts the app icon and the logo in the app out of tool/logo.png:
+// flutter test tool/app_icon.dart
+//
+// That picture is tool/logo.svg, 1152 wide, without its background. The icon is
+// the middle two thirds. The rest shows when a launcher moves the picture.
 //
 // The pictures land in tool/res/, where setup.dart takes them from, and in the
 // Android folder when there is one.
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:becoming/core/belts.dart';
+import 'package:becoming/core/widgets/logo.dart';
+import 'package:becoming/features/splash/view/splash.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _sizes = {
@@ -19,72 +24,62 @@ const _sizes = {
 void main() {
   testWidgets('app icon', (tester) async {
     await tester.runAsync(() async {
-      final bytes = File('assets/avatars/logo.webp').readAsBytesSync();
+      final bytes = File('tool/logo.png').readAsBytesSync();
       final codec = await ui.instantiateImageCodec(bytes);
       final logo = (await codec.getNextFrame()).image;
+      final whole =
+          ui.Offset.zero &
+          ui.Size(logo.width.toDouble(), logo.height.toDouble());
+      final middle = whole.deflate(whole.width / 6);
 
-      for (final MapEntry(key: name, value: size) in _sizes.entries) {
-        await _save('mipmap-$name/ic_launcher.png', size, (canvas, box) {
-          canvas
-            ..clipRRect(
-              ui.RRect.fromRectAndRadius(box, ui.Radius.circular(size * .225)),
-            )
-            ..drawRect(box, ui.Paint()..color = Belt.yellow.color);
-          _draw(canvas, logo, box);
-        });
+      void tile(ui.Canvas canvas, ui.Rect box) {
+        final corner = ui.Radius.circular(box.width * Logo.corner);
+        canvas
+          ..clipRRect(ui.RRect.fromRectAndRadius(box, corner))
+          ..drawRect(box, ui.Paint()..color = Logo.ground);
+        _draw(canvas, logo, middle, box);
       }
 
-      // Phones show the middle two thirds, and a little more while it moves.
-      await _save('mipmap-xxxhdpi/ic_launcher_foreground.png', 432, (
-        canvas,
-        box,
-      ) {
-        final seen = box.deflate(72);
-        final w = logo.width.toDouble();
-        final h = logo.height.toDouble();
-        // The logo is cut off below and on the right, so stretch its last
-        // lines to the edge. Otherwise a gap could show there.
-        _draw(
-          canvas,
-          logo,
-          ui.Rect.fromLTRB(seen.left, seen.bottom - 1, seen.right, box.bottom),
-          from: ui.Rect.fromLTWH(0, h - 2, w, 1),
+      for (final MapEntry(key: name, value: size) in _sizes.entries) {
+        _saveResource(
+          'mipmap-$name/ic_launcher.png',
+          await _picture(size, tile),
         );
-        // Between the outlines only the body goes on, not the eyes.
-        _draw(
-          canvas,
-          logo,
-          ui.Rect.fromLTRB(
-            seen.left + seen.width * .1,
-            seen.bottom - 1,
-            seen.right - seen.width * .1,
-            box.bottom,
+      }
+      // Android shows this one 288 wide while the app starts.
+      _saveResource(
+        'drawable-nodpi/splash_logo.png',
+        await _picture(
+          288 * 3,
+          (canvas, box) => tile(
+            canvas,
+            ui.Rect.fromCircle(
+              center: box.center,
+              radius: Splash.logoSize * 3 / 2,
+            ),
           ),
-          from: ui.Rect.fromLTWH(w * .5, h * .9, 1, 1),
-        );
-        _draw(
-          canvas,
-          logo,
-          ui.Rect.fromLTRB(seen.right - 1, seen.top, box.right, seen.bottom),
-          from: ui.Rect.fromLTWH(w - 2, 0, 1, h),
-        );
-        _draw(canvas, logo, seen);
-      });
+        ),
+      );
+      _saveResource(
+        'mipmap-xxxhdpi/ic_launcher_foreground.png',
+        await _picture(432, (canvas, box) => _draw(canvas, logo, whole, box)),
+      );
+      File('assets/avatars/logo.png').writeAsBytesSync(
+        await _picture(512, (canvas, box) => _draw(canvas, logo, middle, box)),
+      );
     });
   });
 }
 
-void _draw(ui.Canvas canvas, ui.Image logo, ui.Rect to, {ui.Rect? from}) =>
+void _draw(ui.Canvas canvas, ui.Image logo, ui.Rect from, ui.Rect to) =>
     canvas.drawImageRect(
       logo,
-      from ??
-          ui.Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble()),
+      from,
       to,
       ui.Paint()..filterQuality = ui.FilterQuality.medium,
     );
 
-Future<void> _save(
-  String path,
+Future<List<int>> _picture(
   int size,
   void Function(ui.Canvas canvas, ui.Rect box) draw,
 ) async {
@@ -95,10 +90,14 @@ Future<void> _save(
   );
   final image = await recorder.endRecording().toImage(size, size);
   final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  return png!.buffer.asUint8List();
+}
+
+void _saveResource(String path, List<int> png) {
   for (final folder in ['tool/res', 'android/app/src/main/res']) {
     if (!Directory(folder).existsSync()) continue;
     File('$folder/$path')
       ..parent.createSync(recursive: true)
-      ..writeAsBytesSync(png!.buffer.asUint8List());
+      ..writeAsBytesSync(png);
   }
 }

@@ -37,6 +37,7 @@ Future<void> main() async {
       usage: usage,
       widget: WidgetService(),
       api: ApiClient(),
+      splash: true,
     ),
   );
 }

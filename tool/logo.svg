@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-128 -128 768 768">
+<!-- The icon is the part from 0 to 512. -->
+<g transform="translate(-22 -54) scale(1.09)">
+<defs><clipPath id="body"><path d="M-20 800C-6 520 34 376 68 297C102 216 168 172 252 172C340 172 412 214 449 300C482 376 512 520 524 800Z"/></clipPath><clipPath id="band"><path d="M107 236Q252 193 402 238L449 303Q252 234 66 303Z"/></clipPath></defs>
+<g stroke="#2B2D30" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#6A8CAD" d="M438 276C462 244 500 228 560 222C600 218 640 222 680 230V276C630 262 600 266 560 268C516 266 474 274 446 290Z"/>
+<path fill="#5C7D9D" d="M446 290C480 296 520 312 560 344C600 376 640 420 680 470V530C640 470 600 420 560 392C520 366 482 334 454 306Z"/>
+<path fill="#F7F2E8" d="M-20 800C-6 520 34 376 68 297C102 216 168 172 252 172C340 172 412 214 449 300C482 376 512 520 524 800Z"/></g>
+<g clip-path="url(#body)"><path fill="#DDD0C2" d="M418 290C446 380 458 480 456 800H540L470 290Z"/></g>
+<path fill="#6A8CAD" d="M107 236Q252 193 402 238L449 303Q252 234 66 303Z"/>
+<g clip-path="url(#band)"><path fill="#86A5C2" d="M60 200H168L128 310H50Z"/><path fill="#5C7D9D" d="M366 200H460V320H404Z"/></g>
+<path fill="none" stroke="#2B2D30" stroke-width="10" stroke-linejoin="round" d="M107 236Q252 193 402 238L449 303Q252 234 66 303Z"/>
+<path fill="none" stroke="#2B2D30" stroke-width="10" d="M-20 800C-6 520 34 376 68 297C102 216 168 172 252 172C340 172 412 214 449 300C482 376 512 520 524 800Z"/>
+<path fill="#2B2D30" d="M314 178C326 128 356 96 396 90C420 87 426 112 406 122C372 134 344 150 330 180Z"/>
+<path fill="#2B2D30" d="M326 180C346 160 380 150 410 158C428 164 424 184 404 183C378 180 352 180 336 188Z"/>
+<g fill="#FFFFFF" stroke="#2B2D30" stroke-width="9"><circle cx="160" cy="370" r="55"/><circle cx="352" cy="370" r="55"/></g>
+<g fill="#2B2D30"><ellipse cx="184" cy="367" rx="27" ry="32"/><ellipse cx="328" cy="367" rx="27" ry="32"/></g>
+<g fill="#FFFFFF"><circle cx="196" cy="352" r="8"/><circle cx="316" cy="352" r="8"/></g>
+<g stroke="#2B2D30" stroke-width="23" stroke-linecap="round"><path d="M142 303L213 335"/><path d="M371 303L300 335"/></g>
+<path fill="none" stroke="#2B2D30" stroke-width="11" stroke-linecap="round" d="M224 446Q270 454 300 428"/>
+</g>
+</svg>

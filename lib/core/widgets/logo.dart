@@ -1,21 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../belts.dart';
 import '../theme/app_sizes.dart';
 
-/// The coach looking over the edge, on yellow.
+/// The face of the coach, on yellow. Drawn in tool/logo.svg.
 class Logo extends StatelessWidget {
   const Logo({super.key, this.size = 40});
+
+  /// Also in tool/res/values/becoming_colors.xml.
+  static const ground = Color(0xFFF2C84B);
+  static const picture = AssetImage('assets/avatars/logo.png');
+
+  /// The round corners, as a part of the size.
+  static const corner = .225;
 
   final double size;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(size * .225),
+    borderRadius: BorderRadius.circular(size * corner),
     child: ColoredBox(
-      color: Belt.yellow.color,
-      child: Image.asset(
-        'assets/avatars/logo.webp',
+      color: ground,
+      child: Image(
+        image: picture,
         width: size,
         height: size,
         filterQuality: FilterQuality.medium,

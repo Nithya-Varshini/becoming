@@ -19,6 +19,7 @@ import 'package:becoming/core/theme/app_colors.dart';
 import 'package:becoming/core/theme/app_sizes.dart';
 import 'package:becoming/core/utils/day.dart';
 import 'package:becoming/core/widgets/coach_avatar.dart';
+import 'package:becoming/core/widgets/logo.dart';
 import 'package:becoming/data/models/entry.dart';
 import 'package:becoming/data/models/profile.dart';
 import 'package:becoming/data/models/task.dart';
@@ -366,13 +367,13 @@ class _Icon extends StatelessWidget {
   /// The middle two thirds of the launcher picture, as phones show it.
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: Belt.yellow.color,
+    color: Logo.ground,
     child: ClipRect(
       child: OverflowBox(
         maxWidth: 768,
         maxHeight: 768,
         child: Image.file(
-          File('tool/res/mipmap-xxxhdpi/ic_launcher_foreground.png'),
+          File('tool/logo.png'),
           width: 768,
           height: 768,
           fit: BoxFit.fill,
