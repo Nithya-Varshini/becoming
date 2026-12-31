@@ -3,10 +3,10 @@ import 'dart:ui';
 final _cache = <String, Path>{};
 
 /// Turns the text of an SVG path into a Flutter [Path]. It knows the commands
-/// that the app's icons use: M, L, H, V, C, A and Z.
+/// that the app's icons use: M, L, H, V, C, S, A and Z.
 Path svgPath(String data) => _cache.putIfAbsent(data, () => _parse(data));
 
-final _tokens = RegExp(r'[MmLlHhVvCcAaZz]|[+-]?(?:\d+\.?\d*|\.\d+)');
+final _tokens = RegExp(r'[MmLlHhVvCcSsAaZz]|[+-]?(?:\d+\.?\d*|\.\d+)');
 final _isCommand = RegExp(r'^[A-Za-z]$');
 
 Path _parse(String data) {
@@ -15,6 +15,8 @@ Path _parse(String data) {
   var i = 0;
   var command = '';
   var x = 0.0, y = 0.0, startX = 0.0, startY = 0.0;
+  // How far the last curve's second handle was from its end, for S.
+  var handleX = 0.0, handleY = 0.0;
 
   double number() => double.parse(parts[i++]);
 
@@ -57,6 +59,17 @@ Path _parse(String data) {
         x = number() + dx;
         y = number() + dy;
         path.cubicTo(x1, y1, x2, y2, x, y);
+        handleX = x - x2;
+        handleY = y - y2;
+      case 'S':
+        // Goes on smoothly from the curve before it.
+        final x1 = x + handleX, y1 = y + handleY;
+        final x2 = number() + dx, y2 = number() + dy;
+        x = number() + dx;
+        y = number() + dy;
+        path.cubicTo(x1, y1, x2, y2, x, y);
+        handleX = x - x2;
+        handleY = y - y2;
       case 'A':
         final rx = number(), ry = number();
         final rotation = number();

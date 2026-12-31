@@ -6,55 +6,34 @@ import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/day.dart';
-import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/coach.dart';
 import '../../../core/widgets/flame.dart';
-import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
-import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
 import '../bloc/tasks_bloc.dart';
 
-/// The six belts of one task. Opened from the bar at the bottom, it starts
-/// with the task that has the most days and lets the user switch.
-class BeltsScreen extends StatefulWidget {
-  const BeltsScreen({super.key, this.taskId});
+/// The six belts of one task. Goes away when the task page is redone.
+class BeltsScreen extends StatelessWidget {
+  const BeltsScreen({super.key, required this.taskId});
 
-  final String? taskId;
+  final String taskId;
 
-  @override
-  State<BeltsScreen> createState() => _BeltsScreenState();
-}
-
-class _BeltsScreenState extends State<BeltsScreen> {
   static const _counts = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-
-  late String? _taskId = widget.taskId;
-
-  Task? _task(TasksState tasks) {
-    final chosen = tasks.task(_taskId);
-    if (chosen != null || tasks.tasks.isEmpty) return chosen;
-    return tasks.tasks.reduce(
-      (a, b) => tasks.doneDays(b.id) > tasks.doneDays(a.id) ? b : a,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
-    final fromDock = widget.taskId == null;
     final tasks = context.watch<TasksBloc>().state;
-    final task = _task(tasks);
+    final task = tasks.task(taskId);
     final days = task == null ? 0 : tasks.doneDays(task.id);
     final earned = Belt.values.where((b) => days >= b.day).length;
     final left = Belt.values.length - earned;
 
     return Screen(
-      bottom: fromDock ? const AppDock(DockTab.belts) : null,
       children: [
         TopBar(
           task?.name ?? 'Belts',
-          onBack: fromDock ? null : () => context.pop(),
+          onBack: () => context.pop(),
           trailing: [
             StreakChip(
               tasks.streak,
@@ -62,12 +41,6 @@ class _BeltsScreenState extends State<BeltsScreen> {
             ),
           ],
         ),
-        if (fromDock && tasks.tasks.length > 1 && task != null)
-          _TaskPicker(
-            tasks: tasks.tasks,
-            selected: task.id,
-            onPicked: (id) => setState(() => _taskId = id),
-          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
           child: Text(
@@ -85,41 +58,6 @@ class _BeltsScreenState extends State<BeltsScreen> {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _TaskPicker extends StatelessWidget {
-  const _TaskPicker({
-    required this.tasks,
-    required this.selected,
-    required this.onPicked,
-  });
-
-  final List<Task> tasks;
-  final String selected;
-  final ValueChanged<String> onPicked;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final t in tasks)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: PillButton(
-                t.name,
-                height: 46,
-                color: t.id == selected ? c.on : c.tile,
-                textColor: t.id == selected ? c.onText : c.text,
-                onTap: () => onPicked(t.id),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

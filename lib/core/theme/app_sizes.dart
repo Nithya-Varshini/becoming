@@ -51,10 +51,9 @@ abstract final class Sizes {
   static const double smallButton = 48;
   static const double row = 72;
   static const double topBar = 56;
-  static const double bottomBar = 80;
 
-  /// The yellow pill behind the open tab.
-  static const tabPill = Size(64, 32);
+  /// The bar at the bottom, and the plus in the middle of it.
+  static const double dock = 64;
 
   /// A picture in a row, and the avatar inside its circle.
   static const double picture = 48;

@@ -14,8 +14,6 @@ abstract final class AppIcons {
   static const close = 'M6 6l12 12M18 6L6 18';
   static const home = 'M4 11l8-7 8 7v8.5H4z';
   static const film = 'M4 5h16v14H4zM10 9l5 3-5 3z';
-  static const clips =
-      'M7 4h10M5.5 8h13a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-7A2.5 2.5 0 0 1 5.5 8zM10.5 11.5v5l4-2.5z';
   static const belt =
       'M3 8c6 1.5 12 1.5 18 0v4c-6 1.5-12 1.5-18 0zM10.5 12.5L8 19M13.5 12.5L16 19';
   static const person =

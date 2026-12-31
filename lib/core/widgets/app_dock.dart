@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../router/app_router.dart';
 import '../belts.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_sizes.dart';
 import 'app_icon.dart';
 import 'pressable.dart';
 
 enum DockTab {
   home(AppIcons.home, 'Today', AppRoutes.home),
-  belts(AppIcons.belt, 'Belts', AppRoutes.belts),
+  progress(AppIcons.belt, 'Progress', AppRoutes.progress),
   recaps(AppIcons.film, 'Recaps', AppRoutes.recaps),
   me(AppIcons.person, 'You', AppRoutes.me);
 
@@ -20,7 +21,7 @@ enum DockTab {
   final String route;
 }
 
-/// The bar at the bottom of the four main pages, until [BottomBar] replaces it.
+/// The bar at the bottom of the four main pages. The open tab is yellow.
 class AppDock extends StatelessWidget {
   const AppDock(this.current, {super.key});
 
@@ -31,22 +32,30 @@ class AppDock extends StatelessWidget {
     final c = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
     Widget pair(List<DockTab> tabs) => Container(
-      height: 62,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: Sizes.dock,
+      padding: const EdgeInsets.symmetric(horizontal: Space.small),
       decoration: BoxDecoration(
         color: dark ? c.dock : Palette.ink,
-        borderRadius: BorderRadius.circular(31),
+        borderRadius: Corners.round,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        spacing: Space.tiny,
         children: [
           for (final tab in tabs)
-            RoundButton(
-              tab.icon,
-              label: tab.label,
-              color: Colors.transparent,
-              iconColor: tab == current ? Palette.milk : Palette.muted,
-              onTap: tab == current ? () {} : () => context.go(tab.route),
+            MergeSemantics(
+              child: Semantics(
+                selected: tab == current,
+                child: RoundButton(
+                  tab.icon,
+                  label: tab.label,
+                  color: tab == current
+                      ? Belt.yellow.color
+                      : Colors.transparent,
+                  iconColor: tab == current ? Palette.ink : Palette.muted,
+                  onTap: tab == current ? () {} : () => context.go(tab.route),
+                ),
+              ),
             ),
         ],
       ),
@@ -59,21 +68,20 @@ class AppDock extends StatelessWidget {
         if (!didPop) context.go(AppRoutes.home);
       },
       child: Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 12),
+        padding: const EdgeInsets.only(top: Space.tiny, bottom: Space.medium),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          spacing: Space.small,
           children: [
-            pair(const [DockTab.home, DockTab.belts]),
-            const SizedBox(width: 6),
+            pair(const [DockTab.home, DockTab.progress]),
             RoundButton(
               AppIcons.plus,
               label: 'New task',
-              size: 66,
+              size: Sizes.dock,
               color: Belt.yellow.color,
               iconColor: Palette.ink,
               onTap: () => context.push(AppRoutes.newTask),
             ),
-            const SizedBox(width: 6),
             pair(const [DockTab.recaps, DockTab.me]),
           ],
         ),

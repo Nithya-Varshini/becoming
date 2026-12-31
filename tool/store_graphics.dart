@@ -120,7 +120,7 @@ void main() {
     ),
     (
       '3-belts',
-      AppRoutes.belts,
+      AppRoutes.progress,
       'Earn six belts,\nday by day.',
       Belt.teal.color,
     ),

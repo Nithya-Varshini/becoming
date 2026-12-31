@@ -10,7 +10,7 @@ class Completion extends Equatable {
     required this.celebrate,
     this.newBelt,
     this.hitSixty = false,
-    this.allDone = false,
+    this.waits = false,
   });
 
   /// A new number each time, so that the same day can be celebrated again.
@@ -21,9 +21,13 @@ class Completion extends Equatable {
   final bool celebrate;
   final Belt? newBelt;
   final bool hitSixty;
-  final bool allDone;
 
-  bool get needsScreen => celebrate || newBelt != null || hitSixty;
+  /// Ticked on Today, and the sheet that asks what next is still open.
+  final bool waits;
+
+  bool get hasNews => newBelt != null || hitSixty;
+
+  bool get needsScreen => celebrate || hasNews;
 
   @override
   List<Object?> get props => [
@@ -34,7 +38,7 @@ class Completion extends Equatable {
     celebrate,
     newBelt,
     hitSixty,
-    allDone,
+    waits,
   ];
 }
 
@@ -99,7 +103,7 @@ class TasksState extends Equatable {
 
   bool get allDone => active.isNotEmpty && doneToday == active.length;
 
-  /// The task to show large on Home.
+  /// The first task on Today that is still open.
   Task? get nextUp {
     for (final t in active) {
       if (!isDone(t.id)) return t;
@@ -115,4 +119,12 @@ class TasksState extends Equatable {
 
   @override
   List<Object?> get props => [tasks, entries, today, streak, completion];
+}
+
+/// "Day 12/100". Past the chosen number of days it is only "Day 101".
+String dayOfPath(TasksState tasks, Task task) {
+  final day = tasks.dayNumber(task.id);
+  return day <= task.pathDays
+      ? 'Day ${withComma(day)}/${withComma(task.pathDays)}'
+      : 'Day ${withComma(day)}';
 }

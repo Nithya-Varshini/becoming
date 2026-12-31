@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../belts.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_theme.dart';
@@ -380,17 +379,62 @@ Future<bool> confirm(
     ) ??
     false;
 
-void showNote(BuildContext context, String text) {
-  ScaffoldMessenger.of(context)
+/// A short message above the bar at the bottom.
+void showNote(
+  BuildContext context,
+  String text, {
+  String? action,
+  VoidCallback? onAction,
+}) {
+  final c = context.colors;
+  final messenger = ScaffoldMessenger.of(context);
+  messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Belt.yellow.color,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        content: Text(
-          text,
-          style: body(16, color: Palette.ink, weight: FontWeight.w500),
+        elevation: 0,
+        backgroundColor: c.on,
+        margin: const EdgeInsets.fromLTRB(
+          Space.large,
+          0,
+          Space.large,
+          Space.small,
+        ),
+        padding: EdgeInsets.only(
+          left: Space.section,
+          right: action == null ? Space.section : Space.small,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: Corners.card),
+        duration: action == null
+            ? const Duration(seconds: 4)
+            : const Duration(milliseconds: 4500),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Sizes.button),
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.medium),
+                  child: Text(
+                    text,
+                    maxLines: action == null ? null : 2,
+                    overflow: action == null ? null : TextOverflow.ellipsis,
+                    style: AppText.detail.copyWith(color: c.onText),
+                  ),
+                ),
+              ),
+              if (action != null)
+                PillButton.text(
+                  action,
+                  textColor: c.onText,
+                  onTap: () {
+                    messenger.hideCurrentSnackBar();
+                    onAction?.call();
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );

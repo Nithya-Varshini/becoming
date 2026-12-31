@@ -49,6 +49,10 @@ class CoachAvatar extends StatefulWidget {
           ),
       ]);
 
+  /// The largest width at which this pose fits in [room].
+  static double fit(Pose pose, Size room) =>
+      math.min(room.width, room.height * AvatarSpec.of(pose).ratio);
+
   @override
   State<CoachAvatar> createState() => _CoachAvatarState();
 }

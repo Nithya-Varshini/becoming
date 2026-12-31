@@ -25,27 +25,6 @@ class Coach extends StatelessWidget {
   );
 }
 
-/// The coach's face in a circle.
-class CoachHead extends StatelessWidget {
-  const CoachHead({super.key, this.size = 48});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => ClipOval(
-    child: ColoredBox(
-      color: Belt.yellow.color,
-      child: Image.asset(
-        'assets/avatars/small/face.webp',
-        width: size,
-        height: size,
-        filterQuality: FilterQuality.medium,
-        excludeFromSemantics: true,
-      ),
-    ),
-  );
-}
-
 /// The other pictures: tired, peek, sign and sign_yellow.
 class CoachPicture extends StatelessWidget {
   const CoachPicture(this.name, {super.key, required this.width, required this.ratio});

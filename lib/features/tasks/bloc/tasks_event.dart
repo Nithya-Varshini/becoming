@@ -57,11 +57,27 @@ class TaskCompleted extends TasksEvent {
   final String? thumb;
   final String note;
 
-  /// Show the "done" screen. The small ticks on Home only light the flame.
+  /// Show the "done" screen.
   final bool celebrate;
 
   @override
   List<Object?> get props => [taskId, day, clip, thumb, note, celebrate];
+}
+
+/// A tap on Today. The news about it waits until [TickSettled], because a sheet
+/// first asks whether to film it.
+class TaskTicked extends TasksEvent {
+  const TaskTicked(this.taskId);
+
+  final String taskId;
+
+  @override
+  List<Object?> get props => [taskId];
+}
+
+/// The sheet after a tick is closed, and nothing was filmed.
+class TickSettled extends TasksEvent {
+  const TickSettled();
 }
 
 class TaskUndone extends TasksEvent {

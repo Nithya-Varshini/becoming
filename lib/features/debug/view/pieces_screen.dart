@@ -8,7 +8,7 @@ import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
-import '../../../core/widgets/bottom_bar.dart';
+import '../../../core/widgets/app_dock.dart';
 import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/coach_says.dart';
 import '../../../core/widgets/flame.dart';
@@ -35,7 +35,6 @@ class PiecesScreen extends StatefulWidget {
 
 class _PiecesScreenState extends State<PiecesScreen> {
   late bool _dark = widget.dark;
-  BarTab _tab = BarTab.today;
   Face _face = Face.thumbs;
   Belt _belt = Belt.brown;
   final _done = <String>{};
@@ -63,12 +62,7 @@ class _PiecesScreenState extends State<PiecesScreen> {
           ],
         ),
         gap: Space.section,
-        bar: BottomBar(
-          _tab,
-          face: _face,
-          belt: _belt,
-          onTab: (tab) => setState(() => _tab = tab),
-        ),
+        bar: const AppDock(DockTab.me),
         children: [
           _part('Logo', [
             const LogoAndName(),

@@ -123,7 +123,8 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
 
   void _onCompletion(BuildContext context, TasksState state) {
     final completion = state.completion;
-    if (completion == null) return;
+    // A tick on Today counts once the sheet after it is closed.
+    if (completion == null || completion.waits) return;
     final belt = completion.newBelt;
     _usage.taskDone(
       dayNumber: completion.dayNumber,

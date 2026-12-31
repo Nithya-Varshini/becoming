@@ -6,6 +6,34 @@ import '../belts.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 
+/// The way to the next belt, with the words under it.
+class BeltProgress extends StatelessWidget {
+  const BeltProgress(this.days, {super.key});
+
+  final int days;
+
+  @override
+  Widget build(BuildContext context) {
+    final sub = AppText.detail.copyWith(color: context.colors.sub);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.small,
+      children: [
+        ProgressLine.belt(days),
+        Row(
+          spacing: Space.small,
+          children: [
+            Expanded(
+              child: Text('${Belt.forDays(days).label} belt', style: sub),
+            ),
+            Text(Belt.toNext(days), style: sub),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// A thin bar that fills up.
 class ProgressLine extends StatelessWidget {
   const ProgressLine(

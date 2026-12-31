@@ -37,7 +37,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onText,
     required this.ring,
     required this.track,
-    required this.bar,
   });
 
   static const dark = AppColors(
@@ -51,7 +50,6 @@ class AppColors extends ThemeExtension<AppColors> {
     onText: Palette.ink,
     ring: Color(0xFF6F898B),
     track: Color(0xFF0A1416),
-    bar: Color(0xFF14282B),
   );
 
   static const light = AppColors(
@@ -65,7 +63,6 @@ class AppColors extends ThemeExtension<AppColors> {
     onText: Palette.milk,
     ring: Color(0xFF8A9695),
     track: Color(0xFFE4DCCB),
-    bar: Color(0xFFFFFFFF),
   );
 
   final Color ground;
@@ -87,9 +84,6 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The empty part of a bar.
   final Color track;
 
-  /// The bar at the bottom.
-  final Color bar;
-
   @override
   AppColors copyWith() => this;
 
@@ -108,7 +102,6 @@ class AppColors extends ThemeExtension<AppColors> {
       onText: mix(onText, other.onText),
       ring: mix(ring, other.ring),
       track: mix(track, other.track),
-      bar: mix(bar, other.bar),
     );
   }
 }

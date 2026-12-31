@@ -22,6 +22,7 @@ import '../features/recaps/view/recap_player_screen.dart';
 import '../features/recaps/view/recaps_screen.dart';
 import '../features/recorder/view/record_screen.dart';
 import '../features/streak/view/missed_screens.dart';
+import '../features/streak/view/progress_screen.dart';
 import '../features/streak/view/sixty_screen.dart';
 import '../features/streak/view/streak_screen.dart';
 import '../features/tasks/bloc/tasks_bloc.dart';
@@ -50,13 +51,13 @@ abstract final class AppRoutes {
   static const editor = '/editor';
 
   // Streak
+  static const progress = '/progress';
   static const streak = '/streak';
   static const sixty = '/streak/sixty';
   static const missed = '/streak/missed';
   static const startAgain = '/streak/start-again';
 
   // The rest
-  static const belts = '/belts';
   static const newBelt = '/new-belt';
   static const recaps = '/recaps';
   static const recapAll = '/recaps/all';
@@ -80,8 +81,6 @@ String afterDone(Completion c) => c.newBelt != null
     ? AppRoutes.newBelt
     : c.hitSixty
     ? AppRoutes.sixty
-    : c.allDone
-    ? AppRoutes.allDone
     : AppRoutes.home;
 
 /// All navigation in one file.
@@ -111,6 +110,7 @@ GoRouter createRouter({required String start}) => GoRouter(
       needs: (s) => s.extra is EditorArgs ? null : AppRoutes.home,
     ),
 
+    _screen(AppRoutes.progress, (_) => const ProgressScreen()),
     _screen(AppRoutes.streak, (_) => const StreakScreen()),
     _screen(AppRoutes.sixty, (_) => const SixtyScreen()),
     _screen(AppRoutes.missed, (_) => const MissedScreen()),
@@ -124,7 +124,6 @@ GoRouter createRouter({required String start}) => GoRouter(
       (s) => DayScreen(taskId: _id(s), dayKey: s.pathParameters['day']!),
     ),
     _screen('/task/:id/belts', (s) => BeltsScreen(taskId: _id(s))),
-    _screen(AppRoutes.belts, (_) => const BeltsScreen()),
     _screen(AppRoutes.newBelt, (_) => const NewBeltScreen()),
 
     _screen(AppRoutes.recaps, (_) => const RecapsScreen()),

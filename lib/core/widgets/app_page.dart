@@ -52,6 +52,10 @@ class AppPage extends StatelessWidget {
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: ground,
+        // Here, so that short messages appear above it.
+        bottomNavigationBar: bar == null
+            ? null
+            : SafeArea(top: false, child: bar!),
         body: DefaultTextStyle(
           style: AppText.body.copyWith(color: textColor ?? context.colors.text),
           child: Column(
@@ -94,7 +98,6 @@ class AppPage extends StatelessWidget {
                     children: buttons,
                   ),
                 ),
-              ?bar,
             ],
           ),
         ),

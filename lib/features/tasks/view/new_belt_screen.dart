@@ -45,13 +45,8 @@ class NewBeltScreen extends StatelessWidget {
     final hasClips = tasks.entriesOf(task.id).any((e) => e.isFilmed);
     final width = MediaQuery.sizeOf(context).width;
     // The next piece of news, if there is more than one today.
-    void leave() => context.go(
-      completion.hitSixty
-          ? AppRoutes.sixty
-          : completion.allDone
-          ? AppRoutes.allDone
-          : AppRoutes.home,
-    );
+    void leave() =>
+        context.go(completion.hitSixty ? AppRoutes.sixty : AppRoutes.home);
 
     return PopScope(
       canPop: false,
