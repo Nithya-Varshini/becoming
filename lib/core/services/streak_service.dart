@@ -8,6 +8,8 @@ class Streak extends Equatable {
     this.best = 0,
     this.litToday = false,
     this.missedInARow = 0,
+    this.cameBack = false,
+    this.beatBest = false,
   });
 
   final int count;
@@ -19,6 +21,16 @@ class Streak extends Equatable {
   /// Whole days missed just before today. Today itself never counts as missed.
   final int missedInARow;
 
+  /// Done today, right after a missed day.
+  final bool cameBack;
+
+  /// Today the streak got longer than the best one from before a missed day. An
+  /// unbroken streak is its own best every day, so that doesn't count.
+  final bool beatBest;
+
+  /// A shorter best is not worth a party.
+  static const beatFrom = 7;
+
   /// From 60 days the flame has blue in it.
   static const blueFrom = 60;
 
@@ -29,7 +41,14 @@ class Streak extends Equatable {
   bool get startedOver => !litToday && missedInARow >= 2 && best > 0;
 
   @override
-  List<Object?> get props => [count, best, litToday, missedInARow];
+  List<Object?> get props => [
+    count,
+    best,
+    litToday,
+    missedInARow,
+    cameBack,
+    beatBest,
+  ];
 }
 
 /// The streak rules:
@@ -57,27 +76,40 @@ class StreakService {
     var count = 0;
     var best = 0;
     var missed = 0;
+    var cameBack = false;
+    var beatBest = false;
+    // A day was missed after the best streak so far.
+    var fell = false;
 
     for (var i = 0; i <= total; i++) {
       final day = addDays(first, i);
       final isDone = done.contains(dayKey(day));
       if (isDone) {
         count++;
+        cameBack = missed > 0;
         missed = 0;
-        if (count > best) best = count;
+        beatBest = fell && count > best && best >= Streak.beatFrom;
+        if (count > best) {
+          best = count;
+          fell = false;
+        }
       } else if (rested?.call(day) ?? false) {
         missed = 0;
       } else if (i < total) {
         missed++;
+        fell = true;
         count = missed >= 2 ? 0 : (count > 0 ? count - 1 : 0);
       }
     }
 
+    final litToday = done.contains(dayKey(today));
     return Streak(
       count: count,
       best: best,
-      litToday: done.contains(dayKey(today)),
+      litToday: litToday,
       missedInARow: missed,
+      cameBack: litToday && cameBack,
+      beatBest: litToday && beatBest,
     );
   }
 }

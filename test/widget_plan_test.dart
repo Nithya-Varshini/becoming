@@ -33,20 +33,16 @@ void main() {
   test('the coming days, if the app stays closed', () {
     final days = daysOf(stateOf([sample(0, 21, name: 'Drink')]));
     expect(days.first['day'], dayKey(today));
-    expect(days.first['count'], 21);
-    expect(days.first['moods'], ['ready', 'whenToday', 'hurry']);
-    expect(days.first['title'], '1 task left');
-    expect(days.first['line'], 'Next: Drink');
-    expect(days.first['done'], [true, true, true, true, true, true, false]);
+    expect(days.first['count'], '21');
+    expect(days.first['moods'], ['morning', 'power', 'cheer', 'late']);
     // One missed day, and then two.
-    expect(days[1]['count'], 20);
-    expect(days[1]['moods'], everyElement('allGood'));
-    expect(days[2]['count'], 0);
-    expect(days[2]['moods'], everyElement('startAgain'));
-    expect(days.last['done'], everyElement(isFalse));
+    expect(days[1]['count'], '20');
+    expect(days[1]['moods'], everyElement('save'));
+    expect(days[2]['count'], '0');
+    expect(days[2]['moods'], everyElement('startSmall'));
   });
 
-  test('one done, all done and 60 days', () {
+  test('half done, all done and 60 days', () {
     final (a, aDays) = sample(0, 21);
     final b = sample(1, 5);
     var day = daysOf(
@@ -55,15 +51,14 @@ void main() {
         b,
       ]),
     ).first;
-    expect(day['moods'], everyElement('nice'));
-    expect(day['count'], 22);
+    expect(day['moods'], everyElement('oneLeft'));
+    expect(day['count'], '22');
     day = daysOf(
       stateOf([
         (a, [...aDays, doneToday(0)]),
       ]),
     ).first;
-    expect(day['moods'], everyElement('rest'));
-    expect(day['title'], 'All done for today');
+    expect(day['moods'], ['allDone', 'allDone', 'rest', 'rest']);
     final (c, cDays) = sample(0, 59);
     day = daysOf(
       stateOf([
@@ -80,10 +75,68 @@ void main() {
     final days = daysOf(
       stateOf([(task.pausedUntil(back, today: today), done)]),
     );
-    expect(days.first['title'], 'No tasks today');
+    expect(days.first['words'], everyElement('On a break'));
     final then = days.firstWhere((d) => d['day'] == dayKey(back));
-    expect(then['title'], '1 task left');
-    expect(then['count'], 21);
+    expect(then['moods'], contains('morning'));
+    expect(then['count'], '21');
+  });
+
+  test('the first day, and how much is left', () {
+    expect(widgetMoods(stateOf([sample(0, 0)])).first, (
+      WidgetMood.firstDay,
+      'Day 1 is today!',
+    ));
+    final (first, before) = sample(0, 21);
+    (WidgetMood, String) withTasks(int count, int done) => widgetMoods(
+      stateOf([
+        (first, [...before, doneToday(0)]),
+        for (var i = 1; i < count; i++)
+          (sample(i, 0).$1, [if (i < done) doneToday(i)]),
+      ]),
+    ).first;
+    expect(withTasks(5, 1), (WidgetMood.nice, 'Nice! 4 to go'));
+    expect(withTasks(5, 2), (WidgetMood.nice, 'Nice! 3 to go'));
+    expect(withTasks(5, 3), (WidgetMood.halfway, 'Halfway there!'));
+    expect(withTasks(5, 4), (WidgetMood.oneLeft, 'Just 1 to go!'));
+  });
+
+  test('the big days', () {
+    String wordOn(int day) {
+      final (task, days) = sample(0, day - 1, path: 1000);
+      return widgetMoods(
+        stateOf([
+          (task, [...days, doneToday(0)]),
+        ]),
+      ).first.$2;
+    }
+
+    expect(wordOn(7), 'One full week!');
+    expect(wordOn(100), '100 days. Wow!');
+    expect(wordOn(200), '200 days. Wow!');
+    expect(wordOn(365), '1 year. Amazing!');
+    expect(wordOn(548), '1.5 years strong!');
+    expect(wordOn(730), '2 years. Wow!');
+    expect(wordOn(1000), 'You are a legend!');
+    expect(wordOn(1100), '1,100 days. Wow!');
+    // An unbroken streak is not a new best every day.
+    expect(wordOn(30), 'All done today!');
+    expect(wordOn(101), 'All done today!');
+  });
+
+  test('back after a missed day, and past the old best', () {
+    WidgetMood after(int days, Set<int> missed) {
+      final (task, done) = sample(0, days, missed: missed);
+      return widgetMoods(
+        stateOf([
+          (task, [...done, doneToday(0)]),
+        ]),
+      ).first.$1;
+    }
+
+    // Twenty days, one missed: 19. Then 20, and 21 today.
+    expect(after(21, {20}), WidgetMood.back);
+    expect(after(22, {20}), WidgetMood.best);
+    expect(after(23, {20}), WidgetMood.allDone);
   });
 
   group('the page that asks', () {
