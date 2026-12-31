@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_sizes.dart';
 
-const _font = 'SchibstedGrotesk';
+const _font = AppText.font;
 
 ThemeData appTheme({required bool dark}) {
   final c = dark ? AppColors.dark : AppColors.light;
@@ -23,22 +24,29 @@ ThemeData appTheme({required bool dark}) {
   );
 }
 
-/// Large, tight text for headings and numbers.
-TextStyle heading(double size, {Color? color, FontWeight weight = FontWeight.w600}) =>
-    TextStyle(
-      fontFamily: _font,
-      fontSize: size,
-      fontWeight: weight,
-      height: 1.12,
-      letterSpacing: size * (size >= 40 ? -0.045 : -0.02),
-      color: color,
-    );
+/// Large, tight text for headings and numbers. Like [body], only for screens
+/// that haven't moved to [AppText] yet.
+TextStyle heading(
+  double size, {
+  Color? color,
+  FontWeight weight = FontWeight.w600,
+}) => TextStyle(
+  fontFamily: _font,
+  fontSize: size,
+  fontWeight: weight,
+  height: 1.12,
+  letterSpacing: size * (size >= 40 ? -0.045 : -0.02),
+  color: color,
+);
 
-TextStyle body(double size, {Color? color, FontWeight weight = FontWeight.w400}) =>
-    TextStyle(
-      fontFamily: _font,
-      fontSize: size,
-      fontWeight: weight,
-      height: 1.35,
-      color: color,
-    );
+TextStyle body(
+  double size, {
+  Color? color,
+  FontWeight weight = FontWeight.w400,
+}) => TextStyle(
+  fontFamily: _font,
+  fontSize: size,
+  fontWeight: weight,
+  height: 1.35,
+  color: color,
+);

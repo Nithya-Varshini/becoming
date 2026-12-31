@@ -172,9 +172,9 @@ class MeScreen extends StatelessWidget {
         ),
         if (kDebugMode)
           PillButton(
-            'Avatars (debug)',
-            onTap: () => context.push(AppRoutes.avatars),
-            color: c.soft,
+            'Shared pieces (debug)',
+            onTap: () => context.push(AppRoutes.pieces),
+            color: c.dock,
             textColor: c.text,
           ),
       ],

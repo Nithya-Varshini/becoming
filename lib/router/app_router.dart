@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models/task.dart';
 import '../features/debug/view/avatars_screen.dart';
+import '../features/debug/view/pieces_screen.dart';
 import '../features/editor/view/editor_screen.dart';
 import '../features/home/view/all_done_screen.dart';
 import '../features/home/view/done_screen.dart';
@@ -64,6 +65,7 @@ abstract final class AppRoutes {
 
   /// Only in debug builds.
   static const avatars = '/debug/avatars';
+  static const pieces = '/debug/pieces';
 
   static String task(String id) => '/task/$id';
   static String editTask(String id) => '/task/$id/edit';
@@ -130,7 +132,10 @@ GoRouter createRouter({required String start}) => GoRouter(
     _screen('/recaps/task/:id', (s) => RecapPlayerScreen(taskId: _id(s))),
     _screen(AppRoutes.me, (_) => const MeScreen()),
     _screen(AppRoutes.privacy, (_) => const PrivacyScreen()),
-    if (kDebugMode) _screen(AppRoutes.avatars, (_) => const AvatarsScreen()),
+    if (kDebugMode) ...[
+      _screen(AppRoutes.avatars, (_) => const AvatarsScreen()),
+      _screen(AppRoutes.pieces, (_) => const PiecesScreen()),
+    ],
   ],
   errorBuilder: (_, _) => const HomeScreen(),
 );
@@ -150,7 +155,10 @@ GoRoute _screen(
     transitionDuration: const Duration(milliseconds: 260),
     reverseTransitionDuration: const Duration(milliseconds: 200),
     transitionsBuilder: (context, animation, _, child) {
-      final ease = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      final ease = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
       return FadeTransition(
         opacity: ease,
         child: SlideTransition(

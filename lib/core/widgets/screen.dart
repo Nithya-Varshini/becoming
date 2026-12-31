@@ -3,10 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../belts.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_sizes.dart';
 import '../theme/app_theme.dart';
 import 'app_icon.dart';
 import 'pressable.dart';
+import 'sheet.dart';
 
+/// A Version 2 page. New screens use `AppPage`.
+///
 /// A full page in one colour. It fills the phone, so a [Spacer] pushes the
 /// button down, and it scrolls when the phone is small or the text is large.
 class Screen extends StatelessWidget {
@@ -34,7 +38,9 @@ class Screen extends StatelessWidget {
     final darkGround =
         ThemeData.estimateBrightnessForColor(ground) == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: darkGround ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: darkGround
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: ground,
         body: SafeArea(
@@ -71,7 +77,8 @@ class Screen extends StatelessWidget {
 
   List<Widget> _spaced(List<Widget> items) => [
     for (final (i, w) in items.indexed) ...[
-      if (i > 0 && w is! Spacer && items[i - 1] is! Spacer) SizedBox(height: gap),
+      if (i > 0 && w is! Spacer && items[i - 1] is! Spacer)
+        SizedBox(height: gap),
       w,
     ],
   ];
@@ -84,8 +91,8 @@ class Panel extends StatelessWidget {
     required this.child,
     this.color,
     this.textColor,
-    this.padding = const EdgeInsets.all(20),
-    this.radius = 34,
+    this.padding = const EdgeInsets.all(Space.large),
+    this.radius = Corners.cardRadius,
     this.onTap,
   });
 
@@ -137,9 +144,12 @@ class TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 50,
+    height: Sizes.topBar,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.only(
+        left: onBack == null ? Space.large : Space.tiny,
+        right: trailing.isEmpty ? Space.large : Space.tiny,
+      ),
       child: Row(
         children: [
           if (onBack != null) ...[
@@ -147,20 +157,23 @@ class TopBar extends StatelessWidget {
               close ? AppIcons.close : AppIcons.back,
               onTap: onBack,
               label: close ? 'Close' : 'Back',
-              color: buttonColor ?? context.colors.tile,
-              iconColor: iconColor ?? context.colors.text,
+              color: buttonColor ?? Colors.transparent,
+              iconColor: iconColor,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: Space.tiny),
           ],
           Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: heading(20),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.section,
+              ),
             ),
           ),
-          for (final w in trailing) ...[const SizedBox(width: 10), w],
+          for (final w in trailing) ...[const SizedBox(width: Space.small), w],
         ],
       ),
     ),
@@ -223,7 +236,12 @@ class Segments extends StatelessWidget {
 
 /// Children in rows of [columns] of equal width.
 class Rows extends StatelessWidget {
-  const Rows({super.key, required this.children, this.columns = 2, this.gap = 8});
+  const Rows({
+    super.key,
+    required this.children,
+    this.columns = 2,
+    this.gap = 8,
+  });
 
   final List<Widget> children;
   final int columns;
@@ -293,7 +311,10 @@ class LineField extends StatelessWidget {
     // Without this, text fields space their letters out.
     final spacing = size >= 30 ? size * -.03 : 0.0;
     final line = UnderlineInputBorder(
-      borderSide: BorderSide(color: lineColor ?? c.sub.withValues(alpha: .5), width: lineWidth),
+      borderSide: BorderSide(
+        color: lineColor ?? c.sub.withValues(alpha: .5),
+        width: lineWidth,
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,7 +346,10 @@ class LineField extends StatelessWidget {
             contentPadding: EdgeInsets.symmetric(vertical: pad),
             enabledBorder: line,
             focusedBorder: line.copyWith(
-              borderSide: BorderSide(color: color ?? c.text, width: lineWidth + .5),
+              borderSide: BorderSide(
+                color: color ?? c.text,
+                width: lineWidth + .5,
+              ),
             ),
           ),
         ),
@@ -340,46 +364,21 @@ Future<bool> confirm(
   required String title,
   required String message,
   required String action,
-}) async {
-  final c = context.colors;
-  return await showModalBottomSheet<bool>(
-        context: context,
-        backgroundColor: c.tile,
-        isScrollControlled: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(38)),
-        ),
-        builder: (sheet) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(title, style: heading(28, color: c.text)),
-                const SizedBox(height: 8),
-                Text(message, style: body(17, color: c.sub)),
-                const SizedBox(height: 22),
-                PillButton(
-                  action,
-                  onTap: () => Navigator.of(sheet).pop(true),
-                  color: c.on,
-                  textColor: c.onText,
-                ),
-                const SizedBox(height: 8),
-                PillButton(
-                  'Cancel',
-                  onTap: () => Navigator.of(sheet).pop(false),
-                  color: c.soft,
-                  textColor: c.text,
-                ),
-              ],
-            ),
+}) async =>
+    await showAppSheet<bool>(
+      context,
+      builder: (sheet) => [
+        SheetTitle(title, message),
+        SheetButtons([
+          PillButton(action, onTap: () => Navigator.of(sheet).pop(true)),
+          PillButton.text(
+            'Cancel',
+            onTap: () => Navigator.of(sheet).pop(false),
           ),
-        ),
-      ) ??
-      false;
-}
+        ]),
+      ],
+    ) ??
+    false;
 
 void showNote(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
@@ -389,7 +388,10 @@ void showNote(BuildContext context, String text) {
         behavior: SnackBarBehavior.floating,
         backgroundColor: Belt.yellow.color,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        content: Text(text, style: body(16, color: Palette.ink, weight: FontWeight.w500)),
+        content: Text(
+          text,
+          style: body(16, color: Palette.ink, weight: FontWeight.w500),
+        ),
       ),
     );
 }

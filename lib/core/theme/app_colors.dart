@@ -15,6 +15,12 @@ abstract final class Palette {
   static const mist = Color(0xFFC6D2D1);
   static const blue = Color(0xFF3D8BE8);
   static const flameCore = Color(0xFFFFF1BE);
+
+  /// Behind a sheet.
+  static const shade = Color(0x8C0A1416);
+
+  /// The edge of a white bar on a light card.
+  static const whiteEdge = Color(0xFF7D8A8A);
 }
 
 /// Colours that follow dark or light mode.
@@ -29,7 +35,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.dock,
     required this.on,
     required this.onText,
-    required this.soft,
+    required this.ring,
+    required this.track,
+    required this.bar,
   });
 
   static const dark = AppColors(
@@ -41,19 +49,23 @@ class AppColors extends ThemeExtension<AppColors> {
     dock: Color(0xFF2A4347),
     on: Palette.milk,
     onText: Palette.ink,
-    soft: Color(0xFF2A4347),
+    ring: Color(0xFF6F898B),
+    track: Color(0xFF0A1416),
+    bar: Color(0xFF14282B),
   );
 
   static const light = AppColors(
-    ground: Color(0xFFE9E5DB),
+    ground: Color(0xFFF6F1E7),
     text: Palette.ink,
     sub: Color(0xFF535E5E),
     tile: Color(0xFFFFFFFF),
-    line: Color(0xFFD9D3C6),
-    dock: Palette.ink,
+    line: Color(0xFFE8E1D2),
+    dock: Color(0xFFECE5D6),
     on: Palette.ink,
     onText: Palette.milk,
-    soft: Color(0xFFE4DAC8),
+    ring: Color(0xFF8A9695),
+    track: Color(0xFFE4DCCB),
+    bar: Color(0xFFFFFFFF),
   );
 
   final Color ground;
@@ -61,14 +73,22 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color sub;
   final Color tile;
   final Color line;
+
+  /// A light button.
   final Color dock;
 
   /// The main button, and the text on it.
   final Color on;
   final Color onText;
 
-  /// A quiet button.
-  final Color soft;
+  /// Empty circles.
+  final Color ring;
+
+  /// The empty part of a bar.
+  final Color track;
+
+  /// The bar at the bottom.
+  final Color bar;
 
   @override
   AppColors copyWith() => this;
@@ -86,7 +106,9 @@ class AppColors extends ThemeExtension<AppColors> {
       dock: mix(dock, other.dock),
       on: mix(on, other.on),
       onText: mix(onText, other.onText),
-      soft: mix(soft, other.soft),
+      ring: mix(ring, other.ring),
+      track: mix(track, other.track),
+      bar: mix(bar, other.bar),
     );
   }
 }

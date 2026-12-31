@@ -138,7 +138,7 @@ class MissedScreen extends StatelessWidget {
         PillButton(
           'I did one on $missedDay',
           height: 56,
-          color: c.soft,
+          color: c.dock,
           textColor: c.text,
           onTap: () => _addYesterday(context, tasks),
         ),
@@ -172,7 +172,12 @@ class _Mark extends StatelessWidget {
                 ),
         ),
         child: done
-            ? const AppIcon(AppIcons.check, size: 26, width: 2.6, color: Palette.ink)
+            ? const AppIcon(
+                AppIcons.check,
+                size: 26,
+                width: 2.6,
+                color: Palette.ink,
+              )
             : null,
       ),
       const SizedBox(height: 7),
@@ -195,7 +200,7 @@ class StartAgainScreen extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: StreakChip(
             tasks.streak,
-            color: Palette.ink,
+            white: true,
             onTap: () => context.push(AppRoutes.streak),
           ),
         ),

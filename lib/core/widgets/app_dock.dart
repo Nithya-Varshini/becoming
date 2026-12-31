@@ -20,7 +20,7 @@ enum DockTab {
   final String route;
 }
 
-/// The bar at the bottom of the four main pages.
+/// The bar at the bottom of the four main pages, until [BottomBar] replaces it.
 class AppDock extends StatelessWidget {
   const AppDock(this.current, {super.key});
 
@@ -29,11 +29,12 @@ class AppDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     Widget pair(List<DockTab> tabs) => Container(
       height: 62,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: c.dock,
+        color: dark ? c.dock : Palette.ink,
         borderRadius: BorderRadius.circular(31),
       ),
       child: Row(

@@ -26,7 +26,7 @@ class Profile extends Equatable {
   const Profile({
     this.name = '',
     this.onboarded = false,
-    this.darkMode = true,
+    this.darkMode = false,
     this.countdown = true,
     this.lastOpenDay = '',
     this.reminders = const [

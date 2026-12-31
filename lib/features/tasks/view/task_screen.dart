@@ -33,7 +33,8 @@ class TaskScreen extends StatefulWidget {
 class _TaskScreenState extends State<TaskScreen> {
   int _tab = 0;
 
-  void _leave() => context.canPop() ? context.pop() : context.go(AppRoutes.home);
+  void _leave() =>
+      context.canPop() ? context.pop() : context.go(AppRoutes.home);
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +53,6 @@ class _TaskScreenState extends State<TaskScreen> {
           trailing: [
             StreakChip(
               tasks.streak,
-              large: false,
               onTap: () => context.push(AppRoutes.streak),
             ),
             RoundButton(
@@ -93,7 +93,7 @@ class _TaskScreenState extends State<TaskScreen> {
                   child: PillButton(
                     'Done',
                     icon: AppIcons.check,
-                    color: c.soft,
+                    color: c.dock,
                     textColor: c.text,
                     onTap: () =>
                         context.read<TasksBloc>().add(TaskCompleted(task.id)),
@@ -128,7 +128,10 @@ class _TaskScreenState extends State<TaskScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('${belt.label} belt', style: body(15, weight: FontWeight.w500)),
+                Text(
+                  '${belt.label} belt',
+                  style: body(15, weight: FontWeight.w500),
+                ),
                 if (next != null)
                   Text(
                     '${withComma(next.day - days)} days to ${next.label.toLowerCase()}',
@@ -167,10 +170,7 @@ class _TaskScreenState extends State<TaskScreen> {
             Row(
               children: [
                 _Stat('$days', days == 1 ? 'day done' : 'days done'),
-                _Stat(
-                  '${entries.where((e) => e.isFilmed).length}',
-                  'clips',
-                ),
+                _Stat('${entries.where((e) => e.isFilmed).length}', 'clips'),
                 _Stat('${_bestRun(entries)}', 'best run'),
               ],
             ),

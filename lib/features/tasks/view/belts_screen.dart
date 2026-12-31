@@ -58,7 +58,6 @@ class _BeltsScreenState extends State<BeltsScreen> {
           trailing: [
             StreakChip(
               tasks.streak,
-              large: fromDock,
               onTap: () => context.push(AppRoutes.streak),
             ),
           ],

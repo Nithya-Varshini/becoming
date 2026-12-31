@@ -23,9 +23,8 @@ class DoneScreen extends StatelessWidget {
     final tasks = context.watch<TasksBloc>().state;
     final completion = tasks.completion;
     final task = tasks.task(completion?.taskId);
-    void leave() => context.go(
-      completion == null ? AppRoutes.home : afterDone(completion),
-    );
+    void leave() =>
+        context.go(completion == null ? AppRoutes.home : afterDone(completion));
 
     if (completion == null || task == null) {
       return Screen(
@@ -61,14 +60,17 @@ class DoneScreen extends StatelessWidget {
               padding: const EdgeInsets.only(right: 4),
               child: StreakChip(
                 tasks.streak,
-                color: Palette.ink,
+                white: true,
                 onTap: () => context.push(AppRoutes.streak),
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text('Day ${completion.dayNumber}, done.', style: heading(50)),
+            child: Text(
+              'Day ${completion.dayNumber}, done.',
+              style: heading(50),
+            ),
           ),
           const Spacer(),
           Center(

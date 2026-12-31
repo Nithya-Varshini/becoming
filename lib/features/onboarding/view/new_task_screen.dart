@@ -321,7 +321,7 @@ class _Path extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
       ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: on ? textColor : Palette.milk),
+        style: TextStyle(color: on ? textColor : context.colors.text),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,

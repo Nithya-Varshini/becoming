@@ -10,9 +10,12 @@ abstract final class AppIcons {
   static const back = 'M14.5 5l-7 7 7 7';
   static const next = 'M9.5 5l7 7-7 7';
   static const plus = 'M12 5v14M5 12h14';
+  static const minus = 'M5 12h14';
   static const close = 'M6 6l12 12M18 6L6 18';
   static const home = 'M4 11l8-7 8 7v8.5H4z';
   static const film = 'M4 5h16v14H4zM10 9l5 3-5 3z';
+  static const clips =
+      'M7 4h10M5.5 8h13a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-7A2.5 2.5 0 0 1 5.5 8zM10.5 11.5v5l4-2.5z';
   static const belt =
       'M3 8c6 1.5 12 1.5 18 0v4c-6 1.5-12 1.5-18 0zM10.5 12.5L8 19M13.5 12.5L16 19';
   static const person =
@@ -23,12 +26,19 @@ abstract final class AppIcons {
       'M4 6h16v13H4zM4 16l5-5 4 4 2-2 5 5M16 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2z';
   static const flip = 'M5 12a7 7 0 1 1 2 5M5 18v-5h5';
   static const down = 'M12 4v11M8 11l4 4 4-4M5 19h14';
-  static const timer = 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2.5h5';
+  static const timer =
+      'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2.5h5';
   static const ghost = 'M4 4h11v11H4zM9 9h11v11H9z';
 }
 
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.path, {super.key, this.size = 24, this.color, this.width = 1.9});
+  const AppIcon(
+    this.path, {
+    super.key,
+    this.size = 24,
+    this.color,
+    this.width = 2,
+  });
 
   final String path;
   final double size;

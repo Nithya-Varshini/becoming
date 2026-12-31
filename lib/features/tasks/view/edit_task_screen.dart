@@ -104,7 +104,9 @@ class _FormState extends State<_Form> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final belt = Belt.forDays(context.read<TasksBloc>().state.doneDays(_task.id));
+    final belt = Belt.forDays(
+      context.read<TasksBloc>().state.doneDays(_task.id),
+    );
     final text = belt.isDark ? Palette.milk : Palette.ink;
     final ready = _name.text.trim().isNotEmpty;
 
@@ -205,7 +207,7 @@ class _FormState extends State<_Form> {
             Expanded(
               child: PillButton(
                 _task.paused ? 'Start again' : 'Pause task',
-                color: c.soft,
+                color: c.dock,
                 textColor: c.text,
                 onTap: ready ? _pause : null,
               ),

@@ -32,13 +32,16 @@ class DayScreen extends StatefulWidget {
 class _DayScreenState extends State<DayScreen> {
   late DateTime _day = parseDay(widget.dayKey);
 
-  void _leave() => context.canPop() ? context.pop() : context.go(AppRoutes.home);
+  void _leave() =>
+      context.canPop() ? context.pop() : context.go(AppRoutes.home);
 
   Future<void> _toAlbum(String clip) async {
     String text;
     try {
       final saved = await context.read<MediaService>().copyToAlbum(clip);
-      text = saved ? 'Saved to your album' : 'Allow the album to save clips there';
+      text = saved
+          ? 'Saved to your album'
+          : 'Allow the album to save clips there';
     } catch (_) {
       text = 'The clip couldn’t be saved to your album';
     }
@@ -82,7 +85,11 @@ class _DayScreenState extends State<DayScreen> {
               fit: StackFit.expand,
               children: [
                 if (clip != null)
-                  ClipPlayer(key: ValueKey(clip), clip: clip, thumb: entry.thumb)
+                  ClipPlayer(
+                    key: ValueKey(clip),
+                    clip: clip,
+                    thumb: entry.thumb,
+                  )
                 else
                   ColoredBox(
                     color: belt.color,
@@ -107,7 +114,9 @@ class _DayScreenState extends State<DayScreen> {
                       'Day ${index + 1}',
                       style: heading(
                         42,
-                        color: clip == null || belt.isDark ? Palette.milk : Palette.ink,
+                        color: clip == null || belt.isDark
+                            ? Palette.milk
+                            : Palette.ink,
                       ),
                     ),
                   ),
@@ -136,7 +145,7 @@ class _DayScreenState extends State<DayScreen> {
             Expanded(
               child: PillButton(
                 'Day before',
-                color: c.soft,
+                color: c.dock,
                 textColor: c.text,
                 onTap: index == 0
                     ? null
@@ -147,7 +156,7 @@ class _DayScreenState extends State<DayScreen> {
             Expanded(
               child: PillButton(
                 'Day after',
-                color: c.soft,
+                color: c.dock,
                 textColor: c.text,
                 onTap: index == entries.length - 1
                     ? null

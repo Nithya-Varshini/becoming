@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_sizes.dart';
 import 'app_icon.dart';
 
 /// Anything that can be tapped. It shrinks a little while pressed.
@@ -46,33 +47,69 @@ class _PressableState extends State<Pressable> {
       onTapUp: (_) => _set(false),
       onTapCancel: () => _set(false),
       child: AnimatedScale(
-        scale: _down ? .96 : 1,
-        duration: const Duration(milliseconds: 120),
+        scale: _down ? .95 : 1,
+        duration: const Duration(milliseconds: 180),
+        curve: const Cubic(.3, 1.4, .5, 1),
         child: widget.child,
       ),
     ),
   );
 }
 
-/// The app's round-ended button.
+enum _Look { main, light, plain }
+
+/// The app's round-ended button. The plain one is dark, and there is only one
+/// of those on a screen.
 class PillButton extends StatelessWidget {
   const PillButton(
     this.text, {
     super.key,
     required this.onTap,
-    required this.color,
-    required this.textColor,
+    this.color,
+    this.textColor,
     this.icon,
-    this.height = 60,
+    this.height = Sizes.button,
     this.border,
     this.offColor,
     this.offTextColor,
-  });
+  }) : _look = _Look.main;
+
+  /// A second choice.
+  const PillButton.light(
+    this.text, {
+    super.key,
+    required this.onTap,
+    this.icon,
+    this.height = Sizes.button,
+  }) : _look = _Look.light,
+       color = null,
+       textColor = null,
+       border = null,
+       offColor = null,
+       offTextColor = null;
+
+  /// Only text, for the least important choice.
+  const PillButton.text(
+    this.text, {
+    super.key,
+    required this.onTap,
+    this.textColor,
+  }) : _look = _Look.plain,
+       icon = null,
+       height = Sizes.smallButton,
+       color = null,
+       border = null,
+       offColor = null,
+       offTextColor = null;
 
   final String text;
   final VoidCallback? onTap;
-  final Color color;
-  final Color textColor;
+  final _Look _look;
+
+  /// Only for a button on a coloured page. Follows dark and light mode when it
+  /// isn't given.
+  final Color? color;
+  final Color? textColor;
   final String? icon;
   final double height;
   final Color? border;
@@ -82,42 +119,68 @@ class PillButton extends StatelessWidget {
   final Color? offTextColor;
 
   @override
-  Widget build(BuildContext context) => Pressable(
-    onTap: onTap,
-    child: Opacity(
-      opacity: onTap == null && offColor == null ? .45 : 1,
-      child: Container(
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: onTap == null ? offColor ?? color : color,
-          borderRadius: BorderRadius.circular(height / 2),
-          border: border == null ? null : Border.all(color: border!, width: 1.5),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                AppIcon(icon!, size: 22, color: textColor, width: 2.1),
-                const SizedBox(width: 9),
-              ],
-              Text(
-                text,
-                maxLines: 1,
-                style: body(
-                  17,
-                  color: onTap == null ? offTextColor ?? textColor : textColor,
-                  weight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final off = onTap == null;
+    final (back, front) = switch (_look) {
+      _Look.main when off && color == null => (c.dock, c.sub),
+      _Look.main => (color ?? c.on, textColor ?? c.onText),
+      _Look.light => (c.dock, off ? c.sub : c.text),
+      _Look.plain => (Colors.transparent, textColor ?? (off ? c.sub : c.text)),
+    };
+    final text = off ? offTextColor ?? front : front;
+    return Pressable(
+      onTap: onTap,
+      child: Opacity(
+        opacity: off && color != null && offColor == null ? .45 : 1,
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: Space.large),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: off ? offColor ?? back : back,
+            borderRadius: Corners.round,
+            border: border == null
+                ? null
+                : Border.all(color: border!, width: 1.5),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  AppIcon(icon!, color: text),
+                  const SizedBox(width: Space.small),
+                ],
+                Text(
+                  this.text,
+                  maxLines: 1,
+                  style: AppText.name.copyWith(color: text),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
+    );
+  }
+}
+
+/// Two buttons side by side, equally wide.
+class ButtonPair extends StatelessWidget {
+  const ButtonPair(this.left, this.right, {super.key});
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: left),
+      const SizedBox(width: Space.small),
+      Expanded(child: right),
+    ],
   );
 }
 
@@ -127,16 +190,18 @@ class RoundButton extends StatelessWidget {
     super.key,
     required this.onTap,
     required this.label,
-    required this.color,
-    required this.iconColor,
-    this.size = 50,
+    this.color = Colors.transparent,
+    this.iconColor,
+    this.size = Sizes.touch,
   });
 
   final String icon;
   final VoidCallback? onTap;
   final String label;
   final Color color;
-  final Color iconColor;
+
+  /// The same as the text around it when it isn't given.
+  final Color? iconColor;
   final double size;
 
   @override

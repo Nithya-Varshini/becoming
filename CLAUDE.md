@@ -57,3 +57,9 @@ Hive boxes of JSON strings, with hand-written `toJson`/`fromJson` and no code ge
 - Build screens from `core/widgets/` (`Screen`, `Panel`, `TopBar`, `PillButton`, `Pressable`), with text styles from `heading()`/`body()` and colours from `context.colors` (follows dark/light) or `Palette` (fixed).
 - Coach images are looked up by name: `assets/coach/{mood}_{belt}.webp`, so a new mood or belt needs the matching files.
 - `ApiClient` is wired up but unused. To add a server, call it from the feature services so blocs and screens stay unchanged.
+
+## Design
+
+The app is moving to Version 3, one step at a time. Spacing, text sizes and corners come from `core/theme/app_sizes.dart`; new screens use `AppPage` and `AppText`. `Screen`, `AppDock`, `heading()` and `body()` belong to screens that have not moved yet.
+
+@design-v3/CONTEXT.md

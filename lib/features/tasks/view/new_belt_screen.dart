@@ -67,7 +67,7 @@ class NewBeltScreen extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: StreakChip(
               tasks.streak,
-              color: belt == Belt.black ? Palette.slate : Palette.ink,
+              white: true,
               onTap: () => context.push(AppRoutes.streak),
             ),
           ),
@@ -121,7 +121,9 @@ class NewBeltScreen extends StatelessWidget {
                       child: PillButton(
                         'Keep going',
                         height: 58,
-                        color: hasClips ? const Color(0xFF45595C) : Palette.milk,
+                        color: hasClips
+                            ? const Color(0xFF45595C)
+                            : Palette.milk,
                         textColor: hasClips ? Palette.milk : Palette.ink,
                         onTap: leave,
                       ),
