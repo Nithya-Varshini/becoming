@@ -35,10 +35,13 @@ class _DayScreenState extends State<DayScreen> {
   void _leave() =>
       context.canPop() ? context.pop() : context.go(AppRoutes.home);
 
-  Future<void> _toAlbum(String clip) async {
+  Future<void> _toAlbum(String clip, {required bool isPhoto}) async {
     String text;
     try {
-      final saved = await context.read<MediaService>().copyToAlbum(clip);
+      final saved = await context.read<MediaService>().copyToAlbum(
+        clip,
+        isPhoto: isPhoto,
+      );
       text = saved
           ? 'Saved to your album'
           : 'Allow the album to save clips there';
@@ -73,7 +76,7 @@ class _DayScreenState extends State<DayScreen> {
                 label: 'Save to album',
                 color: c.tile,
                 iconColor: c.text,
-                onTap: () => _toAlbum(clip),
+                onTap: () => _toAlbum(clip, isPhoto: entry.isPhoto),
               ),
           ],
         ),
@@ -84,7 +87,9 @@ class _DayScreenState extends State<DayScreen> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (clip != null)
+                if (clip != null && entry.isPhoto)
+                  PhotoView(clip)
+                else if (clip != null)
                   ClipPlayer(
                     key: ValueKey(clip),
                     clip: clip,

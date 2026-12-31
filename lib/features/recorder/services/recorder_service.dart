@@ -52,7 +52,29 @@ class RecorderService {
   Future<void> start() => _controller!.startVideoRecording();
 
   /// Ends the recording and returns the path of the video.
-  Future<String> stop() async => (await _controller!.stopVideoRecording()).path;
+  Future<String> stop() async {
+    final video = await _controller!.stopVideoRecording();
+    await _freeze();
+    return video.path;
+  }
+
+  /// Takes a photo and returns its path.
+  Future<String> takePhoto() async {
+    final photo = await _controller!.takePicture();
+    await _freeze();
+    return photo.path;
+  }
+
+  /// Leaves the last picture on the screen.
+  Future<void> _freeze() async {
+    try {
+      await _controller!.pausePreview();
+    } on CameraException {
+      // It only keeps moving.
+    }
+  }
+
+  Future<void> resume() => _controller!.resumePreview();
 
   Future<void> close() async {
     final old = _controller;

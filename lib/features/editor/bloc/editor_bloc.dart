@@ -5,40 +5,57 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/services/media_service.dart';
 import '../../../data/models/clip_filter.dart';
+import '../../../data/models/entry.dart';
 import '../services/editor_service.dart';
 import 'trim_rules.dart';
 
 part 'editor_event.dart';
 part 'editor_state.dart';
 
-/// Trim, filter and save one clip.
+/// Trim, filter and save one clip or photo.
 class EditorBloc extends Bloc<EditorEvent, EditorState> {
   EditorBloc(
     this._service, {
     required this.taskId,
     required this.path,
     required DateTime day,
-  }) : super(EditorState(day: day)) {
+    this.kind = ClipKind.video,
+  }) : super(
+         EditorState(
+           day: day,
+           // There is nothing to load or trim for a photo.
+           status: kind == ClipKind.photo
+               ? EditorStatus.ready
+               : EditorStatus.loading,
+         ),
+       ) {
     on<EditorVideoLoaded>(_onLoaded);
     on<EditorVideoFailed>(
       (_, emit) => emit(state.copyWith(status: EditorStatus.broken)),
     );
-    on<EditorStartMoved>((e, emit) => _trim(_rules.moveStart(_range, e.to), emit));
+    on<EditorStartMoved>(
+      (e, emit) => _trim(_rules.moveStart(_range, e.to), emit),
+    );
     on<EditorEndMoved>((e, emit) => _trim(_rules.moveEnd(_range, e.to), emit));
-    on<EditorRangeMoved>((e, emit) => _trim(_rules.moveAll(_range, e.start), emit));
+    on<EditorRangeMoved>(
+      (e, emit) => _trim(_rules.moveAll(_range, e.start), emit),
+    );
     on<EditorFilterPicked>((e, emit) {
       if (state.canEdit) emit(state.copyWith(filter: e.filter));
     });
     on<EditorDayPicked>((e, emit) {
       if (state.canEdit) emit(state.copyWith(day: e.day));
     });
-    on<_EditorProgressed>((e, emit) => emit(state.copyWith(progress: e.progress)));
+    on<_EditorProgressed>(
+      (e, emit) => emit(state.copyWith(progress: e.progress)),
+    );
     on<EditorSaved>(_onSaved);
   }
 
   final EditorService _service;
   final String taskId;
   final String path;
+  final ClipKind kind;
 
   TrimRules get _rules => TrimRules(state.length);
 
@@ -79,6 +96,7 @@ class EditorBloc extends Bloc<EditorEvent, EditorState> {
         taskId: taskId,
         day: state.day,
         path: path,
+        kind: kind,
         start: state.start,
         end: state.end,
         length: state.length,

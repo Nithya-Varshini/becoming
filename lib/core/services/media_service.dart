@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui' show Size;
+import 'dart:ui' as ui;
 
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
@@ -53,7 +53,7 @@ class MediaService {
           for (var i = 0; i < count; i++)
             Duration(milliseconds: (step * (i + .5)).round()),
         ],
-        outputSize: const Size(120, 160),
+        outputSize: const ui.Size(120, 160),
         boxFit: pve.ThumbnailBoxFit.cover,
       ),
     );
@@ -96,9 +96,7 @@ class MediaService {
             ],
             outputFormat: pve.VideoOutputFormat.mp4,
             enableAudio: true,
-            colorFilters: [
-              if (matrix != null) pve.ColorFilter(matrix: matrix),
-            ],
+            colorFilters: [if (matrix != null) pve.ColorFilter(matrix: matrix)],
           ),
         );
       } finally {
@@ -111,6 +109,51 @@ class MediaService {
     return SavedClip(clip: clipName, thumb: await _makeThumb(target, name));
   }
 
+  /// Keeps a photo in the app, with the filter on it.
+  Future<SavedClip> savePhoto({
+    required String sourcePath,
+    required String name,
+    required ClipFilter filter,
+  }) async {
+    final bytes = await File(sourcePath).readAsBytes();
+    final matrix = filter.matrix;
+    final photoName = matrix == null ? '$name.jpg' : '$name.png';
+    await file(photoName).writeAsBytes(
+      matrix == null ? bytes : await _draw(bytes, matrix: matrix, width: 1080),
+      flush: true,
+    );
+    final thumbName = '${name}_small.png';
+    await file(thumbName)
+        .writeAsBytes(await _draw(bytes, matrix: matrix, width: 480));
+    return SavedClip(clip: photoName, thumb: thumbName);
+  }
+
+  /// The picture again as PNG, smaller and with the filter.
+  Future<Uint8List> _draw(
+    Uint8List bytes, {
+    List<double>? matrix,
+    required int width,
+  }) async {
+    final codec = await ui.instantiateImageCodec(
+      bytes,
+      targetWidth: width,
+      allowUpscaling: false,
+    );
+    final image = (await codec.getNextFrame()).image;
+    codec.dispose();
+    final recorder = ui.PictureRecorder();
+    final paint = ui.Paint();
+    if (matrix != null) paint.colorFilter = ui.ColorFilter.matrix(matrix);
+    ui.Canvas(recorder).drawImage(image, ui.Offset.zero, paint);
+    final picture = recorder.endRecording();
+    final drawn = await picture.toImage(image.width, image.height);
+    final data = await drawn.toByteData(format: ui.ImageByteFormat.png);
+    picture.dispose();
+    image.dispose();
+    drawn.dispose();
+    return data!.buffer.asUint8List();
+  }
+
   Future<String?> _makeThumb(File clip, String name) async {
     try {
       final pictures = await pve.ProVideoEditor.instance.getThumbnails(
@@ -118,7 +161,7 @@ class MediaService {
           video: pve.EditorVideo.file(clip),
           outputFormat: pve.ThumbnailFormat.jpeg,
           timestamps: const [Duration(milliseconds: 400)],
-          outputSize: const Size(540, 720),
+          outputSize: const ui.Size(540, 720),
           boxFit: pve.ThumbnailBoxFit.cover,
         ),
       );
@@ -132,13 +175,14 @@ class MediaService {
     }
   }
 
-  /// Puts a copy of the clip in the phone's album. Returns false if the user
-  /// didn't allow it.
-  Future<bool> copyToAlbum(String clipName) async {
+  /// Puts a copy of the clip or photo in the phone's album. Returns false if
+  /// the user didn't allow it.
+  Future<bool> copyToAlbum(String name, {required bool isPhoto}) async {
     if (!await Gal.hasPermission() && !await Gal.requestPermission()) {
       return false;
     }
-    await Gal.putVideo(file(clipName).path);
+    final path = file(name).path;
+    await (isPhoto ? Gal.putImage(path) : Gal.putVideo(path));
     return true;
   }
 

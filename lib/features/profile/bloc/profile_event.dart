@@ -39,13 +39,14 @@ class ProfileDarkModeChanged extends ProfileEvent {
   List<Object?> get props => [on];
 }
 
-class ProfileCountdownChanged extends ProfileEvent {
-  const ProfileCountdownChanged({required this.on});
+/// The timer of the camera. 0 is off.
+class ProfileTimerChanged extends ProfileEvent {
+  const ProfileTimerChanged(this.seconds);
 
-  final bool on;
+  final int seconds;
 
   @override
-  List<Object?> get props => [on];
+  List<Object?> get props => [seconds];
 }
 
 class ProfileRemindersSaved extends ProfileEvent {

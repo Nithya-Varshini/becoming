@@ -37,6 +37,23 @@ class ClipThumb extends StatelessWidget {
   }
 }
 
+/// A saved photo, as large as its place.
+class PhotoView extends StatelessWidget {
+  const PhotoView(this.name, {super.key});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Image.file(
+    context.read<MediaService>().file(name),
+    fit: BoxFit.cover,
+    width: double.infinity,
+    height: double.infinity,
+    semanticLabel: 'Your photo',
+    errorBuilder: (_, _, _) => const ClipThumb(null, radius: 0),
+  );
+}
+
 /// Plays one saved clip. Tap to play or pause.
 class ClipPlayer extends StatefulWidget {
   const ClipPlayer({

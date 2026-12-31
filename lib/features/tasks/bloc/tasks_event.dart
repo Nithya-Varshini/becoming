@@ -45,6 +45,7 @@ class TaskCompleted extends TasksEvent {
     this.day,
     this.clip,
     this.thumb,
+    this.kind = ClipKind.video,
     this.note = '',
     this.celebrate = true,
   });
@@ -55,13 +56,14 @@ class TaskCompleted extends TasksEvent {
   final DateTime? day;
   final String? clip;
   final String? thumb;
+  final ClipKind kind;
   final String note;
 
   /// Show the "done" screen.
   final bool celebrate;
 
   @override
-  List<Object?> get props => [taskId, day, clip, thumb, note, celebrate];
+  List<Object?> get props => [taskId, day, clip, thumb, kind, note, celebrate];
 }
 
 /// A tap on Today. The news about it waits until [TickSettled], because a sheet

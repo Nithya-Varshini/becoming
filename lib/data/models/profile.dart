@@ -27,7 +27,7 @@ class Profile extends Equatable {
     this.name = '',
     this.onboarded = false,
     this.darkMode = false,
-    this.countdown = true,
+    this.timer = 0,
     this.lastOpenDay = '',
     this.reminders = const [
       Reminder(on: true, minutes: 7 * 60 + 30),
@@ -42,7 +42,7 @@ class Profile extends Equatable {
     name: j['name'] as String? ?? '',
     onboarded: j['onboarded'] as bool? ?? false,
     darkMode: j['darkMode'] as bool? ?? true,
-    countdown: j['countdown'] as bool? ?? true,
+    timer: j['timer'] as int? ?? 0,
     lastOpenDay: j['lastOpenDay'] as String? ?? '',
     reminders: [
       for (final r in j['reminders'] as List<dynamic>)
@@ -56,8 +56,8 @@ class Profile extends Equatable {
   final bool onboarded;
   final bool darkMode;
 
-  /// Count down 3, 2, 1 before filming.
-  final bool countdown;
+  /// Seconds to count down before filming. 0 is off.
+  final int timer;
 
   /// The last day the app was opened, to greet the user once a day.
   final String lastOpenDay;
@@ -75,7 +75,7 @@ class Profile extends Equatable {
     String? name,
     bool? onboarded,
     bool? darkMode,
-    bool? countdown,
+    int? timer,
     String? lastOpenDay,
     List<Reminder>? reminders,
     bool? remindersOn,
@@ -84,7 +84,7 @@ class Profile extends Equatable {
     name: name ?? this.name,
     onboarded: onboarded ?? this.onboarded,
     darkMode: darkMode ?? this.darkMode,
-    countdown: countdown ?? this.countdown,
+    timer: timer ?? this.timer,
     lastOpenDay: lastOpenDay ?? this.lastOpenDay,
     reminders: reminders ?? this.reminders,
     remindersOn: remindersOn ?? this.remindersOn,
@@ -95,7 +95,7 @@ class Profile extends Equatable {
     'name': name,
     'onboarded': onboarded,
     'darkMode': darkMode,
-    'countdown': countdown,
+    'timer': timer,
     'lastOpenDay': lastOpenDay,
     'reminders': [for (final r in reminders) r.toJson()],
     'remindersOn': remindersOn,
@@ -107,7 +107,7 @@ class Profile extends Equatable {
     name,
     onboarded,
     darkMode,
-    countdown,
+    timer,
     lastOpenDay,
     reminders,
     remindersOn,

@@ -23,8 +23,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ProfileDarkModeChanged>(
       (e, emit) => _save(_now.copyWith(darkMode: e.on), emit),
     );
-    on<ProfileCountdownChanged>(
-      (e, emit) => _save(_now.copyWith(countdown: e.on), emit),
+    on<ProfileTimerChanged>(
+      (e, emit) => _save(_now.copyWith(timer: e.seconds), emit),
     );
     on<ProfileRemindersSaved>(
       (e, emit) =>

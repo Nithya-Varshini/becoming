@@ -21,13 +21,14 @@ class RecorderShown extends RecorderEvent {
 }
 
 class RecorderShutterPressed extends RecorderEvent {
-  const RecorderShutterPressed({required this.countdown});
+  const RecorderShutterPressed({required this.timer, required this.kind});
 
-  /// Count down 3, 2, 1 first.
-  final bool countdown;
+  /// Seconds to count down first.
+  final int timer;
+  final ClipKind kind;
 
   @override
-  List<Object?> get props => [countdown];
+  List<Object?> get props => [timer, kind];
 }
 
 class RecorderCameraFlipped extends RecorderEvent {

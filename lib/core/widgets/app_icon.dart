@@ -22,10 +22,11 @@ abstract final class AppIcons {
   static const pencil = 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3';
   static const album =
       'M4 6h16v13H4zM4 16l5-5 4 4 2-2 5 5M16 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2z';
-  static const flip = 'M5 12a7 7 0 1 1 2 5M5 18v-5h5';
+  static const flip =
+      'M4 9a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5M20 15a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5M17 6.5l3 3 3-3M7 17.5l-3-3-3 3';
   static const down = 'M12 4v11M8 11l4 4 4-4M5 19h14';
   static const timer =
-      'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2.5h5';
+      'M12 8.5v4.5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9.5 2.5h5';
   static const ghost = 'M4 4h11v11H4zM9 9h11v11H9z';
 }
 

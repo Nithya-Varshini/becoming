@@ -124,6 +124,7 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
       day: day,
       clip: event.clip ?? old?.clip,
       thumb: event.clip == null ? old?.thumb : event.thumb,
+      kind: event.clip == null ? old?.kind ?? event.kind : event.kind,
       note: event.note.isEmpty ? old?.note ?? '' : event.note,
     );
     final entries = [

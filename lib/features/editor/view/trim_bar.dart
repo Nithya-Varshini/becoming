@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_sizes.dart';
 
 /// The film strip with a handle on each side. Drag a handle to make the clip
 /// shorter or longer, or drag the middle to move the whole selection.
@@ -37,7 +38,7 @@ enum _Grip { start, end, middle }
 
 class _TrimBarState extends State<TrimBar> {
   static const _handle = 22.0;
-  static const _height = 64.0;
+  static const _height = Sizes.button;
 
   _Grip? _grip;
   double _from = 0;
@@ -51,7 +52,8 @@ class _TrimBarState extends State<TrimBar> {
       if (total == 0) return const SizedBox(height: _height);
 
       double x(Duration d) => track * d.inMilliseconds / total;
-      Duration time(double x) => Duration(milliseconds: (x / track * total).round());
+      Duration time(double x) =>
+          Duration(milliseconds: (x / track * total).round());
 
       final left = x(widget.start);
       final right = x(widget.end);
@@ -120,7 +122,9 @@ class _TrimBarState extends State<TrimBar> {
                             ),
                           ),
                         if (widget.strip.isEmpty)
-                          const Expanded(child: ColoredBox(color: Palette.slate)),
+                          const Expanded(
+                            child: ColoredBox(color: Palette.slate),
+                          ),
                       ],
                     ),
                   ),
@@ -143,7 +147,9 @@ class _TrimBarState extends State<TrimBar> {
                     width: 3,
                     child: child!,
                   ),
-                  child: const IgnorePointer(child: ColoredBox(color: Palette.milk)),
+                  child: const IgnorePointer(
+                    child: ColoredBox(color: Palette.milk),
+                  ),
                 ),
               ],
             ),
@@ -158,7 +164,7 @@ class _TrimBarState extends State<TrimBar> {
     width: width < 0 ? 0 : width,
     top: 5,
     bottom: 5,
-    child: ColoredBox(color: Palette.track.withValues(alpha: .72)),
+    child: ColoredBox(color: context.colors.ground.withValues(alpha: .6)),
   );
 }
 

@@ -13,25 +13,25 @@ class PrivacyScreen extends StatelessWidget {
   static const sections = [
     (
       'The short version',
-      'Your name, tasks, notes and clips stay on your phone. There is no account and there are no ads. The app sends crash reports and simple usage numbers, so we can fix and improve it. You can turn that off under Me.',
+      'Your name, tasks, notes, clips and photos stay on your phone. There is no account and there are no ads. The app sends crash reports and simple usage numbers, so we can fix and improve it. You can turn that off under You.',
     ),
     (
       'What the app keeps on your phone',
-      'Your name, your tasks and goals, the days you finished, your notes, your clips and your reminder times. The app keeps them only so it can show them to you.',
+      'Your name, your tasks and goals, the days you finished, your notes, your clips and photos, and your reminder times. The app keeps them only so it can show them to you.',
     ),
     (
       'What the app sends',
       'Crash reports: what went wrong in the app, your phone’s model and its Android version.\n'
           'Usage: which kinds of screens you open, and events such as a task added, a day done, filmed or not, its day number, or a belt earned.\n'
           'With these go a random number for this copy of the app, your language, your country or region, and the app’s version. We do not use your advertising ID.\n'
-          'Google Firebase (Crashlytics and Analytics) receives and stores this for us. Your name, the words you write and your clips are never sent.\n'
-          'To stop, turn off “Share usage and crashes” under Me.',
+          'Google Firebase (Crashlytics and Analytics) receives and stores this for us. Your name, the words you write, your clips and your photos are never sent.\n'
+          'To stop, turn off “Share usage and crashes” under You.',
     ),
     (
       'What the app asks to use',
-      'Camera and microphone: to film your clips, only while the filming screen is open.\n'
+      'Camera and microphone: to film your clips and take your photos, only while the camera page is open.\n'
           'Notifications: to send the reminders you turn on.\n'
-          'Photos and videos: to open a video you choose, and to save a clip to your album when you ask.\n'
+          'Photos and videos: to open a video you choose, and to save a clip or photo to your album when you ask.\n'
           'You can turn these off in your phone’s settings.',
     ),
     (

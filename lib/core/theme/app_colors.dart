@@ -14,6 +14,12 @@ abstract final class Palette {
   static const muted = Color(0xFFA9BCBC);
   static const mist = Color(0xFFC6D2D1);
   static const blue = Color(0xFF3D8BE8);
+
+  /// The button that starts filming.
+  static const record = Color(0xFFE4574B);
+
+  /// Behind buttons and words on top of the camera picture.
+  static const overCamera = Color(0x990A1416);
   static const flameCore = Color(0xFFFFF1BE);
 
   /// Behind a sheet.

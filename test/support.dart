@@ -62,6 +62,14 @@ Future<MediaService> loadApp() async {
         const MethodChannel('plugins.flutter.io/path_provider'),
         (_) async => folder.path,
       );
+  // The user said no to the camera.
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('flutter.baseflow.com/permissions/methods'),
+        (call) async => call.method == 'requestPermissions'
+            ? {for (final p in call.arguments as List) p as int: 0}
+            : 0,
+      );
   final fonts =
       jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
   for (final font in fonts.cast<Map<String, dynamic>>()) {

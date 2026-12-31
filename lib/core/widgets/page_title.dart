@@ -5,11 +5,18 @@ import '../theme/app_sizes.dart';
 /// The one title of a page. Its lines are about equally long, so a single word
 /// never stands alone on the last one.
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.text, {super.key, this.center = false, this.style});
+  const PageTitle(
+    this.text, {
+    super.key,
+    this.center = false,
+    this.style,
+    this.isHeader = true,
+  });
 
   final String text;
   final bool center;
   final TextStyle? style;
+  final bool isHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +24,7 @@ class PageTitle extends StatelessWidget {
         .merge(style ?? AppText.title);
     final width = MediaQuery.sizeOf(context).width - 2 * Space.large;
     return Semantics(
-      header: true,
+      header: isHeader,
       child: Align(
         alignment: center ? Alignment.center : Alignment.centerLeft,
         heightFactor: 1,
