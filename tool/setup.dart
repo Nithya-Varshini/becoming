@@ -272,11 +272,11 @@ void _firebase() {
   stdout.writeln('Prepared Firebase');
 }
 
-/// The two sizes of the home screen widget, from tool/kotlin.
+/// The home screen widget, from tool/kotlin.
 void _widget() {
-  String receiver(String name, String info) => '''
+  const receiver = '''
         <receiver
-            android:name=".$name"
+            android:name=".SmallStreakWidget"
             android:exported="false"
             android:label="Becoming">
             <intent-filter>
@@ -286,17 +286,16 @@ void _widget() {
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/$info" />
+                android:resource="@xml/streak_widget_small" />
         </receiver>
 ''';
   _patch(
     'android/app/src/main/AndroidManifest.xml',
-    'StreakWidget',
+    'SmallStreakWidget',
     (text) => text.replaceFirst(
       '    </application>',
       '        <!-- Home screen widget -->\n'
-      '${receiver('StreakWidget', 'streak_widget_wide')}'
-      '${receiver('SmallStreakWidget', 'streak_widget_small')}'
+      '$receiver'
       '    </application>',
     ),
   );

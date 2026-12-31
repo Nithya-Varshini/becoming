@@ -8,6 +8,7 @@ import '../../../core/services/widget_service.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/coach_says.dart';
+import '../../../core/widgets/flame.dart';
 import '../../../core/widgets/page_title.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../home/view/today_scene.dart';
@@ -57,18 +58,21 @@ class _OnTheHills extends StatelessWidget {
   Widget build(BuildContext context) => const ClipRRect(
     borderRadius: Corners.card,
     child: SizedBox(
-      height: 194,
+      height: 220,
       child: TodayScene(
         night: false,
         child: Padding(
-          padding: EdgeInsets.all(Space.small),
-          child: FittedBox(
-            child: WidgetPicture.wide(
-              WidgetMood.nice,
-              count: 22,
-              belt: Belt.teal,
-              title: '4 tasks left',
-              line: 'Next: Run every day',
+          padding: EdgeInsets.all(Space.large),
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: WidgetPicture(
+                WidgetMood.nice,
+                word: 'Nice! 4 to go',
+                count: '22',
+                belt: Belt.teal,
+                flame: FlameLook.yellow,
+              ),
             ),
           ),
         ),
@@ -81,21 +85,25 @@ class _Moods extends StatelessWidget {
   const _Moods();
 
   static const _shown = [
-    (WidgetMood.ready, 21, Belt.yellow),
-    (WidgetMood.hurry, 21, Belt.teal),
-    (WidgetMood.rest, 22, Belt.orange),
+    (WidgetMood.power, 'Power up!', '21', FlameLook.grey),
+    (WidgetMood.oneLeft, 'Just 1 to go!', '22', FlameLook.yellow),
+    (WidgetMood.rest, 'Rest well!', '22', FlameLook.yellow),
   ];
 
   @override
   Widget build(BuildContext context) => Row(
     spacing: Space.medium,
     children: [
-      for (final (mood, count, belt) in _shown)
+      for (final (mood, word, count, flame) in _shown)
         Expanded(
           child: AspectRatio(
             aspectRatio: 1,
-            child: FittedBox(
-              child: WidgetPicture.small(mood, count: count, belt: belt),
+            child: WidgetPicture(
+              mood,
+              word: word,
+              count: count,
+              belt: Belt.yellow,
+              flame: flame,
             ),
           ),
         ),

@@ -9,12 +9,14 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
-import android.text.TextUtils
 import org.json.JSONObject
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
  * Draws the widget as one picture, with the avatars and the font of the app.
@@ -26,146 +28,192 @@ class WidgetPainter(
     private val belt: String,
     private val look: JSONObject,
     private val day: JSONObject,
+    private val word: String,
 ) {
     private val text = color(look, "text")
 
+    /**
+     * The flame and the number in one row, the words below, and the coach as
+     * large as fits, standing on the bottom edge. Works for every size.
+     */
     fun paint(widthDp: Int, heightDp: Int): Bitmap {
         val density = context.resources.displayMetrics.density
+        // Android refuses pictures that are too large.
+        val scale = min(density, sqrt(MOST_PIXELS / (widthDp * heightDp)))
         val bitmap = Bitmap.createBitmap(
-            (widthDp * density).toInt(),
-            (heightDp * density).toInt(),
+            (widthDp * scale).toInt(),
+            (heightDp * scale).toInt(),
             Bitmap.Config.ARGB_8888,
         )
         val canvas = Canvas(bitmap)
-        canvas.scale(density, density)
-        val corner = CORNER.toFloat()
-        canvas.drawRoundRect(
-            RectF(0f, 0f, widthDp.toFloat(), heightDp.toFloat()),
-            corner,
-            corner,
-            fill(color(look, "ground")),
+        val w = bitmap.width.toFloat()
+        val h = bitmap.height.toFloat()
+        val side = min(w, h)
+        // The words get more room when it is higher than wide.
+        val more = (h / w).coerceIn(1f, 1.6f) - 1
+
+        // The row: the flame and the number.
+        val number = day.getString("count")
+        val digits = paint(side * (.21f + .17f * more), 700)
+        digits.letterSpacing = -.03f
+        val room = w - side * .14f
+        shrink(digits, number, room, beside = .84f)
+        val flameHigh = digits.textSize * .9f
+        val flameWide = flameHigh * 27 / 37
+        val gap = digits.textSize * .18f
+        val words = paint(side * (.09f + .045f * more), 600)
+        shrink(words, word, room)
+        val rowHigh = flameHigh
+        val space = side * .035f
+        val headHigh = rowHigh + space + words.textSize
+
+        // The coach.
+        val parts = if (look.has("picture")) picture() else coach()
+        val shown = parts.high * (1 - look.getDouble("sink").toFloat())
+        val part = look.getDouble("part").toFloat()
+        // The same for every coach, so the number stays where it is.
+        val top = side * (.09f + .12f * more)
+        val coachWide = min((h - top - headHigh - side * .05f) / shown, w / part)
+        val coachTop = h - coachWide * shown
+        val coachLeft = w / 2 - coachWide * look.getDouble("middle").toFloat()
+
+        canvas.drawColor(color(look, "ground"))
+        if (look.getBoolean("night")) sky(canvas, w, side)
+        canvas.save()
+        canvas.translate(0f, h - side)
+        canvas.scale(w / 170, side / 170)
+        canvas.drawPath(hill, fill(color(look, "hill")))
+        canvas.restore()
+        parts.draw(canvas, coachLeft, coachTop, coachWide)
+
+        val left = (w - flameWide - gap - digits.measureText(number)) / 2
+        flame(canvas, left, top, flameHigh)
+        middle(canvas, number, digits, left + flameWide + gap, top + rowHigh / 2)
+        middle(
+            canvas,
+            word,
+            words,
+            (w - words.measureText(word)) / 2,
+            top + rowHigh + space + words.textSize / 2,
         )
 
-        // Everything grows with the widget from the size it was drawn at.
-        val wide = widthDp > heightDp * 1.5
-        val scale = if (wide) {
-            min(widthDp / 342f, heightDp / 162f)
-        } else {
-            min(widthDp / 170f, heightDp / 170f)
+        // Everything outside the round corners goes.
+        val corners = Path().apply {
+            addRoundRect(RectF(0f, 0f, w, h), side * .18f, side * .18f, Path.Direction.CW)
+            fillType = Path.FillType.INVERSE_WINDING
         }
-        canvas.scale(scale, scale)
-        val width = widthDp / scale
-        val height = heightDp / scale
-        if (wide) wide(canvas, width, height) else small(canvas, width, height)
+        val clear = fill(Color.BLACK)
+        clear.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+        canvas.drawPath(corners, clear)
         return bitmap
     }
 
-    private fun small(canvas: Canvas, width: Float, height: Float) {
-        coach(canvas, look.getDouble("small").toFloat(), width - 10, height - 10)
-        count(canvas, 16f)
-        line(canvas, look.getString("word"), 16f, 64f, 13f, 600, width - 32)
+    /** Makes the letters smaller until they fit, with a flame [beside] them. */
+    private fun shrink(paint: Paint, words: String, room: Float, beside: Float = 0f) {
+        val wide = paint.measureText(words) + paint.textSize * beside
+        if (wide > room) paint.textSize *= room / wide
     }
 
-    private fun wide(canvas: Canvas, width: Float, height: Float) {
-        coach(canvas, look.getDouble("wide").toFloat(), width - 14, height - 12)
-        val end = count(canvas, 20f)
-        line(canvas, day.getString("unit"), end + 8, 36f, 15f, 500, width)
-        val room = width - 152
-        line(canvas, day.getString("title"), 20f, 76f, 17f, 600, room)
-        line(canvas, day.getString("line"), 20f, 98f, 15f, 400, room)
+    private fun sky(canvas: Canvas, w: Float, side: Float) {
+        val star = fill(MILK)
+        for ((x, y, r) in STARS) canvas.drawCircle(w * x, side * y, side * r, star)
+        canvas.save()
+        canvas.translate(w * .08f, side * .08f)
+        canvas.scale(side / 400, side / 400)
+        canvas.translate(-275f, -72f)
+        canvas.drawPath(moon, fill(YELLOW))
+        canvas.restore()
+    }
 
-        val done = day.getJSONArray("done")
-        for (i in 0 until done.length()) {
-            val x = 28f + 20 * i
-            val y = height - 24
-            if (done.getBoolean(i)) {
-                canvas.drawCircle(x, y, 8f, fill(color(look, "dot")))
-            } else {
-                val ring = fill(color(look, "ring"))
-                ring.style = Paint.Style.STROKE
-                ring.strokeWidth = 2f
-                canvas.drawCircle(x, y, 7f, ring)
+    /** One picture of the coach, with its place when he is 1 wide. */
+    private class Piece(val picture: Bitmap, val at: RectF, val light: Boolean = false)
+
+    private class Coach(val high: Float, val pieces: List<Piece>) {
+        fun draw(canvas: Canvas, left: Float, top: Float, wide: Float) {
+            for (piece in pieces) {
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                if (piece.light) paint.colorFilter = ColorMatrixColorFilter(INVERT)
+                val at = RectF(
+                    left + piece.at.left * wide,
+                    top + piece.at.top * wide,
+                    left + piece.at.right * wide,
+                    top + piece.at.bottom * wide,
+                )
+                canvas.drawBitmap(piece.picture, null, at, paint)
+                piece.picture.recycle()
             }
         }
     }
 
-    /** The flame and the number. Gives back where the number ends. */
-    private fun count(canvas: Canvas, left: Float): Float {
+    private fun load(file: String): Bitmap =
+        context.assets.open("flutter_assets/assets/$file")
+            .use { BitmapFactory.decodeStream(it) }
+
+    private fun picture(): Coach {
+        val picture = load(look.getString("picture").removePrefix("assets/"))
+        val high = picture.height.toFloat() / picture.width
+        return Coach(high, listOf(Piece(picture, RectF(0f, 0f, 1f, high))))
+    }
+
+    /** Its own colours on every background, with a dark edge. */
+    private fun flame(canvas: Canvas, left: Float, top: Float, height: Float) {
         canvas.save()
-        canvas.translate(left, 24f)
-        canvas.scale(22 / 32f, 22 / 32f)
+        canvas.translate(left, top)
+        canvas.scale(height / 37, height / 37)
+        canvas.translate(0f, 1f)
+        val edge = fill(EDGE)
+        edge.style = Paint.Style.STROKE
+        edge.strokeWidth = 2f
+        edge.strokeJoin = Paint.Join.ROUND
         canvas.drawPath(flame, fill(color(day, "flame")))
+        canvas.drawPath(flame, edge)
         canvas.drawPath(flameCore, fill(color(day, "core")))
         canvas.restore()
-        return line(canvas, day.getInt("count").toString(), left + 30, 36f, 32f, 700, 200f)
     }
 
-    /** One line of text around the height [middle]. */
-    private fun line(
-        canvas: Canvas,
-        words: String,
-        left: Float,
-        middle: Float,
-        size: Float,
-        weight: Int,
-        room: Float,
-    ): Float {
-        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
-        paint.typeface = Typeface.createFromAsset(
-            context.assets,
-            "flutter_assets/assets/fonts/SchibstedGrotesk-$weight.ttf",
-        )
-        paint.textSize = size
-        paint.color = text
-        if (size > 20) paint.letterSpacing = -.03f
-        val shown = TextUtils.ellipsize(words, paint, room, TextUtils.TruncateAt.END).toString()
-        val baseline = middle - (paint.ascent() + paint.descent()) / 2
-        canvas.drawText(shown, left, baseline, paint)
-        return left + paint.measureText(shown)
-    }
+    private fun paint(size: Float, weight: Int) =
+        TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).also {
+            it.typeface = Typeface.createFromAsset(
+                context.assets,
+                "flutter_assets/assets/fonts/SchibstedGrotesk-$weight.ttf",
+            )
+            it.textSize = size
+            it.color = text
+        }
+
+    /** One line of text around the height [y]. */
+    private fun middle(canvas: Canvas, words: String, paint: Paint, left: Float, y: Float) =
+        canvas.drawText(words, left, y - (paint.ascent() + paint.descent()) / 2, paint)
 
     /** The avatar, put together from its parts. See lib/core/avatar/avatar_spec.dart. */
-    private fun coach(canvas: Canvas, width: Float, right: Float, bottom: Float) {
+    private fun coach(): Coach {
         val all = context.assets.open("flutter_assets/assets/avatars/avatars.json")
             .bufferedReader().use { JSONObject(it.readText()) }
         val spec = all.getJSONObject(look.getString("pose"))
-        val height = (width * spec.getDouble("height") / spec.getDouble("width")).toFloat()
-        val left = right - width
-        val top = bottom - height
+        val high = (spec.getDouble("height") / spec.getDouble("width")).toFloat()
+        val pieces = mutableListOf<Piece>()
 
-        fun draw(part: JSONObject?, light: Boolean = false) {
+        fun add(part: JSONObject?, light: Boolean = false) {
             if (part == null) return
-            val picture = context.assets
-                .open("flutter_assets/assets/avatars/parts/${part.getString("file")}")
-                .use { BitmapFactory.decodeStream(it) } ?: return
-            val x = left + part.getDouble("x").toFloat() * width
-            val y = top + part.getDouble("y").toFloat() * height
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-            if (light) paint.colorFilter = ColorMatrixColorFilter(INVERT)
-            canvas.drawBitmap(
-                picture,
-                null,
-                RectF(
-                    x,
-                    y,
-                    x + part.getDouble("w").toFloat() * width,
-                    y + part.getDouble("h").toFloat() * height,
-                ),
-                paint,
+            fun of(name: String) = part.getDouble(name).toFloat()
+            pieces += Piece(
+                load("avatars/parts/${part.getString("file")}"),
+                RectF(of("x"), of("y") * high, of("x") + of("w"), (of("y") + of("h")) * high),
+                light,
             )
-            picture.recycle()
         }
 
-        draw(spec.optJSONObject("headband"))
-        draw(spec.getJSONObject("base"))
-        draw(spec.optJSONObject("belts")?.optJSONObject(belt))
-        draw(spec.optJSONObject("arm"))
+        add(spec.optJSONObject("headband"))
+        add(spec.getJSONObject("base"))
+        add(spec.optJSONObject("belts")?.optJSONObject(belt))
+        add(spec.optJSONObject("arm"))
         val extras = spec.getJSONArray("extras")
         for (i in 0 until extras.length()) {
             val part = extras.getJSONObject(i)
             // The Zs are dark, and can't be seen at night.
-            draw(part, light = part.optString("move") == "zed")
+            add(part, light = part.optString("move") == "zed")
         }
+        return Coach(high, pieces)
     }
 
     private fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color = color }
@@ -173,7 +221,37 @@ class WidgetPainter(
     private fun color(from: JSONObject, name: String) = Color.parseColor(from.getString(name))
 
     private companion object {
-        const val CORNER = 28
+        const val MOST_PIXELS = 1_000_000f
+
+        /** x, y and size. */
+        val STARS = listOf(
+            Triple(.9f, .1f, .012f),
+            Triple(.8f, .38f, .009f),
+            Triple(.93f, .46f, .009f),
+            Triple(.09f, .42f, .009f),
+        )
+        val YELLOW = Color.parseColor("#F7CD52")
+        val MILK = Color.parseColor("#F6EFE2")
+
+        /** Around the flame, so that it can be seen on every colour. */
+        val EDGE = Color.parseColor("#2A211B")
+
+        /** 170 wide and high. */
+        val hill = Path().apply {
+            moveTo(0f, 131f)
+            cubicTo(38f, 113f, 75f, 116f, 102f, 123f)
+            rCubicTo(27f, 7f, 49f, 4f, 68f, -5f)
+            lineTo(170f, 170f)
+            lineTo(0f, 170f)
+            close()
+        }
+
+        /** The moon of lib/features/home/view/today_scene.dart. */
+        val moon = Path().apply {
+            val whole = Path().apply { addCircle(299.23f, 96.42f, 24f, Path.Direction.CW) }
+            val dark = Path().apply { addCircle(308f, 88.5f, 19f, Path.Direction.CW) }
+            op(whole, dark, Path.Op.DIFFERENCE)
+        }
 
         val INVERT = ColorMatrix(
             floatArrayOf(

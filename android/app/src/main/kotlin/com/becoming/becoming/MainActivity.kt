@@ -19,7 +19,7 @@ class MainActivity : FlutterActivity() {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "save" -> {
-                        StreakWidget.save(this@MainActivity, call.arguments as String)
+                        SmallStreakWidget.save(this@MainActivity, call.arguments as String)
                         result.success(null)
                     }
                     "canPin" -> result.success(canPin())
@@ -39,7 +39,7 @@ class MainActivity : FlutterActivity() {
     /** The widget was tapped while the app was still open somewhere. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == StreakWidget.OPEN) channel?.invokeMethod("open", null)
+        if (intent.action == SmallStreakWidget.OPEN) channel?.invokeMethod("open", null)
     }
 
     private fun canPin() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -48,7 +48,7 @@ class MainActivity : FlutterActivity() {
     private fun pin(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
         return AppWidgetManager.getInstance(this).requestPinAppWidget(
-            ComponentName(this, StreakWidget::class.java), null, null,
+            ComponentName(this, SmallStreakWidget::class.java), null, null,
         )
     }
 }

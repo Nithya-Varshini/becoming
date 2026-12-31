@@ -26,13 +26,14 @@ enum FlameLook {
       : grey;
 }
 
-const _outer =
-    'M15.5 1.2c.6 6.3 11.5 10.6 11.5 21.3a11 11 0 0 1-22 0c0-5.2 2.6-8.2 4.3-11.4c.8 2.7 1.9 4 3.7 4.7c-.6-5 .4-10.4 2.5-14.6z';
-const _core =
-    'M16.3 17.2c.7 3.3 5.2 5 5.2 9.9a5.4 5.4 0 0 1-10.8 0c0-2.9 1.5-4.5 2.5-6c.6 1.3 1.3 1.9 2.3 2.2c-.2-2.2 0-4.2 .8-6.1z';
-
 class Flame extends StatelessWidget {
   const Flame(this.look, {super.key, this.size = 26, this.color});
+
+  /// The two shapes, drawn 32 wide and 35 high.
+  static const outside =
+      'M15.5 1.2c.6 6.3 11.5 10.6 11.5 21.3a11 11 0 0 1-22 0c0-5.2 2.6-8.2 4.3-11.4c.8 2.7 1.9 4 3.7 4.7c-.6-5 .4-10.4 2.5-14.6z';
+  static const inside =
+      'M16.3 17.2c.7 3.3 5.2 5 5.2 9.9a5.4 5.4 0 0 1-10.8 0c0-2.9 1.5-4.5 2.5-6c.6 1.3 1.3 1.9 2.3 2.2c-.2-2.2 0-4.2 .8-6.1z';
 
   final FlameLook look;
 
@@ -60,8 +61,8 @@ class _FlamePainter extends CustomPainter {
     final scale = size.height / 35;
     canvas.translate((size.width - 32 * scale) / 2, 0);
     canvas.scale(scale);
-    canvas.drawPath(svgPath(_outer), Paint()..color = outer);
-    canvas.drawPath(svgPath(_core), Paint()..color = look.core);
+    canvas.drawPath(svgPath(Flame.outside), Paint()..color = outer);
+    canvas.drawPath(svgPath(Flame.inside), Paint()..color = look.core);
   }
 
   @override

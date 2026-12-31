@@ -17,13 +17,14 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * The streak on the home screen, 4 x 2.
+ * The streak on the home screen. It starts as a square, 3 x 2 on most
+ * phones, and the user can give it another size.
  *
  * The app saves what to show on each of the next days, so all rules stay in
  * lib/features/tasks/services/widget_plan.dart. Here the right day and part of
  * the day are picked, also when the app isn't opened.
  */
-open class StreakWidget : AppWidgetProvider() {
+class SmallStreakWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { show(context, manager, it) }
         wakeLater(context)
@@ -44,7 +45,7 @@ open class StreakWidget : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        if (idsOf(context).isEmpty()) alarms(context).cancel(next(context))
+        alarms(context).cancel(next(context))
     }
 
     companion object {
@@ -59,6 +60,8 @@ open class StreakWidget : AppWidgetProvider() {
         /** The hours at which the coach can get another mood. */
         private const val NOON = 12
         private const val EVENING = 18
+        private const val LATE = 21
+        private const val NEARLY_SQUARE = 1.4f
 
         fun save(context: Context, plan: String) {
             context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -74,11 +77,10 @@ open class StreakWidget : AppWidgetProvider() {
             wakeLater(context)
         }
 
-        private fun idsOf(context: Context): List<Int> {
-            val manager = AppWidgetManager.getInstance(context) ?: return emptyList()
-            return listOf(StreakWidget::class.java, SmallStreakWidget::class.java)
-                .flatMap { manager.getAppWidgetIds(ComponentName(context, it)).toList() }
-        }
+        private fun idsOf(context: Context): IntArray =
+            AppWidgetManager.getInstance(context)
+                ?.getAppWidgetIds(ComponentName(context, SmallStreakWidget::class.java))
+                ?: IntArray(0)
 
         private fun show(context: Context, manager: AppWidgetManager, id: Int) {
             val views = try {
@@ -118,18 +120,23 @@ open class StreakWidget : AppWidgetProvider() {
             val part = when (now.get(Calendar.HOUR_OF_DAY)) {
                 in 0 until NOON -> 0
                 in NOON until EVENING -> 1
-                else -> 2
+                in EVENING until LATE -> 2
+                else -> 3
             }
             val look = plan.getJSONObject("looks")
                 .getJSONObject(day.getJSONArray("moods").getString(part))
+            val word = day.getJSONArray("words").getString(part)
             // Some launchers don't say how large it is.
-            val picture: Bitmap = WidgetPainter(context, plan.getString("belt"), look, day)
-                .paint(if (width > 0) width else 170, if (height > 0) height else 170)
+            val high = if (height > 0) height else 170
+            val place = if (width > 0) width else high
+            // A place that is only a bit too wide still gets a square.
+            val wide = if (place > high && place < high * NEARLY_SQUARE) high else place
+            val picture: Bitmap =
+                WidgetPainter(context, plan.getString("belt"), look, day, word).paint(wide, high)
             views.setImageViewBitmap(R.id.streak_picture, picture)
             views.setContentDescription(
                 R.id.streak_picture,
-                "${day.getInt("count")} ${day.getString("unit")}. " +
-                    "${day.getString("title")}. ${look.getString("word")}",
+                "${day.getString("count")} ${day.getString("unit")}. $word",
             )
             return views
         }
@@ -146,13 +153,14 @@ open class StreakWidget : AppWidgetProvider() {
             return found
         }
 
-        /** Waits for noon, the evening or midnight, without waking the phone. */
+        /** Waits for the next part of the day, without waking the phone. */
         private fun wakeLater(context: Context) {
             val now = Calendar.getInstance()
             val at = now.clone() as Calendar
             val hour = when (now.get(Calendar.HOUR_OF_DAY)) {
                 in 0 until NOON -> NOON
                 in NOON until EVENING -> EVENING
+                in EVENING until LATE -> LATE
                 else -> {
                     at.add(Calendar.DAY_OF_MONTH, 1)
                     0
@@ -170,7 +178,7 @@ open class StreakWidget : AppWidgetProvider() {
         private fun next(context: Context) = PendingIntent.getBroadcast(
             context,
             0,
-            Intent(context, StreakWidget::class.java).setAction(NEXT),
+            Intent(context, SmallStreakWidget::class.java).setAction(NEXT),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
@@ -184,6 +192,3 @@ open class StreakWidget : AppWidgetProvider() {
         )
     }
 }
-
-/** The same widget, 2 x 2. */
-class SmallStreakWidget : StreakWidget()

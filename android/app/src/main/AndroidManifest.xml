@@ -68,19 +68,6 @@
         <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
         <!-- Home screen widget -->
         <receiver
-            android:name=".StreakWidget"
-            android:exported="false"
-            android:label="Becoming">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/streak_widget_wide" />
-        </receiver>
-        <receiver
             android:name=".SmallStreakWidget"
             android:exported="false"
             android:label="Becoming">
