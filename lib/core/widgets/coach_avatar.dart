@@ -20,6 +20,7 @@ class CoachAvatar extends StatefulWidget {
     this.popIn = true,
     this.shadow = true,
     this.onDark = false,
+    this.beltBefore,
   });
 
   final Pose pose;
@@ -37,6 +38,9 @@ class CoachAvatar extends StatefulWidget {
 
   /// Makes the Zs light, so they can be seen on a dark background.
   final bool onDark;
+
+  /// Worn at first. Then the new belt is drawn over it.
+  final Belt? beltBefore;
 
   /// Loads the pictures of an avatar on the next screen, so it isn't late.
   static Future<void> precache(BuildContext context, Pose pose, Belt belt) =>
@@ -59,7 +63,12 @@ class CoachAvatar extends StatefulWidget {
 
 /// A still picture of an avatar, for lists and anything below 70 points.
 class SmallAvatar extends StatelessWidget {
-  const SmallAvatar(this.picture, {super.key, required this.belt, required this.size});
+  const SmallAvatar(
+    this.picture, {
+    super.key,
+    required this.belt,
+    required this.size,
+  });
 
   /// One of the task pictures.
   final String picture;
@@ -170,7 +179,10 @@ class _CoachAvatarState extends State<CoachAvatar>
   Future<void> _load() async {
     if (!mounted) return;
     final pose = widget.pose;
-    await CoachAvatar.precache(context, pose, widget.belt);
+    await Future.wait([
+      for (final belt in {widget.belt, ?widget.beltBefore})
+        CoachAvatar.precache(context, pose, belt),
+    ]);
     if (!mounted || pose != widget.pose) return;
     setState(() => _ready = true);
     _checkOnScreen();
@@ -261,6 +273,8 @@ class _CoachAvatarState extends State<CoachAvatar>
 
   List<_Layer> _layersOf(AvatarSpec spec) {
     final belt = spec.belts[widget.belt];
+    final before = spec.belts[widget.beltBefore];
+    final swaps = _ready && _moving && widget.beltBefore != null;
     return [
       if (spec.shadow && widget.shadow)
         _Layer(
@@ -272,15 +286,28 @@ class _CoachAvatarState extends State<CoachAvatar>
           move: avatarMoves['shadow_${spec.bodyMove}'],
           opacity: .16,
           child: const DecoratedBox(
-            decoration: ShapeDecoration(color: Palette.ink, shape: OvalBorder()),
+            decoration: ShapeDecoration(
+              color: Palette.ink,
+              shape: OvalBorder(),
+            ),
           ),
         ),
       if (spec.headband case final part?)
         _picture(part, move: 'tl', from: spec.phase, inBody: true),
       _picture(spec.base, inBody: true),
-      if (belt != null) _picture(belt, inBody: true),
+      if (swaps && before != null)
+        // The yellow belt is part of the coach, so the old one goes away.
+        _picture(before, inBody: true, wipe: belt == null ? _Wipe.out : null),
+      if (belt != null)
+        _picture(belt, inBody: true, wipe: swaps ? _Wipe.into : null),
       if (spec.eyelids case final part?)
-        _picture(part, move: 'lid', from: spec.phase, inBody: true, restOpacity: 0),
+        _picture(
+          part,
+          move: 'lid',
+          from: spec.phase,
+          inBody: true,
+          restOpacity: 0,
+        ),
       if (spec.arm case final part?)
         _picture(part, move: part.mirrored ? 'armr' : 'arm', inBody: true),
       for (final part in spec.extras)
@@ -300,8 +327,9 @@ class _CoachAvatarState extends State<CoachAvatar>
     bool inBody = false,
     double restOpacity = 1,
     bool light = false,
+    _Wipe? wipe,
   }) {
-    final image = Image.asset(
+    Widget image = Image.asset(
       part.asset,
       key: ValueKey(part.file),
       fit: BoxFit.fill,
@@ -309,6 +337,7 @@ class _CoachAvatarState extends State<CoachAvatar>
       gaplessPlayback: true,
       excludeFromSemantics: true,
     );
+    if (wipe != null) image = _WipeBelt(wipe, child: image);
     return _Layer(
       box: part.box,
       pivot: part.pivot,
@@ -319,6 +348,43 @@ class _CoachAvatarState extends State<CoachAvatar>
       child: light ? ColorFiltered(colorFilter: _invert, child: image) : image,
     );
   }
+}
+
+enum _Wipe { into, out }
+
+/// Shows or hides a belt from the left to the right.
+class _WipeBelt extends StatelessWidget {
+  const _WipeBelt(this.wipe, {required this.child});
+
+  final _Wipe wipe;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween<double>(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 2200),
+    // Waits a moment first.
+    curve: const Interval(.32, 1, curve: Cubic(.5, 0, .3, 1)),
+    builder: (_, t, child) =>
+        ClipRect(clipper: _WipeClipper(wipe, t), child: child),
+    child: child,
+  );
+}
+
+class _WipeClipper extends CustomClipper<Rect> {
+  const _WipeClipper(this.wipe, this.t);
+
+  final _Wipe wipe;
+  final double t;
+
+  @override
+  Rect getClip(Size size) => switch (wipe) {
+    _Wipe.into => Rect.fromLTRB(0, 0, size.width * t, size.height),
+    _Wipe.out => Rect.fromLTRB(size.width * t, 0, size.width, size.height),
+  };
+
+  @override
+  bool shouldReclip(_WipeClipper old) => old.t != t || old.wipe != wipe;
 }
 
 /// The same as `invert(.92)` in the design.
@@ -418,11 +484,7 @@ class _AvatarDelegate extends FlowDelegate {
             layer.pivot?.scale(size.width, size.height) ??
             move.origin.withinRect(box);
         place.multiply(
-          _matrix(
-            move.frameAt(t + layer.from),
-            box.size,
-            origin - box.topLeft,
-          ),
+          _matrix(move.frameAt(t + layer.from), box.size, origin - box.topLeft),
         );
       }
       context.paintChild(

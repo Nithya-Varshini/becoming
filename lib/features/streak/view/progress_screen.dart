@@ -3,10 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/belts.dart';
-import '../../../core/services/streak_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_sizes.dart';
-import '../../../core/utils/day.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/flame.dart';
@@ -17,6 +15,7 @@ import '../../../core/widgets/task_row.dart';
 import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
 import '../../tasks/bloc/tasks_bloc.dart';
+import 'week_flames.dart';
 
 /// The streak, and how far each task is on the way to its next belt.
 class ProgressScreen extends StatelessWidget {
@@ -63,7 +62,6 @@ class _Week extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final streak = tasks.streak;
-    final done = {for (final e in tasks.entries) e.day};
     return Panel(
       child: Column(
         spacing: Space.large,
@@ -81,55 +79,7 @@ class _Week extends StatelessWidget {
               AppIcon(AppIcons.next, color: context.colors.sub),
             ],
           ),
-          Row(
-            children: [
-              for (var ago = 6; ago >= 0; ago--)
-                Expanded(
-                  child: _Day(
-                    addDays(tasks.today, -ago),
-                    look: !done.contains(addDays(tasks.today, -ago))
-                        ? FlameLook.grey
-                        : streak.count - ago >= Streak.blueFrom
-                        ? FlameLook.blue
-                        : FlameLook.yellow,
-                    isToday: ago == 0,
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Day extends StatelessWidget {
-  const _Day(this.day, {required this.look, required this.isToday});
-
-  final DateTime day;
-  final FlameLook look;
-  final bool isToday;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      label:
-          '${weekdayShort(day)}, ${look == FlameLook.grey ? 'not done' : 'done'}',
-      excludeSemantics: true,
-      child: Column(
-        spacing: Space.small,
-        children: [
-          Flame(look, size: 28),
-          Text(
-            weekdayShort(day),
-            maxLines: 1,
-            softWrap: false,
-            style: AppText.label.copyWith(
-              color: isToday ? c.text : c.sub,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
+          WeekFlames(tasks),
         ],
       ),
     );
@@ -175,10 +125,7 @@ class _TaskBelt extends StatelessWidget {
                           style: AppText.name,
                         ),
                       ),
-                      Text(
-                        dayOrBack(tasks, task),
-                        style: sub,
-                      ),
+                      Text(dayOrBack(tasks, task), style: sub),
                     ],
                   ),
                   ProgressLine.belt(days),

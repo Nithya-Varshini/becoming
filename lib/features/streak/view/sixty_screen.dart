@@ -2,13 +2,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/belts.dart';
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/coach.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/flame.dart';
+import '../../../core/widgets/moment_page.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../core/widgets/screen.dart';
 import '../../../router/app_router.dart';
 import '../../tasks/bloc/tasks_bloc.dart';
 
@@ -17,65 +17,47 @@ class SixtyScreen extends StatelessWidget {
   const SixtyScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) _leave(context);
-    },
-    child: Screen(
+  Widget build(BuildContext context) {
+    final belt = context.select<TasksBloc, TasksState>((b) => b.state).topBelt;
+    void leave() =>
+        context.go(afterSixty(context.read<TasksBloc>().state.completion));
+
+    return MomentPage(
       color: AppColors.dark.ground,
       textColor: Palette.milk,
-      gap: 0,
-      children: [
-        const SizedBox(height: 20),
-        Text(
-          '60 days in a row',
-          textAlign: TextAlign.center,
-          style: heading(42, color: Belt.yellow.color),
-        ),
-        const Spacer(),
-        const Center(child: LivingFlame(FlameLook.blue, size: 240)),
-        const Spacer(),
-        Stack(
+      onLeave: leave,
+      above: Padding(
+        padding: const EdgeInsets.only(top: Space.bottom),
+        child: Column(
           children: [
-            Padding(
-              // The coach looks over the edge of the card.
-              padding: const EdgeInsets.only(top: 126),
-              child: Panel(
-                color: Palette.milk,
-                textColor: Palette.ink,
-                radius: 38,
-                padding: const EdgeInsets.fromLTRB(22, 36, 22, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Your flame has blue in it now', style: heading(32)),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Blue is the hottest part of a flame. It stays as long as your streak does.',
-                      style: body(17, color: AppColors.light.sub),
-                    ),
-                    const SizedBox(height: 24),
-                    PillButton(
-                      'Keep going',
-                      color: Palette.ink,
-                      textColor: Palette.milk,
-                      onTap: () => _leave(context),
-                    ),
-                  ],
-                ),
+            const Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.bottomCenter,
+                child: LivingFlame(FlameLook.blue, size: 224),
               ),
             ),
-            const Align(
-              alignment: Alignment.topCenter,
-              child: CoachPicture.peek(width: 264),
+            // Its feet are a little behind the sheet.
+            Transform.translate(
+              offset: const Offset(0, Space.tiny),
+              child: CoachAvatar(
+                Pose.excited,
+                belt: belt,
+                width: 188,
+                shadow: false,
+              ),
             ),
           ],
         ),
+      ),
+      sheetTop: 40,
+      buttons: [PillButton('Keep going', onTap: leave)],
+      children: const [
+        CenteredTitle(
+          '60 days in a row',
+          'Your flame has blue in it now. It stays as long as your streak does.',
+        ),
       ],
-    ),
-  );
-
-  void _leave(BuildContext context) =>
-      context.go(afterSixty(context.read<TasksBloc>().state.completion));
+    );
+  }
 }

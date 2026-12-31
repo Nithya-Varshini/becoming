@@ -2,19 +2,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_sizes.dart';
 import '../../../core/utils/day.dart';
 import '../../../core/widgets/belt_bar.dart';
-import '../../../core/widgets/coach.dart';
-import '../../../core/widgets/flame.dart';
+import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/confetti.dart';
+import '../../../core/widgets/moment_page.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
 import '../../../router/app_router.dart';
+import '../../home/view/done_screen.dart';
 import '../bloc/tasks_bloc.dart';
 
-/// The coach takes off the old belt and puts on the new one.
+/// The coach gets the new belt over the old one.
 class NewBeltScreen extends StatelessWidget {
   const NewBeltScreen({super.key});
 
@@ -24,90 +27,44 @@ class NewBeltScreen extends StatelessWidget {
     final completion = tasks.completion;
     final task = tasks.task(completion?.taskId);
     final belt = completion?.newBelt;
-    final c = context.colors;
-
     if (completion == null || task == null || belt == null) {
-      return Screen(
-        children: [
-          const Spacer(),
-          PillButton(
-            'Back to today',
-            color: c.on,
-            textColor: c.onText,
-            onTap: () => context.go(AppRoutes.home),
-          ),
-        ],
-      );
+      return NothingHere(onLeave: () => context.go(AppRoutes.home));
     }
 
-    final before = Belt.values[belt.index - 1];
-    final next = belt.next;
-    final width = MediaQuery.sizeOf(context).width;
     // The next piece of news, if there is more than one today.
     void leave() => context.go(afterBelt(completion));
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) leave();
-      },
-      child: Screen(
-        color: belt.color,
-        textColor: belt.isDark ? Palette.milk : Palette.ink,
-        gap: 0,
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: StreakChip(
-              tasks.streak,
-              white: true,
-              onTap: () => context.push(AppRoutes.streak),
-            ),
-          ),
-          Center(
-            child: CoachFilm(
-              'belt_${before.name}_to_${belt.name}',
-              size: width - 20,
-              still: Coach(Mood.happy, belt: belt, width: 280),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${belt.label} belt', style: heading(54)),
-                const SizedBox(height: 6),
-                Text(
-                  next == null
-                      ? '1,000 days of “${task.name}”. This is who you are now.'
-                      : '${withComma(belt.day)} days of “${task.name}”. ${withComma(next.day - belt.day)} more to ${next.label.toLowerCase()}.',
-                  style: body(18),
-                ),
-              ],
-            ),
-          ),
-          const Spacer(),
-          Panel(
-            color: belt == Belt.black ? Palette.slate : Palette.ink,
-            textColor: Palette.milk,
-            radius: 38,
-            child: Column(
-              children: [
-                BeltBar(days: belt.day, thickness: 18),
-                const SizedBox(height: 16),
-                PillButton(
-                  'Keep going',
-                  height: 58,
-                  color: Palette.milk,
-                  textColor: Palette.ink,
-                  onTap: leave,
-                ),
-              ],
-            ),
-          ),
-        ],
+    return MomentPage(
+      color: belt.color,
+      textColor: belt.isDark ? Palette.milk : Palette.ink,
+      onLeave: leave,
+      behind: const Confetti(),
+      above: MomentWords(
+        coach: CoachAvatar(
+          belt.index < Belt.teal.index ? Pose.happy : Pose.party,
+          belt: belt,
+          beltBefore: Belt.values[belt.index - 1],
+          width: 300,
+        ),
+        title: '${belt.label} belt',
+        text: '${task.name}, ${withComma(belt.day)} days in.',
       ),
+      buttons: [PillButton('Keep going', onTap: leave)],
+      children: [
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.small,
+            children: [
+              BeltStages(days: belt.day),
+              Text(
+                Belt.toNext(belt.day),
+                style: AppText.detail.copyWith(color: context.colors.sub),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

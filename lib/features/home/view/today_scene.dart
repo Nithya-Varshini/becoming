@@ -6,22 +6,31 @@ import '../../../core/utils/svg_path.dart';
 
 /// The hills behind the coach on Today, by day or by night.
 class TodayScene extends StatelessWidget {
-  const TodayScene({super.key, required this.night, required this.child});
+  const TodayScene({
+    super.key,
+    required this.night,
+    this.highSky = false,
+    this.child,
+  });
 
   final bool night;
-  final Widget child;
+
+  /// The moon and the stars stay near the top of a taller scene.
+  final bool highSky;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _ScenePainter(night: night),
+    painter: _ScenePainter(night: night, highSky: highSky),
     child: child,
   );
 }
 
 class _ScenePainter extends CustomPainter {
-  const _ScenePainter({required this.night});
+  const _ScenePainter({required this.night, required this.highSky});
 
   final bool night;
+  final bool highSky;
 
   /// The size it was drawn at. The hills get wider on a wider phone, and there
   /// is more sky on a taller one.
@@ -57,6 +66,8 @@ class _ScenePainter extends CustomPainter {
 
     if (night) {
       final star = Paint()..color = Palette.milk;
+      canvas.save();
+      if (highSky) canvas.translate(0, _drawn.height - size.height - 8);
       canvas
         ..drawCircle(Offset(112 * wider, 118), 2, star)
         ..drawCircle(Offset(318 * wider, 172), 2.5, star)
@@ -67,6 +78,7 @@ class _ScenePainter extends CustomPainter {
           svgPath('M322 104a24 24 0 1 1-28-31a19 19 0 0 0 28 31z'),
           Paint()..color = Belt.yellow.color,
         )
+        ..restore()
         ..restore();
     } else {
       final cloud = Path()
@@ -93,5 +105,6 @@ class _ScenePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ScenePainter old) => old.night != night;
+  bool shouldRepaint(_ScenePainter old) =>
+      old.night != night || old.highSky != highSky;
 }

@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../belts.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_sizes.dart';
+import '../utils/day.dart';
 
 /// The way from this belt to the next, with a knot that moves every day.
 class BeltBar extends StatelessWidget {
@@ -64,10 +65,13 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      old.belt != belt || old.progress != progress || old.h != h || old.track != track;
+      old.belt != belt ||
+      old.progress != progress ||
+      old.h != h ||
+      old.track != track;
 }
 
-/// All five steps to 1,000 days.
+/// All five steps to 1,000 days, each with the day it starts.
 class BeltStages extends StatelessWidget {
   const BeltStages({super.key, required this.days});
 
@@ -75,66 +79,70 @@ class BeltStages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$days days on the way to 1,000',
-    child: CustomPaint(
-      size: const Size(double.infinity, 46),
-      painter: _StagesPainter(days, body(13, color: Palette.ink, weight: FontWeight.w600)),
+    label: '${withComma(days)} days on the way to 1,000',
+    excludeSemantics: true,
+    child: Row(
+      spacing: Space.tiny,
+      children: [
+        for (final belt in Belt.values.take(5))
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.small,
+              children: [
+                CustomPaint(
+                  size: const Size(double.infinity, _StagePainter.height),
+                  painter: _StagePainter(belt, days),
+                ),
+                Text(
+                  '${belt.day}',
+                  maxLines: 1,
+                  style: AppText.label.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+      ],
     ),
   );
 }
 
-class _StagesPainter extends CustomPainter {
-  const _StagesPainter(this.days, this.style);
+class _StagePainter extends CustomPainter {
+  const _StagePainter(this.belt, this.days);
 
+  static const double height = 16;
+
+  final Belt belt;
   final int days;
-  final TextStyle style;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const gap = 4.0, y = 14.0, h = 16.0;
-    final part = (size.width - gap * 4) / 5;
-    double? knotX;
-    Belt? knotBelt;
-
-    for (var i = 0; i < 5; i++) {
-      final belt = Belt.values[i];
-      final x = i * (part + gap);
-      final start = i == 0 ? 0 : belt.day;
-      final p = ((days - start) / (belt.next!.day - start)).clamp(0.0, 1.0);
-      canvas.drawRRect(_pill(x, y, part, h), Paint()..color = Palette.track);
-      if (p >= 1) {
-        canvas.drawRRect(_pill(x + 2, y, part - 4, h - 4), Paint()..color = belt.color);
-      } else if (p > 0 || days == start) {
-        final w = math.max(12.0, (part - 6) * p);
-        canvas.drawRRect(_pill(x + 2, y, w, h - 4), Paint()..color = belt.color);
-        knotX = x + w;
-        knotBelt = belt;
-      } else {
-        canvas.drawCircle(Offset(x + h / 2, y), 4, Paint()..color = belt.color);
-      }
+    const y = height / 2;
+    final color = Paint()..color = belt.color;
+    canvas.drawRRect(
+      _pill(0, y, size.width, height),
+      Paint()..color = Palette.track,
+    );
+    if (Belt.forDays(days).index < belt.index) {
+      canvas.drawCircle(const Offset(y, y), 4, color);
+      return;
     }
-    if (knotX != null && knotBelt != null) _knot(canvas, knotX, y, knotBelt, .95);
-
-    const labels = ['1', '7', '30', '100', '365', '1,000'];
-    for (var i = 0; i < 6; i++) {
-      final text = TextPainter(
-        text: TextSpan(text: labels[i], style: style),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final x = i == 5 ? size.width - text.width : i * (part + gap);
-      text.paint(canvas, Offset(x, 28));
-      text.dispose();
-    }
+    final now = Belt.forDays(days) == belt;
+    final part = now ? Belt.progress(days) : 1.0;
+    final width = (size.width - 4) * part;
+    if (width > 0) canvas.drawRRect(_pill(2, y, width, height - 4), color);
+    if (now) _knot(canvas, width, y, belt, .92);
   }
 
   @override
-  bool shouldRepaint(_StagesPainter old) => old.days != days;
+  bool shouldRepaint(_StagePainter old) => old.days != days || old.belt != belt;
 }
 
-RRect _pill(double x, double centerY, double w, double h) => RRect.fromRectAndRadius(
-  Rect.fromLTWH(x, centerY - h / 2, w, h),
-  Radius.circular(h / 2),
-);
+RRect _pill(double x, double centerY, double w, double h) =>
+    RRect.fromRectAndRadius(
+      Rect.fromLTWH(x, centerY - h / 2, w, h),
+      Radius.circular(h / 2),
+    );
 
 void _outline(Canvas canvas, Offset center, double r) => canvas.drawCircle(
   center,

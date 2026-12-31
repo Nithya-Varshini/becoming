@@ -36,6 +36,17 @@ const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 String weekdayShort(DateTime d) => _weekdays[d.weekday - 1];
 
+/// Monday
+String weekdayLong(DateTime d) => const [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+][d.weekday - 1];
+
 String monthShort(DateTime d) => monthNames[d.month - 1].substring(0, 3);
 
 /// Tue 29 Dec
