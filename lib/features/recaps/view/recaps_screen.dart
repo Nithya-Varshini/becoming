@@ -10,6 +10,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/clip_view.dart';
 import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/dashed_circle.dart';
 import '../../../core/widgets/flame.dart';
 import '../../../core/widgets/link_card.dart';
 import '../../../core/widgets/moment_page.dart';
@@ -302,7 +303,7 @@ class _ClosedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _Dashes(context.colors.line),
+    painter: DashedEdge(context.colors.line),
     child: _Row(
       picture: Opacity(
         opacity: .6,
@@ -354,31 +355,6 @@ class _Row extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// The dashed edge of a recap that isn't open yet.
-class _Dashes extends CustomPainter {
-  const _Dashes(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final edge = Path()
-      ..addRRect(Corners.card.toRRect(Offset.zero & size).deflate(1));
-    final line = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    for (final metric in edge.computeMetrics()) {
-      for (var at = 0.0; at < metric.length; at += 10) {
-        canvas.drawPath(metric.extractPath(at, at + 6), line);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Dashes old) => old.color != color;
 }
 
 class _Goal extends StatelessWidget {

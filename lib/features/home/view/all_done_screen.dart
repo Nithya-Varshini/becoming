@@ -30,7 +30,7 @@ class AllDoneScreen extends StatelessWidget {
     void leave() => context.go(AppRoutes.home);
 
     return MomentPage(
-      color: Palette.night,
+      color: Palette.nightSky,
       textColor: Palette.milk,
       onLeave: leave,
       trailing: StreakChip(

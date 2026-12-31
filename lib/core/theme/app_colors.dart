@@ -6,6 +6,9 @@ abstract final class Palette {
   static const milk = Color(0xFFF6EFE2);
   static const track = Color(0xFF0A1416);
   static const night = Color(0xFF24454C);
+
+  /// The sky over the hills at night.
+  static const nightSky = Color(0xFF3A6F8F);
   static const slate = Color(0xFF33474A);
   static const greyFlame = Color(0xFF6B8486);
   static const greyFlameCore = Color(0xFF3E5659);
@@ -44,15 +47,15 @@ class AppColors extends ThemeExtension<AppColors> {
   });
 
   static const dark = AppColors(
-    ground: Color(0xFF0E1F22),
+    ground: Color(0xFF0B191C),
     text: Palette.milk,
-    sub: Color(0xFFA9BCBC),
-    tile: Color(0xFF1B3034),
-    line: Color(0xFF2C464A),
-    dock: Color(0xFF2A4347),
+    sub: Color(0xFFB4C5C5),
+    tile: Color(0xFF24444A),
+    line: Color(0xFF3F6268),
+    dock: Color(0xFF33565C),
     on: Palette.milk,
     onText: Palette.ink,
-    ring: Color(0xFF6F898B),
+    ring: Color(0xFF8AA3A5),
     track: Color(0xFF0A1416),
   );
 

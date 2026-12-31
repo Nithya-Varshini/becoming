@@ -7,6 +7,7 @@ import 'package:becoming/features/home/view/home_screen.dart';
 import 'package:becoming/features/streak/view/progress_screen.dart';
 import 'package:becoming/features/tasks/bloc/tasks_bloc.dart';
 import 'package:becoming/features/tasks/view/new_belt_screen.dart';
+import 'package:becoming/features/onboarding/view/new_task_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -144,6 +145,8 @@ void main() {
     expect(find.byType(AllDoneScreen), findsNothing);
     expect(find.text('All done. Go rest, Asha'), findsOneWidget);
     expect(find.text('Good night'), findsNothing);
+    expect(find.text('Ready for something new?'), findsOneWidget);
+    expect(find.text('Create new task'), findsOneWidget);
   });
 
   testWidgets('a new belt on the last task comes before the night', (
@@ -199,10 +202,20 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 
+  testWidgets('a new task can be made from the end of the list', (
+    tester,
+  ) async {
+    await open(tester, [11, 3]);
+    await tester.tap(find.text('Create new task'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(NewTaskScreen), findsOneWidget);
+  });
+
   testWidgets('without tasks there is only one thing to do', (tester) async {
     await open(tester, []);
     expect(find.text('What will you do every day?'), findsOneWidget);
-    expect(find.text('Add a task'), findsOneWidget);
+    expect(find.text('Create new task'), findsOneWidget);
     expect(find.byType(TaskRow), findsNothing);
   });
 }

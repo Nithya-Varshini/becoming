@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_sizes.dart';
+
 /// A day that was missed.
 class DashedCircle extends StatelessWidget {
   const DashedCircle({
@@ -46,4 +48,29 @@ class _DashedPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DashedPainter old) =>
       old.color != color || old.width != width;
+}
+
+/// The dashed edge of a card for something that isn't there yet.
+class DashedEdge extends CustomPainter {
+  const DashedEdge(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final edge = Path()
+      ..addRRect(Corners.card.toRRect(Offset.zero & size).deflate(1));
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (final metric in edge.computeMetrics()) {
+      for (var at = 0.0; at < metric.length; at += 10) {
+        canvas.drawPath(metric.extractPath(at, at + 6), line);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(DashedEdge old) => old.color != color;
 }

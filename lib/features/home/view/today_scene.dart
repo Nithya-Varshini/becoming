@@ -47,9 +47,9 @@ class _ScenePainter extends CustomPainter {
     Color(0xFF4F9AA2),
   ];
   static const _nightHills = [
-    Color(0xFF1F3D43),
-    Color(0xFF1B3034),
-    Color(0xFF16292C),
+    Color(0xFF2F6580),
+    Color(0xFF2A6B75),
+    Color(0xFF22565E),
   ];
 
   @override
@@ -58,7 +58,7 @@ class _ScenePainter extends CustomPainter {
       // Its last line is hidden, and would shine through.
       ..clipRect(Rect.fromLTWH(0, 0, size.width, size.height - 2))
       ..drawColor(
-        night ? Palette.night : const Color(0xFFA6D8DC),
+        night ? Palette.nightSky : const Color(0xFFA6D8DC),
         BlendMode.src,
       )
       ..translate(0, size.height + 8 - _drawn.height);

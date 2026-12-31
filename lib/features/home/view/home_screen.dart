@@ -12,6 +12,7 @@ import '../../../core/theme/app_sizes.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/coach_says.dart';
+import '../../../core/widgets/dashed_circle.dart';
 import '../../../core/widgets/flame.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
@@ -137,6 +138,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final active = tasks.active;
     final left = active.length - tasks.doneToday;
     final resting = tasks.allDone && !_cheer;
+    // The last ticked task has left the list too.
+    final finished = tasks.allDone && _ticked == null;
     // One task, and nothing done before today.
     final firstDay =
         active.length == 1 && tasks.entries.every((e) => e.day == tasks.today);
@@ -197,18 +200,22 @@ class _HomeScreenState extends State<HomeScreen> {
                                   onTap: () => _tick(t),
                                 ),
                               ),
-                          // Each row has a small space under it already.
-                          if (left > 0) const SizedBox(height: Space.small),
-                          if (firstDay) ...[
-                            _FirstFlame(tasks),
+                          if (finished) ...[
+                            _DoneToday(tasks),
+                            const SizedBox(height: Space.small),
+                          ] else if (active.isNotEmpty) ...[
+                            const _NewTaskRow(),
                             const SizedBox(height: Space.large),
                           ],
-                          // Later the plus in the bar does this.
-                          if (tasks.tasks.isEmpty)
-                            PillButton.light(
-                              'Add a task',
-                              icon: AppIcons.plus,
-                              onTap: () => context.push(AppRoutes.newTask),
+                          if (firstDay) ...[
+                            _FirstFlame(tasks),
+                            const SizedBox(height: Space.small),
+                          ],
+                          if (finished || active.isEmpty)
+                            _NewTaskCard(
+                              title: finished
+                                  ? 'Ready for something new?'
+                                  : null,
                             ),
                         ],
                       ),
@@ -393,6 +400,137 @@ class _Leaving extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.only(bottom: Space.small),
       child: child,
+    ),
+  );
+}
+
+/// The last row of the list. It looks different from a task.
+class _NewTaskRow extends StatelessWidget {
+  const _NewTaskRow();
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    label: 'Create new task',
+    onTap: () => context.push(AppRoutes.newTask),
+    child: CustomPaint(
+      painter: DashedEdge(context.colors.ring),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: Sizes.row),
+        padding: const EdgeInsets.fromLTRB(
+          Space.medium,
+          Space.small,
+          Space.bigCard,
+          Space.small,
+        ),
+        child: Row(
+          spacing: Space.medium,
+          children: [
+            Container(
+              width: Sizes.picture,
+              height: Sizes.picture,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Belt.yellow.color,
+                shape: BoxShape.circle,
+              ),
+              child: const AppIcon(AppIcons.plus, color: Palette.ink),
+            ),
+            Expanded(child: Text('Create new task', style: AppText.name)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// The same button in the middle of the page, when no task is left.
+class _NewTaskCard extends StatelessWidget {
+  const _NewTaskCard({this.title});
+
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: DashedEdge(context.colors.ring),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.large,
+        vertical: Space.huge,
+      ),
+      child: Column(
+        children: [
+          if (title != null) ...[
+            Text(title!, textAlign: TextAlign.center, style: AppText.section),
+            const SizedBox(height: Space.tiny),
+          ],
+          Text(
+            'One small task you can do every day.',
+            textAlign: TextAlign.center,
+            style: AppText.detail.copyWith(color: context.colors.sub),
+          ),
+          const SizedBox(height: Space.section),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 216),
+            child: IntrinsicWidth(
+              child: PillButton(
+                'Create new task',
+                icon: AppIcons.plus,
+                color: Belt.yellow.color,
+                textColor: Palette.ink,
+                onTap: () => context.push(AppRoutes.newTask),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The avatars of the tasks that are done, each with a tick.
+class _DoneToday extends StatelessWidget {
+  const _DoneToday(this.tasks);
+
+  final TasksState tasks;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Done today: ${tasks.active.map((t) => t.name).join(', ')}',
+    child: Panel(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: Space.medium,
+        runSpacing: Space.medium,
+        children: [
+          for (final t in tasks.active)
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                TaskPicture(t.icon, belt: Belt.forDays(tasks.doneDays(t.id))),
+                Positioned(
+                  right: -5,
+                  bottom: -5,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Belt.yellow.color,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: context.colors.tile, width: 2),
+                    ),
+                    child: const AppIcon(
+                      AppIcons.check,
+                      size: 13,
+                      width: 3.5,
+                      color: Palette.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
     ),
   );
 }
