@@ -8,6 +8,7 @@ import 'package:becoming/core/services/media_service.dart';
 import 'package:becoming/core/services/reminder_service.dart';
 import 'package:becoming/core/services/storage_service.dart';
 import 'package:becoming/core/services/usage_service.dart';
+import 'package:becoming/core/services/widget_service.dart';
 import 'package:becoming/core/utils/day.dart';
 import 'package:becoming/data/models/entry.dart';
 import 'package:becoming/data/models/profile.dart';
@@ -69,6 +70,12 @@ Future<MediaService> loadApp() async {
         (call) async => call.method == 'requestPermissions'
             ? {for (final p in call.arguments as List) p as int: 0}
             : 0,
+      );
+  // A home screen that doesn't let the app add its widget.
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('becoming/widget'),
+        (_) async => null,
       );
   final fonts =
       jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
@@ -140,6 +147,7 @@ Future<MemoryStorage> startApp(
       media: media,
       reminders: ReminderService(),
       usage: UsageService.off(),
+      widget: WidgetService(),
       api: ApiClient(),
     ),
   );

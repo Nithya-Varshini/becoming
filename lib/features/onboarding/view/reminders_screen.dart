@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/services/reminder_service.dart';
+import '../../../core/services/widget_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/widgets/app_page.dart';
@@ -67,9 +68,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
     _leave();
   }
 
-  void _leave() {
+  Future<void> _leave() async {
     if (_first) {
-      leaveFirstSteps(context);
+      final canPin = await context.read<WidgetService>().canPin();
+      if (!mounted) return;
+      canPin ? context.push(AppRoutes.widget) : leaveFirstSteps(context);
     } else {
       context.canPop() ? context.pop() : context.go(AppRoutes.me);
     }

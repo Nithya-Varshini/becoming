@@ -22,6 +22,7 @@ import '../features/onboarding/view/quote_screens.dart';
 import '../features/onboarding/view/reminders_screen.dart';
 import '../features/onboarding/view/welcome_back_screen.dart';
 import '../features/onboarding/view/welcome_screen.dart';
+import '../features/onboarding/view/widget_screen.dart';
 import '../features/recaps/view/recap_player_screen.dart';
 import '../features/recaps/view/recaps_screen.dart';
 import '../features/recorder/view/record_screen.dart';
@@ -48,6 +49,7 @@ abstract final class AppRoutes {
   static const path = '/new-task/path';
   static const goals = '/new-task/goals';
   static const reminders = '/reminders';
+  static const widget = '/widget';
   static const welcomeBack = '/welcome-back';
 
   // Every day
@@ -104,6 +106,7 @@ GoRouter createRouter({required String start}) => GoRouter(
     _newTask(AppRoutes.path, (task) => PathScreen(task: task)),
     _newTask(AppRoutes.goals, (task) => GoalsScreen(task: task)),
     _screen(AppRoutes.reminders, (_) => const RemindersScreen()),
+    _screen(AppRoutes.widget, (_) => const WidgetScreen()),
     _screen(AppRoutes.welcomeBack, (_) => const WelcomeBackScreen()),
 
     // One bar for the four main pages. Only the page above it changes.

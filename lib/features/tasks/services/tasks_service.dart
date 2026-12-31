@@ -17,9 +17,11 @@ class TasksService {
     return tasks;
   }
 
-  List<Entry> loadEntries() => _storage.readEntries().map(Entry.fromJson).toList();
+  List<Entry> loadEntries() =>
+      _storage.readEntries().map(Entry.fromJson).toList();
 
-  Future<void> saveTask(Task task) => _storage.writeTask(task.id, task.toJson());
+  Future<void> saveTask(Task task) =>
+      _storage.writeTask(task.id, task.toJson());
 
   Future<void> deleteTask(String id, List<Entry> entries) async {
     await _storage.deleteTask(id);

@@ -65,6 +65,10 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
     completion: completion,
   );
 
+  /// The same tasks and days, seen on another [day].
+  static TasksState onDay(TasksState state, DateTime day) =>
+      _build(state.tasks, state.entries, day, const StreakService());
+
   TasksState _next({
     List<Task>? tasks,
     List<Entry>? entries,
