@@ -4,8 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('a crash report never quotes what the user wrote', () {
-    const error = FormatException('Unexpected character', '{"note":"secret"}', 2);
-    expect(UsageService.safeText(error), 'FormatException: Unexpected character');
+    const error = FormatException(
+      'Unexpected character',
+      '{"note":"secret"}',
+      2,
+    );
+    expect(
+      UsageService.safeText(error),
+      'FormatException: Unexpected character',
+    );
     expect(
       UsageService.safeText(StateError('No task\nnote: secret')),
       isNot(contains('secret')),

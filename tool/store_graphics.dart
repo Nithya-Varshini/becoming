@@ -16,7 +16,7 @@ import 'package:becoming/core/services/storage_service.dart';
 import 'package:becoming/core/services/usage_service.dart';
 import 'package:becoming/core/services/widget_service.dart';
 import 'package:becoming/core/theme/app_colors.dart';
-import 'package:becoming/core/theme/app_theme.dart';
+import 'package:becoming/core/theme/app_sizes.dart';
 import 'package:becoming/core/utils/day.dart';
 import 'package:becoming/core/widgets/coach_avatar.dart';
 import 'package:becoming/data/models/entry.dart';
@@ -272,7 +272,11 @@ class _Poster extends StatelessWidget {
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: heading(92, color: Palette.ink),
+                style: AppText.title.copyWith(
+                  fontSize: 92,
+                  height: 1.12,
+                  color: Palette.ink,
+                ),
               ),
             ),
           ),
@@ -319,7 +323,11 @@ class _Feature extends StatelessWidget {
             children: [
               Text(
                 'Do it daily.\nFilm the proof.\nEarn your belt.',
-                style: heading(70, color: Palette.ink),
+                style: AppText.title.copyWith(
+                  fontSize: 70,
+                  height: 1.12,
+                  color: Palette.ink,
+                ),
               ),
               const SizedBox(height: 24),
               Row(

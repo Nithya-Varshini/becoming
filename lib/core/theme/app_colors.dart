@@ -4,9 +4,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Palette {
   static const ink = Color(0xFF12191A);
   static const milk = Color(0xFFF6EFE2);
-  static const sand = Color(0xFFE4DAC8);
   static const track = Color(0xFF0A1416);
-  static const chip = Color(0xFF1B3034);
   static const night = Color(0xFF24454C);
   static const slate = Color(0xFF33474A);
   static const greyFlame = Color(0xFF6B8486);

@@ -19,7 +19,6 @@ abstract final class AppIcons {
       'M3 8c6 1.5 12 1.5 18 0v4c-6 1.5-12 1.5-18 0zM10.5 12.5L8 19M13.5 12.5L16 19';
   static const person =
       'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-4 3.8-6 7.5-6c3.7 0 6.7 2 7.5 6';
-  static const menu = 'M5 8h14M5 12h14M5 16h14';
   static const pencil = 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3';
   static const album =
       'M4 6h16v13H4zM4 16l5-5 4 4 2-2 5 5M16 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2z';

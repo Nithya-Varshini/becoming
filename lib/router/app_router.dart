@@ -1,12 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/widgets/app_dock.dart';
 import '../data/models/task.dart';
-import '../features/debug/view/avatars_screen.dart';
-import '../features/debug/view/pieces_screen.dart';
 import '../features/editor/view/editor_screen.dart';
 import '../features/home/view/all_done_screen.dart';
 import '../features/home/view/done_screen.dart';
@@ -70,10 +67,6 @@ abstract final class AppRoutes {
   static const recaps = '/recaps';
   static const me = '/me';
   static const privacy = '/me/privacy';
-
-  /// Only in debug builds.
-  static const avatars = '/debug/avatars';
-  static const pieces = '/debug/pieces';
 
   static String task(String id) => '/task/$id';
   static String editTask(String id) => '/task/$id/edit';
@@ -168,10 +161,6 @@ GoRouter createRouter({required String start}) => GoRouter(
       move: _Move.rise,
     ),
     _screen(AppRoutes.privacy, (_) => const PrivacyScreen()),
-    if (kDebugMode) ...[
-      _screen(AppRoutes.avatars, (_) => const AvatarsScreen()),
-      _screen(AppRoutes.pieces, (_) => const PiecesScreen()),
-    ],
   ],
   errorBuilder: (_, _) => const HomeScreen(),
 );

@@ -2,7 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/screen.dart';
 
 /// The privacy policy. Google Play wants it inside the app as well as on the
@@ -56,27 +57,28 @@ class PrivacyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return Screen(
+    final sub = context.colors.sub;
+    return AppPage(
+      top: TopBar('Privacy policy', onBack: () => context.pop()),
+      gap: Space.small,
       children: [
-        TopBar('Privacy policy', onBack: () => context.pop()),
         for (final (title, text) in sections)
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.small,
               children: [
-                Text(title, style: heading(20)),
-                const SizedBox(height: 8),
-                Text(text, style: body(16, color: c.sub)),
+                Text(title, style: AppText.section),
+                Text(text, style: AppText.body.copyWith(color: sub)),
               ],
             ),
           ),
         Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.only(top: Space.small),
           child: Text(
             'From 30 December 2026',
             textAlign: TextAlign.center,
-            style: body(15, color: c.sub),
+            style: AppText.detail.copyWith(color: sub),
           ),
         ),
       ],

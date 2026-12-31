@@ -19,7 +19,7 @@ Filming needs a real phone to test; an emulator's camera is only a drawing.
 
 ## The Android folder is generated
 
-`tool/setup.dart` runs `flutter create --platforms=android`, then adds the manifest permissions and reminder receivers, the Gradle settings (compileSdk 37, desugaring) and the resources in `tool/res/`. So make native changes in `setup.dart` or `tool/res/`, not only in `android/`.
+`tool/setup.dart` runs `flutter create --platforms=android`, then adds the manifest permissions and reminder receivers, the Gradle settings (compileSdk 37, desugaring), the resources in `tool/res/` and the Kotlin files in `tool/kotlin/`. So make native changes in `setup.dart`, `tool/res/` or `tool/kotlin/`, and copy them to `android/`.
 
 - The manifest and Gradle patches are skipped when the `becoming-setup` marker is already there, so an edit to them does not reach an existing `android/` folder.
 - `flutter create` would overwrite some project files. `setup.dart` restores only those listed in its `own` map; add to the list if another one needs protecting.
@@ -33,6 +33,8 @@ Flow: view → bloc → feature service → core service (`StorageService`, `Med
 - Blocs emit the new state first and write to disk afterwards.
 - Celebrations are driven by `TasksState.completion`: `_onCompletion` in `app.dart` opens the "done" screen, and `afterDone()` in `app_router.dart` chooses what follows. Screens add `TaskCompleted` and leave that navigation to this listener. A tap on Today adds `TaskTicked` instead: its news (a new belt, 60 days, the night screen) waits until `TickSettled`, or comes along when the same day is filmed. `celebrate: false` suppresses the screen, except for a new belt or the 60-day streak.
 - `UsageService` is the only code that talks to Firebase. Never pass it anything the user wrote or filmed, or an id. A new kind of data also needs a change to `privacy_screen.dart`, `docs/privacy.html` and the Data safety answers in `store/CHECKLIST.md`.
+- The home screen widget is drawn by `tool/kotlin/WidgetPainter.kt`, also when the app is closed. `widgetPlan()` (`features/tasks/services/widget_plan.dart`) works out what it shows on the coming days and `app.dart` saves it after each change, so streak rules stay in Dart. `widget_picture.dart` is the same drawing for the page that asks to add it; change both together.
+- Recaps (`features/recaps/services/recap_service.dart`) are computed: the last seven days, and the first 7, 30, 100 and 365. Each needs at least two filmed days.
 - `app.dart` also re-syncs reminders when the profile or today's flame changes, and re-checks the date when the app resumes.
 - The four main pages share one `AppDock` through the `ShellRoute` in `app_router.dart`, so pages don't add the bar themselves. Each route says how its page moves (`_Move`: push, rise or fade).
 - All routes are in `router/app_router.dart`; use `AppRoutes` rather than path strings. Routes that need `extra` redirect away when it is missing.
@@ -56,12 +58,12 @@ Hive boxes of JSON strings, with hand-written `toJson`/`fromJson` and no code ge
 ## Conventions
 
 - Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
-- Build screens from `core/widgets/` (`Screen`, `Panel`, `TopBar`, `PillButton`, `Pressable`), with text styles from `heading()`/`body()` and colours from `context.colors` (follows dark/light) or `Palette` (fixed).
-- Coach images are looked up by name: `assets/coach/{mood}_{belt}.webp`, so a new mood or belt needs the matching files.
+- Build screens from `core/widgets/`: `AppPage` for a page, `MomentPage` for a big moment, `showAppSheet` for a sheet, and `Panel`, `Section`, `TopBar`, `PillButton`, `Pressable`. Text styles come from `AppText`, spaces, sizes and corners from `Space`, `Sizes` and `Corners` (`core/theme/app_sizes.dart`), and colours from `context.colors` (follows dark/light) or `Palette` (fixed).
+- The coach is `CoachAvatar(pose, belt, width)`, put together from `assets/avatars/parts/` as `avatars.json` says. Lists use `SmallAvatar`. Give text in tests the app's font with `loadApp()` from `test/support.dart`.
 - `ApiClient` is wired up but unused. To add a server, call it from the feature services so blocs and screens stay unchanged.
 
 ## Design
 
-The app is moving to Version 3, one step at a time. Spacing, text sizes and corners come from `core/theme/app_sizes.dart`; new screens use `AppPage` and `AppText`. `Screen`, `AppDock`, `heading()` and `body()` belong to screens that have not moved yet.
+Every screen is on Version 3. What was decided for it:
 
 @design-v3/CONTEXT.md

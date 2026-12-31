@@ -60,24 +60,6 @@ Future<T?> showAppSheet<T>(
   ),
 );
 
-/// The title of a sheet with a line below it.
-class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.title, this.text, {super.key});
-
-  final String title;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: Space.small,
-    children: [
-      Semantics(header: true, child: Text(title, style: AppText.title)),
-      Text(text, style: AppText.body.copyWith(color: context.colors.sub)),
-    ],
-  );
-}
-
 /// Buttons under each other.
 class SheetButtons extends StatelessWidget {
   const SheetButtons(this.children, {super.key});

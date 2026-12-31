@@ -203,11 +203,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             _FirstFlame(tasks),
                             const SizedBox(height: Space.large),
                           ],
-                          PillButton.light(
-                            'Add a task',
-                            icon: AppIcons.plus,
-                            onTap: () => context.push(AppRoutes.newTask),
-                          ),
+                          // Later the plus in the bar does this.
+                          if (tasks.tasks.isEmpty)
+                            PillButton.light(
+                              'Add a task',
+                              icon: AppIcons.plus,
+                              onTap: () => context.push(AppRoutes.newTask),
+                            ),
                         ],
                       ),
                     ),
@@ -282,9 +284,7 @@ class _Top extends StatelessWidget {
                     onTap: () => context.go(AppRoutes.me),
                     child: UserPicture(
                       Face.named(
-                        context.select(
-                          (ProfileBloc b) => b.state.profile.face,
-                        ),
+                        context.select((ProfileBloc b) => b.state.profile.face),
                       ),
                       belt: tasks.topBelt,
                       size: Sizes.picture,

@@ -6,7 +6,6 @@ import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/widgets/app_page.dart';
-import '../../../core/widgets/coach.dart';
 import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/dashed_circle.dart';
 import '../../../core/widgets/loop.dart';
@@ -48,7 +47,7 @@ class FirstQuoteScreen extends StatelessWidget {
             // The feet stand on the first row of dots.
             Padding(
               padding: const EdgeInsets.only(
-                top: _coachWidth * Coach.heightByWidth - Space.tiny,
+                top: _coachWidth * _FirstCoach.heightByWidth - Space.tiny,
               ),
               child: Column(
                 spacing: Space.medium,
@@ -68,12 +67,30 @@ class FirstQuoteScreen extends StatelessWidget {
               duration: Duration(milliseconds: 2800),
               alignment: Alignment(0, .96),
               matrix: _breathe,
-              child: Coach(Mood.ready, belt: Belt.white, width: _coachWidth),
+              child: _FirstCoach(width: _coachWidth),
             ),
           ],
         ),
       ],
     ),
+  );
+}
+
+/// The coach as it was drawn first. It has no moving parts of its own.
+class _FirstCoach extends StatelessWidget {
+  const _FirstCoach({required this.width});
+
+  static const heightByWidth = 527 / 500;
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/coach/ready_white.webp',
+    width: width,
+    height: width * heightByWidth,
+    fit: BoxFit.contain,
+    excludeFromSemantics: true,
   );
 }
 
@@ -206,8 +223,9 @@ class _Week extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
                 spacing: Space.small,
+                runSpacing: Space.small,
                 children: [
                   for (final done in marks)
                     if (done)

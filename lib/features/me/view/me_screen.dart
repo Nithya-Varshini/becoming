@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,11 +102,6 @@ class MeScreen extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppText.detail.copyWith(color: context.colors.sub),
         ),
-        if (kDebugMode)
-          PillButton.text(
-            'Shared pieces (debug)',
-            onTap: () => context.push(AppRoutes.pieces),
-          ),
       ],
     );
   }
