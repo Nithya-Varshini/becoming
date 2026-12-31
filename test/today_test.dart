@@ -1,88 +1,24 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:becoming/app.dart';
-import 'package:becoming/core/avatar/avatar_spec.dart';
 import 'package:becoming/core/belts.dart';
-import 'package:becoming/core/network/api_client.dart';
 import 'package:becoming/core/services/media_service.dart';
-import 'package:becoming/core/services/reminder_service.dart';
-import 'package:becoming/core/services/storage_service.dart';
-import 'package:becoming/core/services/usage_service.dart';
-import 'package:becoming/core/utils/day.dart';
 import 'package:becoming/core/widgets/app_dock.dart';
 import 'package:becoming/core/widgets/task_row.dart';
-import 'package:becoming/data/models/entry.dart';
-import 'package:becoming/data/models/profile.dart';
-import 'package:becoming/data/models/task.dart';
 import 'package:becoming/features/home/view/all_done_screen.dart';
 import 'package:becoming/features/home/view/home_screen.dart';
 import 'package:becoming/features/streak/view/progress_screen.dart';
 import 'package:becoming/features/tasks/bloc/tasks_bloc.dart';
 import 'package:becoming/features/tasks/view/new_belt_screen.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Forgets everything after each test, and never waits for the disk.
-class _Memory implements StorageService {
-  Map<String, dynamic>? _profile;
-  final _tasks = <String, Map<String, dynamic>>{};
-  final _entries = <String, Map<String, dynamic>>{};
-
-  @override
-  Map<String, dynamic>? readProfile() => _profile;
-
-  @override
-  Future<void> writeProfile(Map<String, dynamic> json) async => _profile = json;
-
-  @override
-  List<Map<String, dynamic>> readTasks() => [..._tasks.values];
-
-  @override
-  Future<void> writeTask(String id, Map<String, dynamic> json) async =>
-      _tasks[id] = json;
-
-  @override
-  Future<void> deleteTask(String id) async => _tasks.remove(id);
-
-  @override
-  List<Map<String, dynamic>> readEntries() => [..._entries.values];
-
-  @override
-  Future<void> writeEntry(String key, Map<String, dynamic> json) async =>
-      _entries[key] = json;
-
-  @override
-  Future<void> deleteEntry(String key) async => _entries.remove(key);
-}
+import 'support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late MediaService media;
-  final today = dayOf(DateTime.now());
 
-  setUpAll(() async {
-    final folder = Directory.systemTemp.createTempSync('becoming_today');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('plugins.flutter.io/path_provider'),
-          (_) async => folder.path,
-        );
-    final fonts =
-        jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
-    for (final font in fonts.cast<Map<String, dynamic>>()) {
-      final loader = FontLoader(font['family'] as String);
-      for (final file in (font['fonts'] as List).cast<Map<String, dynamic>>()) {
-        loader.addFont(rootBundle.load(file['asset'] as String));
-      }
-      await loader.load();
-    }
-    await AvatarSpec.load();
-    media = await MediaService.open();
-  });
+  setUpAll(() async => media = await loadApp());
 
   /// Opens Today with one task for each number of days done before today.
   Future<TasksBloc> open(
@@ -91,49 +27,13 @@ void main() {
     double textSize = 1,
     bool moving = false,
   }) async {
-    tester.view.physicalSize = const Size(360, 780);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = textSize;
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        FakeAccessibilityFeatures(disableAnimations: !moving);
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    final storage = _Memory();
-    await storage.writeProfile(
-      Profile(
-        name: 'Asha',
-        onboarded: true,
-        lastOpenDay: dayKey(today),
-      ).toJson(),
+    await startApp(
+      tester,
+      media,
+      tasks: [for (final (i, done) in days.indexed) sample(i, done)],
+      textSize: textSize,
+      moving: moving,
     );
-    for (final (i, done) in days.indexed) {
-      final start = addDays(today, -done);
-      await storage.writeTask(
-        '$i',
-        Task(
-          id: '$i',
-          name: 'Task $i',
-          icon: taskIcons[i],
-          pathDays: 100,
-          startDay: start,
-        ).toJson(),
-      );
-      for (var d = 0; d < done; d++) {
-        final entry = Entry(taskId: '$i', day: addDays(start, d));
-        await storage.writeEntry(entry.key, entry.toJson());
-      }
-    }
-    await tester.pumpWidget(
-      BecomingApp(
-        key: UniqueKey(),
-        storage: storage,
-        media: media,
-        reminders: ReminderService(),
-        usage: UsageService.off(),
-        api: ApiClient(),
-      ),
-    );
-    await tester.pump();
     return tester.element(find.byType(HomeScreen)).read<TasksBloc>();
   }
 

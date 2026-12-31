@@ -9,7 +9,7 @@ import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
 import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
-import '../../onboarding/view/new_task_screen.dart' show IconRow;
+import '../../../core/widgets/avatar_grid.dart';
 import '../bloc/tasks_bloc.dart';
 
 class EditTaskScreen extends StatelessWidget {
@@ -149,10 +149,8 @@ class _FormState extends State<_Form> {
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 18),
-              IconRow(
+              AvatarGrid(
                 selected: _icon,
-                color: Palette.milk.withValues(alpha: .35),
-                selectedColor: Palette.milk,
                 onPicked: (icon) => setState(() => _icon = icon),
               ),
             ],

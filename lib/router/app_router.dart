@@ -13,9 +13,11 @@ import '../features/home/view/done_screen.dart';
 import '../features/home/view/home_screen.dart';
 import '../features/me/view/me_screen.dart';
 import '../features/me/view/privacy_screen.dart';
+import '../features/onboarding/view/belts_intro_screen.dart';
 import '../features/onboarding/view/goals_screen.dart';
 import '../features/onboarding/view/name_screen.dart';
 import '../features/onboarding/view/new_task_screen.dart';
+import '../features/onboarding/view/path_screen.dart';
 import '../features/onboarding/view/quote_screens.dart';
 import '../features/onboarding/view/reminders_screen.dart';
 import '../features/onboarding/view/welcome_back_screen.dart';
@@ -42,6 +44,8 @@ abstract final class AppRoutes {
   static const secondQuote = '/quote/2';
   static const name = '/name';
   static const newTask = '/new-task';
+  static const beltsIntro = '/new-task/belts';
+  static const path = '/new-task/path';
   static const goals = '/new-task/goals';
   static const reminders = '/reminders';
   static const welcomeBack = '/welcome-back';
@@ -97,12 +101,9 @@ GoRouter createRouter({required String start}) => GoRouter(
     _screen(AppRoutes.secondQuote, (_) => const SecondQuoteScreen()),
     _screen(AppRoutes.name, (_) => const NameScreen()),
     _screen(AppRoutes.newTask, (_) => const NewTaskScreen()),
-    _screen(
-      AppRoutes.goals,
-      (s) => GoalsScreen(task: s.extra! as Task),
-      // The new task is only in memory, so without it start from the form.
-      needs: (s) => s.extra is Task ? null : AppRoutes.newTask,
-    ),
+    _newTask(AppRoutes.beltsIntro, (task) => BeltsIntroScreen(task: task)),
+    _newTask(AppRoutes.path, (task) => PathScreen(task: task)),
+    _newTask(AppRoutes.goals, (task) => GoalsScreen(task: task)),
     _screen(AppRoutes.reminders, (_) => const RemindersScreen()),
     _screen(AppRoutes.welcomeBack, (_) => const WelcomeBackScreen()),
 
@@ -190,6 +191,14 @@ GoRoute _screen(
   redirect: needs == null ? null : (_, state) => needs(state),
   pageBuilder: (_, state) =>
       _MovingPage(key: state.pageKey, move: move, child: build(state)),
+);
+
+/// A step of making a task. The new task is only in memory, so without it start
+/// from the form.
+GoRoute _newTask(String path, Widget Function(Task task) build) => _screen(
+  path,
+  (s) => build(s.extra! as Task),
+  needs: (s) => s.extra is Task ? null : AppRoutes.newTask,
 );
 
 /// The back button leads to Today first, and only then out of the app.

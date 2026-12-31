@@ -99,8 +99,8 @@ class AppPage extends StatelessWidget {
 
   List<Widget> _spaced() => [
     for (final (i, part) in children.indexed) ...[
-      if (i > 0 && part is! Spacer && children[i - 1] is! Spacer)
-        SizedBox(height: gap),
+      // Before a Spacer too, so there is always some air.
+      if (i > 0 && children[i - 1] is! Spacer) SizedBox(height: gap),
       part,
     ],
   ];
@@ -139,16 +139,13 @@ class TitleBar extends StatelessWidget {
 
 /// The top of the first steps: back, and how far along you are.
 class StepBar extends StatelessWidget {
-  const StepBar({
-    super.key,
-    required this.progress,
-    required this.onBack,
-    this.onSkip,
-  });
+  const StepBar({super.key, required this.progress, this.onBack, this.onSkip});
 
   /// From 0 to 1.
   final double progress;
-  final VoidCallback onBack;
+
+  /// No button when there is no page to go back to.
+  final VoidCallback? onBack;
   final VoidCallback? onSkip;
 
   @override
@@ -157,7 +154,10 @@ class StepBar extends StatelessWidget {
     child: Row(
       children: [
         const SizedBox(width: Space.tiny),
-        RoundButton(AppIcons.back, label: 'Back', onTap: onBack),
+        if (onBack == null)
+          const SizedBox(width: Sizes.touch)
+        else
+          RoundButton(AppIcons.back, label: 'Back', onTap: onBack),
         const SizedBox(width: Space.medium),
         Expanded(
           child: ProgressLine(

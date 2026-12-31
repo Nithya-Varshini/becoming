@@ -11,8 +11,12 @@ part 'profile_state.dart';
 /// The user's name, look and reminders.
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc(this._service) : super(ProfileState(_service.load())) {
-    on<ProfileNamed>((e, emit) => _save(_now.copyWith(name: e.name.trim()), emit));
-    on<ProfileOnboarded>((e, emit) => _save(_now.copyWith(onboarded: true), emit));
+    on<ProfileNamed>(
+      (e, emit) => _save(_now.copyWith(name: e.name.trim()), emit),
+    );
+    on<ProfileOnboarded>(
+      (e, emit) => _save(_now.copyWith(onboarded: true), emit),
+    );
     on<ProfileOpened>(
       (e, emit) => _save(_now.copyWith(lastOpenDay: dayKey(e.day)), emit),
     );
@@ -22,13 +26,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ProfileCountdownChanged>(
       (e, emit) => _save(_now.copyWith(countdown: e.on), emit),
     );
-    on<ProfileReminderChanged>((e, emit) {
-      final reminders = [..._now.reminders];
-      reminders[e.slot] = e.reminder;
-      return _save(_now.copyWith(reminders: reminders), emit);
-    });
-    on<ProfileRemindersSwitched>(
-      (e, emit) => _save(_now.copyWith(remindersOn: e.on), emit),
+    on<ProfileRemindersSaved>(
+      (e, emit) =>
+          _save(_now.copyWith(reminders: e.reminders, remindersOn: e.on), emit),
     );
     on<ProfileShareUsageChanged>(
       (e, emit) => _save(_now.copyWith(shareUsage: e.on), emit),

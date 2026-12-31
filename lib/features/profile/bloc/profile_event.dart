@@ -48,23 +48,16 @@ class ProfileCountdownChanged extends ProfileEvent {
   List<Object?> get props => [on];
 }
 
-class ProfileReminderChanged extends ProfileEvent {
-  const ProfileReminderChanged(this.slot, this.reminder);
+class ProfileRemindersSaved extends ProfileEvent {
+  const ProfileRemindersSaved(this.reminders, {required this.on});
 
-  final int slot;
-  final Reminder reminder;
+  final List<Reminder> reminders;
 
-  @override
-  List<Object?> get props => [slot, reminder];
-}
-
-class ProfileRemindersSwitched extends ProfileEvent {
-  const ProfileRemindersSwitched({required this.on});
-
+  /// The user wants them, and the phone allows them.
   final bool on;
 
   @override
-  List<Object?> get props => [on];
+  List<Object?> get props => [reminders, on];
 }
 
 class ProfileShareUsageChanged extends ProfileEvent {
