@@ -31,7 +31,10 @@ Future<void> main() async {
   _gradle();
   _signing();
   _firebase();
-  _resources(Directory('tool/res'), 'android/app/src/main/res');
+  _widget();
+  _copy('tool/res', 'android/app/src/main/res');
+  _copy('tool/kotlin', 'android/app/src/main/kotlin/com/becoming/becoming');
+  stdout.writeln('Added the app icon and the home screen widget');
   await _flutter(['pub', 'get']);
 
   stdout.writeln('\nReady. Connect an Android phone and start: flutter run');
@@ -269,6 +272,36 @@ void _firebase() {
   stdout.writeln('Prepared Firebase');
 }
 
+/// The two sizes of the home screen widget, from tool/kotlin.
+void _widget() {
+  String receiver(String name, String info) => '''
+        <receiver
+            android:name=".$name"
+            android:exported="false"
+            android:label="Becoming">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/$info" />
+        </receiver>
+''';
+  _patch(
+    'android/app/src/main/AndroidManifest.xml',
+    'StreakWidget',
+    (text) => text.replaceFirst(
+      '    </application>',
+      '        <!-- Home screen widget -->\n'
+      '${receiver('StreakWidget', 'streak_widget_wide')}'
+      '${receiver('SmallStreakWidget', 'streak_widget_small')}'
+      '    </application>',
+    ),
+  );
+}
+
 /// Changes a file once: not when it already has [done] in it.
 void _patch(String path, String done, String Function(String text) change) {
   final file = File(path);
@@ -276,14 +309,13 @@ void _patch(String path, String done, String Function(String text) change) {
   if (!text.contains(done)) file.writeAsStringSync(change(text));
 }
 
-void _resources(Directory from, String to) {
-  for (final item in from.listSync(recursive: true).whereType<File>()) {
-    final path = item.path.replaceAll(r'\', '/').replaceFirst('tool/res/', '');
+void _copy(String from, String to) {
+  for (final item in Directory(from).listSync(recursive: true).whereType<File>()) {
+    final path = item.path.replaceAll(r'\', '/').replaceFirst('$from/', '');
     final target = File('$to/$path');
     target.parent.createSync(recursive: true);
     item.copySync(target.path);
   }
-  stdout.writeln('Added the app icon');
 }
 
 Never _stop(String message) {

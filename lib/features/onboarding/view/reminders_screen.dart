@@ -5,149 +5,143 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/services/reminder_service.dart';
+import '../../../core/services/widget_service.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/app_icon.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/app_switch.dart';
 import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/page_title.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
+import '../../../core/widgets/task_row.dart';
 import '../../../data/models/profile.dart';
 import '../../../router/app_router.dart';
 import '../../profile/bloc/profile_bloc.dart';
 import '../../tasks/bloc/tasks_bloc.dart';
-import 'step_dots.dart';
 
-class RemindersScreen extends StatelessWidget {
+/// Which reminders to get, and when. Nothing changes until it is saved.
+class RemindersScreen extends StatefulWidget {
   const RemindersScreen({super.key});
 
+  @override
+  State<RemindersScreen> createState() => _RemindersScreenState();
+}
+
+class _RemindersScreenState extends State<RemindersScreen> {
   static const _names = ['Morning', 'Afternoon', 'Evening'];
   static const _avatars = [
-    (Pose.mHello, 62.0),
-    (Pose.eat, 66.0),
-    (Pose.mTired, 76.0),
+    (Pose.mHello, 52.0),
+    (Pose.eat, 56.0),
+    (Pose.mTired, 64.0),
   ];
 
-  Future<void> _turnOn(BuildContext context) async {
+  late final bool _first;
+  late List<Reminder> _reminders;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = context.read<ProfileBloc>().state.profile;
+    _first = !profile.onboarded;
+    _reminders = [
+      for (final r in profile.reminders)
+        // All of them look off while reminders are turned off.
+        r.copyWith(on: r.on && (_first || profile.remindersOn)),
+    ];
+  }
+
+  void _change(int slot, Reminder reminder) =>
+      setState(() => _reminders = [..._reminders]..[slot] = reminder);
+
+  Future<void> _save() async {
     final profile = context.read<ProfileBloc>();
-    final allowed = await context.read<ReminderService>().askPermission();
-    profile.add(ProfileRemindersSwitched(on: allowed));
-    if (!context.mounted) return;
-    if (!allowed && profile.state.profile.onboarded) {
+    final wanted = _reminders.any((r) => r.on);
+    final allowed =
+        wanted && await context.read<ReminderService>().askPermission();
+    profile.add(ProfileRemindersSaved(_reminders, on: allowed));
+    if (!mounted) return;
+    if (wanted && !allowed && !_first) {
       showNote(context, 'Allow notifications in your phone’s settings first.');
       return;
     }
-    _leave(context);
+    _leave();
   }
 
-  void _turnOff(BuildContext context) {
-    context.read<ProfileBloc>().add(const ProfileRemindersSwitched(on: false));
-    _leave(context);
-  }
-
-  void _leave(BuildContext context) {
-    final profile = context.read<ProfileBloc>();
-    if (profile.state.profile.onboarded) {
+  Future<void> _leave() async {
+    if (_first) {
+      final canPin = await context.read<WidgetService>().canPin();
+      if (!mounted) return;
+      canPin ? context.push(AppRoutes.widget) : leaveFirstSteps(context);
+    } else {
       context.canPop() ? context.pop() : context.go(AppRoutes.me);
-      return;
     }
-    profile
-      ..add(const ProfileOnboarded())
-      ..add(ProfileOpened(context.read<TasksBloc>().state.today));
-    context.go(AppRoutes.home);
   }
 
-  Future<void> _pickTime(BuildContext context, int slot, Reminder r) async {
-    final bloc = context.read<ProfileBloc>();
+  Future<void> _pickTime(int slot) async {
+    final now = _reminders[slot];
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: r.minutes ~/ 60, minute: r.minutes % 60),
+      initialTime: TimeOfDay(hour: now.minutes ~/ 60, minute: now.minutes % 60),
     );
     if (picked == null) return;
-    bloc.add(
-      ProfileReminderChanged(
-        slot,
-        Reminder(on: true, minutes: picked.hour * 60 + picked.minute),
-      ),
+    _change(
+      slot,
+      Reminder(on: true, minutes: picked.hour * 60 + picked.minute),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final profile = context.watch<ProfileBloc>().state.profile;
-    return PrecacheAvatars(
-      const [(Pose.excited, Belt.white), (Pose.happy, Belt.white)],
-      child: Screen(
-        color: Belt.orange.color,
-        textColor: Palette.ink,
-        children: [
-          if (profile.onboarded)
-            TopBar(
-              '',
-              onBack: () => _leaveQuietly(context),
-              buttonColor: Palette.ink,
-              iconColor: Palette.milk,
-            ),
-          const BigTitle('When should\nI nudge you?'),
-          const Spacer(),
-          Column(
-            children: [
-              CoachAvatar(
-                Pose.thumbs,
-                belt: context.select((TasksBloc b) => b.state.topBelt),
-                width: 218,
+  Widget build(BuildContext context) => PrecacheAvatars(
+    const [(Pose.wink, Belt.white)],
+    child: AppPage(
+      top: _first
+          ? StepBar(
+              progress: 6 / 7,
+              onBack: context.canPop() ? () => context.pop() : null,
+            )
+          : TopBar('', onBack: _leave),
+      above: Space.large,
+      gap: Space.section,
+      buttons: [
+        PillButton(_first ? 'Turn on reminders' : 'Save', onTap: _save),
+        PillButton.text(_first ? 'Not now' : 'Cancel', onTap: _leave),
+      ],
+      children: [
+        const PageTitle('When should I remind you?'),
+        Column(
+          spacing: Space.small,
+          children: [
+            for (final (i, reminder) in _reminders.indexed)
+              _Slot(
+                name: _names[i],
+                avatar: _avatars[i],
+                reminder: reminder,
+                note: i == 2 ? ', if nothing is done' : '',
+                onToggle: () => _change(i, reminder.copyWith(on: !reminder.on)),
+                onTime: () => _pickTime(i),
               ),
-              Panel(
-                color: Palette.ink,
-                radius: 42,
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  children: [
-                    for (final (i, r) in profile.reminders.indexed) ...[
-                      if (i > 0) const SizedBox(height: 8),
-                      _Slot(
-                        name: _names[i],
-                        avatar: _avatars[i],
-                        reminder: r,
-                        note: i == 2 ? ', if nothing is done' : '',
-                        onToggle: () => context.read<ProfileBloc>().add(
-                          ProfileReminderChanged(i, r.copyWith(on: !r.on)),
-                        ),
-                        onTime: () => _pickTime(context, i, r),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+          ],
+        ),
+        const Spacer(),
+        Center(
+          child: CoachAvatar(
+            Pose.thumbs,
+            belt: context.select((TasksBloc b) => b.state.topBelt),
+            width: 184,
           ),
-          const Spacer(),
-          if (!profile.onboarded) const StepDots(5),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PillButton(
-                profile.remindersOn ? 'Save' : 'Turn on reminders',
-                color: Palette.ink,
-                textColor: Palette.milk,
-                onTap: () => _turnOn(context),
-              ),
-              const SizedBox(height: 4),
-              PillButton(
-                profile.remindersOn ? 'Turn off' : 'Not now',
-                height: 44,
-                color: Colors.transparent,
-                textColor: Palette.ink,
-                onTap: () => _turnOff(context),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
 
-  void _leaveQuietly(BuildContext context) =>
-      context.canPop() ? context.pop() : context.go(AppRoutes.me);
+/// The end of the first steps. Today opens for the first time.
+void leaveFirstSteps(BuildContext context) {
+  context.read<ProfileBloc>()
+    ..add(const ProfileOnboarded())
+    ..add(ProfileOpened(context.read<TasksBloc>().state.today));
+  context.go(AppRoutes.home);
 }
 
 class _Slot extends StatelessWidget {
@@ -169,63 +163,47 @@ class _Slot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final on = reminder.on;
-    final text = on ? Palette.ink : Palette.milk;
     final (pose, width) = avatar;
     return Container(
-      constraints: const BoxConstraints(minHeight: 88),
-      padding: const EdgeInsets.fromLTRB(14, 8, 13, 8),
+      constraints: const BoxConstraints(minHeight: 80),
       decoration: BoxDecoration(
-        color: on ? Palette.milk : Palette.slate,
-        borderRadius: BorderRadius.circular(32),
+        color: context.colors.tile,
+        borderRadius: Corners.card,
       ),
       child: Row(
         children: [
+          const SizedBox(width: Space.medium),
           SizedBox(
-            width: 76,
+            width: 64,
             child: Center(
               child: CoachAvatar(
                 pose,
                 belt: Belt.yellow,
                 width: width,
-                onDark: !on,
+                onDark: Theme.of(context).brightness == Brightness.dark,
               ),
             ),
           ),
-          const SizedBox(width: 14),
           Expanded(
             child: Pressable(
               onTap: onTime,
               label: '$name, ${reminder.clock}. Change the time',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: heading(21, color: text)),
-                  Text('${reminder.clock}$note', style: body(16, color: text)),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(Space.medium),
+                child: NameAndDetail(name, '${reminder.clock}$note'),
               ),
             ),
           ),
           Pressable(
             onTap: onToggle,
             label: '$name reminder',
-            selected: on,
-            child: Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              child: Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: text, width: 2),
-                ),
-                child: on
-                    ? AppIcon(AppIcons.check, size: 20, width: 2.8, color: text)
-                    : null,
+            selected: reminder.on,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.large,
+                vertical: Space.medium,
               ),
+              child: AppSwitch(on: reminder.on),
             ),
           ),
         ],

@@ -16,6 +16,15 @@ class ProfileNamed extends ProfileEvent {
   List<Object?> get props => [name];
 }
 
+class ProfileFacePicked extends ProfileEvent {
+  const ProfileFacePicked(this.face);
+
+  final String face;
+
+  @override
+  List<Object?> get props => [face];
+}
+
 class ProfileOnboarded extends ProfileEvent {
   const ProfileOnboarded();
 }
@@ -39,32 +48,26 @@ class ProfileDarkModeChanged extends ProfileEvent {
   List<Object?> get props => [on];
 }
 
-class ProfileCountdownChanged extends ProfileEvent {
-  const ProfileCountdownChanged({required this.on});
+/// The timer of the camera. 0 is off.
+class ProfileTimerChanged extends ProfileEvent {
+  const ProfileTimerChanged(this.seconds);
 
+  final int seconds;
+
+  @override
+  List<Object?> get props => [seconds];
+}
+
+class ProfileRemindersSaved extends ProfileEvent {
+  const ProfileRemindersSaved(this.reminders, {required this.on});
+
+  final List<Reminder> reminders;
+
+  /// The user wants them, and the phone allows them.
   final bool on;
 
   @override
-  List<Object?> get props => [on];
-}
-
-class ProfileReminderChanged extends ProfileEvent {
-  const ProfileReminderChanged(this.slot, this.reminder);
-
-  final int slot;
-  final Reminder reminder;
-
-  @override
-  List<Object?> get props => [slot, reminder];
-}
-
-class ProfileRemindersSwitched extends ProfileEvent {
-  const ProfileRemindersSwitched({required this.on});
-
-  final bool on;
-
-  @override
-  List<Object?> get props => [on];
+  List<Object?> get props => [reminders, on];
 }
 
 class ProfileShareUsageChanged extends ProfileEvent {

@@ -8,6 +8,7 @@ import 'core/services/media_service.dart';
 import 'core/services/reminder_service.dart';
 import 'core/services/storage_service.dart';
 import 'core/services/usage_service.dart';
+import 'core/services/widget_service.dart';
 import 'features/profile/services/profile_service.dart';
 
 Future<void> main() async {
@@ -34,6 +35,7 @@ Future<void> main() async {
       media: media,
       reminders: reminders,
       usage: usage,
+      widget: WidgetService(),
       api: ApiClient(),
     ),
   );

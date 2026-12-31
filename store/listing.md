@@ -33,14 +33,15 @@ A STREAK THAT FORGIVES
 Life happens. Miss one day and your streak drops by one, not to zero. Miss two in a row and it starts again. Your belts and your finished days are never taken away.
 
 SEE YOURSELF CHANGE
-Play your clips back in order as a recap, for one habit or all of them. Day 1 next to day 100 is hard to argue with.
+Play your clips back in order as a recap: the last week, your first month, your first year. Day 1 next to day 100 is hard to argue with.
 
 MADE TO KEEP YOU GOING
 • Goals of 100, 365 or 1,000 days, or your own number
 • Milestones along the way, in your own words
 • Up to three daily reminders: morning, afternoon and evening
 • A calendar of every day you showed up
-• Trim your clips and add a filter
+• A video or a photo each day, with a filter
+• A home screen widget with your streak
 • Notes for the days you want to remember
 • Track several habits, and pause one when you need to
 • Dark and light mode

@@ -1,33 +1,37 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../services/recap_service.dart';
-
 part 'recap_event.dart';
 part 'recap_state.dart';
 
-/// Plays all clips one after the other.
+/// Goes through the clips of a recap, one after the other.
 class RecapBloc extends Bloc<RecapEvent, RecapState> {
-  RecapBloc(List<RecapClip> clips) : super(RecapState(clips: clips)) {
+  RecapBloc({required int clips}) : super(RecapState(count: clips)) {
     on<RecapClipEnded>((event, emit) {
-      if (event.index != state.index) return;
-      if (state.index + 1 < state.clips.length) {
-        emit(state.copyWith(index: state.index + 1));
-      } else {
-        emit(state.copyWith(playing: false, ended: true));
-      }
+      if (event.index == state.index && !state.ended) _go(1, emit);
     });
-    on<RecapSkipped>((event, emit) {
-      final to = state.index + (event.forward ? 1 : -1);
-      if (to < 0 || to >= state.clips.length) return;
-      emit(state.copyWith(index: to, playing: true, ended: false));
-    });
-    on<RecapPlayToggled>((event, emit) {
+    on<RecapSkipped>((event, emit) => _go(event.forward ? 1 : -1, emit));
+    on<RecapHeld>((event, emit) => emit(state.copyWith(held: event.held)));
+    on<RecapRestarted>(
+      (event, emit) =>
+          emit(RecapState(count: state.count, round: state.round + 1)),
+    );
+  }
+
+  void _go(int by, Emitter<RecapState> emit) {
+    if (state.ended) return;
+    final to = state.index + by;
+    if (to >= state.count) {
+      emit(state.copyWith(ended: true, held: false));
+    } else {
+      // Before the first clip there is only the first clip again.
       emit(
-        state.ended
-            ? state.copyWith(index: 0, playing: true, ended: false)
-            : state.copyWith(playing: !state.playing),
+        state.copyWith(
+          index: to < 0 ? 0 : to,
+          round: state.round + 1,
+          held: false,
+        ),
       );
-    });
+    }
   }
 }

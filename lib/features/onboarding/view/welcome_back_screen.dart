@@ -5,15 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/belt_bar.dart';
+import '../../../core/theme/app_sizes.dart';
 import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/page_title.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../core/widgets/screen.dart';
+import '../../../core/widgets/progress_line.dart';
+import '../../../core/widgets/task_row.dart';
+import '../../../data/models/task.dart';
 import '../../../router/app_router.dart';
 import '../../profile/bloc/profile_bloc.dart';
 import '../../tasks/bloc/tasks_bloc.dart';
-import 'step_dots.dart';
+import 'scene_page.dart';
 
 /// Shown once a day, the first time the app is opened.
 class WelcomeBackScreen extends StatelessWidget {
@@ -35,74 +37,58 @@ class WelcomeBackScreen extends StatelessWidget {
     final name = context.watch<ProfileBloc>().state.profile.name;
     final tasks = context.watch<TasksBloc>().state;
     final next = tasks.nextUp;
-    final days = next == null ? 0 : tasks.doneDays(next.id);
 
-    return Screen(
-      color: Belt.yellow.color,
-      textColor: Palette.ink,
+    return ScenePage(
+      lower: -Space.bigCard,
+      behind: 56,
+      coach: CoachAvatar(Pose.wave, belt: tasks.topBelt, width: 280),
+      button: PillButton('Let’s go', onTap: () => _go(context, tasks)),
       children: [
-        BigTitle('Welcome\nback, $name', size: 46),
-        const Spacer(),
-        Center(child: CoachAvatar(Pose.wave, belt: tasks.topBelt, width: 310)),
-        const Spacer(),
-        _RiseIn(
-          child: Panel(
-            color: Palette.ink,
-            textColor: Palette.milk,
-            radius: 38,
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (next != null) ...[
-                  Text(
-                    'Day ${tasks.dayNumber(next.id)} is waiting',
-                    style: heading(26),
-                  ),
-                  const SizedBox(height: 14),
-                  BeltBar(days: days, thickness: 18, track: Palette.slate),
-                  const SizedBox(height: 14),
-                  Text(
-                    Belt.toNext(days),
-                    style: body(17, color: Palette.mist),
-                  ),
-                  const SizedBox(height: 14),
-                ],
-                PillButton(
-                  'Let’s go',
-                  color: Palette.milk,
-                  textColor: Palette.ink,
-                  onTap: () => _go(context, tasks),
-                ),
-              ],
-            ),
-          ),
-        ),
+        PageTitle('Welcome back, $name'),
+        if (next != null) ...[
+          const SizedBox(height: Space.section),
+          _Next(tasks: tasks, task: next),
+        ],
       ],
     );
   }
 }
 
-/// Comes up a little when the page opens.
-class _RiseIn extends StatelessWidget {
-  const _RiseIn({required this.child});
+/// The task that is up next, and how far it is from a new belt.
+class _Next extends StatelessWidget {
+  const _Next({required this.tasks, required this.task});
 
-  final Widget child;
+  final TasksState tasks;
+  final Task task;
 
   @override
-  Widget build(BuildContext context) => MediaQuery.disableAnimationsOf(context)
-      ? child
-      : TweenAnimationBuilder(
-          tween: Tween<double>(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 450),
-          curve: const Cubic(.2, .8, .2, 1),
-          builder: (_, t, child) => Opacity(
-            opacity: t,
-            child: Transform.translate(
-              offset: Offset(0, 26 * (1 - t)),
-              child: child,
-            ),
+  Widget build(BuildContext context) {
+    final days = tasks.doneDays(task.id);
+    return Container(
+      padding: const EdgeInsets.all(Space.large),
+      decoration: BoxDecoration(
+        color: context.colors.tile,
+        borderRadius: Corners.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: Space.medium,
+            children: [
+              TaskPicture(task.icon, belt: Belt.forDays(days)),
+              Expanded(child: NameAndDetail(task.name, dayOfPath(tasks, task))),
+            ],
           ),
-          child: child,
-        );
+          const SizedBox(height: Space.large),
+          ProgressLine.belt(days),
+          const SizedBox(height: Space.small),
+          Text(
+            Belt.toNext(days),
+            style: AppText.detail.copyWith(color: context.colors.sub),
+          ),
+        ],
+      ),
+    );
+  }
 }

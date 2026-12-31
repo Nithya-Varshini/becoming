@@ -4,14 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/widgets/app_field.dart';
+import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/coach_avatar.dart';
+import '../../../core/widgets/coach_says.dart';
+import '../../../core/widgets/page_title.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../core/widgets/screen.dart';
 import '../../../router/app_router.dart';
 import '../../profile/bloc/profile_bloc.dart';
-import 'step_dots.dart';
 
 class NameScreen extends StatefulWidget {
   const NameScreen({super.key});
@@ -42,74 +43,43 @@ class _NameScreenState extends State<NameScreen> {
     final name = _name.text.trim();
     final known = name.isNotEmpty;
     return PrecacheAvatars(
-      const [(Pose.love, Belt.white), (Pose.think, Belt.white)],
-      child: Screen(
-        color: Belt.yellow.color,
-        textColor: Palette.ink,
+      const [(Pose.love, Belt.white), (Pose.mCheer, Belt.white)],
+      child: AppPage(
+        top: StepBar(progress: 1 / 7, onBack: () => context.pop()),
+        above: Space.large,
+        gap: Space.section,
+        buttons: [PillButton('Next', onTap: known ? _next : null)],
         children: [
-          const BigTitle('What should\nwe call you?'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 22, 10, 0),
-            child: LineField(
-              controller: _name,
-              hint: 'Your name',
-              size: 34,
-              weight: FontWeight.w600,
-              color: Palette.ink,
-              hintColor: const Color(0xFF5B6464),
-              lineColor: Palette.ink,
-              lineWidth: 3,
-              maxLength: 16,
-              action: TextInputAction.done,
-              onChanged: (_) => setState(() {}),
-            ),
+          const PageTitle('What should we call you?'),
+          AppField(
+            controller: _name,
+            name: 'Your name',
+            hint: 'Your name',
+            maxLength: 16,
+            onChanged: (_) => setState(() {}),
           ),
           const Spacer(),
-          // One height for both, so the feet stay where they are.
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 372),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 13,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Palette.milk,
-                    borderRadius: BorderRadius.circular(26),
-                  ),
-                  child: Text(
-                    known
-                        ? 'Nice to meet you, $name'
-                        : 'Hi, I’m your coach. And you?',
-                    textAlign: TextAlign.center,
-                    style: body(
-                      19,
-                      weight: FontWeight.w600,
-                      color: Palette.ink,
-                    ),
+          Column(
+            spacing: Space.large,
+            children: [
+              SpeechBubble(
+                known
+                    ? 'Nice to meet you, $name'
+                    : 'Hi, I’m your coach. And you?',
+              ),
+              // One height for both, so the feet stay where they are.
+              SizedBox(
+                height: 264,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: CoachAvatar(
+                    known ? Pose.love : Pose.wink,
+                    belt: Belt.white,
+                    width: known ? 240 : 272,
                   ),
                 ),
-                const SizedBox(height: 16),
-                CoachAvatar(
-                  known ? Pose.love : Pose.wink,
-                  belt: Belt.white,
-                  width: known ? 256 : 290,
-                ),
-              ],
-            ),
-          ),
-          const Spacer(),
-          const StepDots(2),
-          PillButton(
-            'Next',
-            color: Palette.ink,
-            textColor: Palette.milk,
-            offColor: const Color(0xFFE0B53A),
-            offTextColor: const Color(0xFF4B3E12),
-            onTap: known ? _next : null,
+              ),
+            ],
           ),
         ],
       ),

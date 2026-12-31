@@ -4,75 +4,44 @@ import 'dart:math' as math;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/belts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/loop.dart';
+import '../../../core/widgets/page_title.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../core/widgets/screen.dart';
 import '../../../router/app_router.dart';
+import 'scene_page.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    return Screen(
-      color: Belt.teal.color,
-      textColor: Palette.ink,
-      gap: 0,
-      children: [
-        Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          alignment: Alignment.centerLeft,
-          child: Text(
-            'Becoming',
-            style: heading(26, weight: FontWeight.w700),
-          ),
-        ),
-        const Spacer(),
-        // The coach stands behind the card, which hides its feet.
-        SizedBox(
-          height: width * .926,
-          child: OverflowBox(
-            maxWidth: width,
-            maxHeight: width,
-            alignment: Alignment.topCenter,
-            child: _Sign(size: width),
-          ),
-        ),
-        Panel(
-          color: Palette.milk,
-          textColor: Palette.ink,
-          radius: 38,
-          padding: const EdgeInsets.fromLTRB(22, 46, 22, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Show up daily.\nA new you in\n1,000 days.',
-                style: heading(37).copyWith(letterSpacing: 37 * -.04),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Tick your task, film the proof, earn your belts.',
-                style: body(17, color: const Color(0xFF4E5858)),
-              ),
-              const SizedBox(height: 28),
-              PillButton(
-                'Get started',
-                color: Palette.ink,
-                textColor: Palette.milk,
-                onTap: () => context.push(AppRoutes.firstQuote),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ScenePage(
+    top: Container(
+      height: Sizes.topBar,
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: Space.large),
+      child: const LogoAndName(color: Palette.ink),
+    ),
+    // The coach stands behind the sheet, which hides its feet.
+    lower: 29,
+    coach: _Sign(size: MediaQuery.sizeOf(context).width.clamp(0, 440)),
+    button: PillButton(
+      'Get started',
+      onTap: () => context.push(AppRoutes.firstQuote),
+    ),
+    children: [
+      const SizedBox(height: Space.small),
+      const PageTitle('Become someone new in 1,000 days', center: true),
+      const SizedBox(height: Space.small),
+      Text(
+        'One small task a day.\nFilm it and earn your belts.',
+        textAlign: TextAlign.center,
+        style: AppText.body.copyWith(color: context.colors.sub),
+      ),
+    ],
+  );
 }
 
 /// The coach jumps up with a sign, once, and then keeps holding it.

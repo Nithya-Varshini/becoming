@@ -2,160 +2,138 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/avatar/avatar_spec.dart';
 import '../../../core/belts.dart';
 import '../../../core/services/streak_service.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/day.dart';
-import '../../../core/widgets/coach.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/widgets/app_page.dart';
+import '../../../core/widgets/coach_avatar.dart';
 import '../../../core/widgets/flame.dart';
+import '../../../core/widgets/link_card.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/screen.dart';
+import '../../../core/widgets/task_row.dart';
 import '../../../router/app_router.dart';
 import '../../tasks/bloc/tasks_bloc.dart';
+import 'week_flames.dart';
 
 class StreakScreen extends StatelessWidget {
   const StreakScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final tasks = context.watch<TasksBloc>().state;
-    final streak = tasks.streak;
-    final look = FlameLook.of(streak);
-    final done = {for (final e in tasks.entries) e.day};
-    final toGo = Streak.blueFrom - streak.count;
-    void leave() =>
-        context.canPop() ? context.pop() : context.go(AppRoutes.home);
-
-    return Screen(
+    final toGo = Streak.blueFrom - tasks.streak.count;
+    return AppPage(
+      top: TopBar(
+        'Streak',
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.home),
+      ),
+      gap: Space.section,
+      buttons: [
+        PillButton('Back to today', onTap: () => context.go(AppRoutes.home)),
+      ],
       children: [
-        TopBar(
-          'Streak',
-          onBack: leave,
-          trailing: [
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: Text('Best ${streak.best}', style: body(16, color: c.sub)),
+        _Count(tasks),
+        Section(
+          'This week',
+          gap: Space.medium,
+          children: [Panel(child: WeekFlames(tasks))],
+        ),
+        Section(
+          'How your flame changes',
+          gap: Space.medium,
+          children: [
+            Panel(
+              child: Column(
+                spacing: Space.medium,
+                children: [
+                  const _Look(FlameLook.grey, 'Grey', 'Nothing done yet today'),
+                  const _Look(
+                    FlameLook.yellow,
+                    'Yellow',
+                    'You did a task, so it went up',
+                  ),
+                  _Look(
+                    FlameLook.blue,
+                    'Yellow with blue',
+                    toGo > 0
+                        ? '${Streak.blueFrom} days and more, $toGo to go'
+                        : 'Yours has blue in it now',
+                  ),
+                ],
+              ),
             ),
           ],
-        ),
-        Panel(
-          radius: 38,
-          padding: const EdgeInsets.fromLTRB(22, 22, 16, 18),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LivingFlame(look, size: 118),
-                    const SizedBox(height: 6),
-                    FittedBox(
-                      child: Text(
-                        '${streak.count}',
-                        style: heading(
-                          100,
-                          color: streak.litToday ? _numberColor(context) : c.sub,
-                        ).copyWith(height: 1),
-                      ),
-                    ),
-                    Text(
-                      'days in a row',
-                      style: body(18, weight: FontWeight.w500),
-                    ),
-                  ],
-                ),
-              ),
-              Coach(
-                streak.litToday ? Mood.happy : Mood.ready,
-                belt: tasks.topBelt,
-                width: 180,
-              ),
-            ],
-          ),
-        ),
-        Panel(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-          child: Row(
-            children: [
-              for (var i = 6; i >= 0; i--)
-                Expanded(
-                  child: _Day(
-                    day: addDays(tasks.today, -i),
-                    done: done.contains(addDays(tasks.today, -i)),
-                    isToday: i == 0,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('How your flame changes', style: heading(20)),
-              const _Look(FlameLook.grey, 'Grey', 'Nothing done yet today'),
-              const _Look(
-                FlameLook.yellow,
-                'Yellow',
-                'You did a task, so the streak went up',
-              ),
-              _Look(
-                FlameLook.blue,
-                'Yellow with blue',
-                toGo > 0
-                    ? '${Streak.blueFrom} days and more, $toGo to go'
-                    : '${Streak.blueFrom} days and more',
-              ),
-            ],
-          ),
-        ),
-        const Spacer(),
-        PillButton(
-          'Back to today',
-          color: c.on,
-          textColor: c.onText,
-          onTap: () => context.go(AppRoutes.home),
         ),
       ],
     );
   }
-
-  /// Yellow text is hard to read on white, so light mode uses dark text.
-  Color _numberColor(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? Belt.yellow.color
-      : context.colors.text;
 }
 
-class _Day extends StatelessWidget {
-  const _Day({required this.day, required this.done, required this.isToday});
+/// The number, next to the coach.
+class _Count extends StatelessWidget {
+  const _Count(this.tasks);
 
-  final DateTime day;
-  final bool done;
-  final bool isToday;
+  final TasksState tasks;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: '${weekdayShort(day)}, ${done ? 'done' : 'not done'}',
-    excludeSemantics: true,
-    child: Column(
-      children: [
-        Flame(done ? FlameLook.yellow : FlameLook.grey, size: 38),
-        const SizedBox(height: 7),
-        Text(
-          weekdayShort(day),
-          style: body(
-            15,
-            color: isToday ? context.colors.text : context.colors.sub,
-            weight: isToday ? FontWeight.w600 : FontWeight.w400,
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final streak = tasks.streak;
+    final lit = streak.litToday;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 208),
+      padding: const EdgeInsets.fromLTRB(
+        Space.bigCard,
+        Space.section,
+        Space.medium,
+        Space.medium,
+      ),
+      decoration: BoxDecoration(color: c.tile, borderRadius: Corners.card),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LivingFlame(FlameLook.of(streak), size: 64),
+                const SizedBox(height: Space.medium),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${streak.count}',
+                    style: AppText.big.copyWith(
+                      // Yellow is hard to read on white.
+                      color: !lit
+                          ? c.sub
+                          : dark
+                          ? Belt.yellow.color
+                          : c.text,
+                    ),
+                  ),
+                ),
+                Text(
+                  streak.count == 1 ? 'day in a row' : 'days in a row',
+                  style: AppText.body.copyWith(fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: Space.medium),
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+          CoachAvatar(
+            lit ? Pose.thumbs : Pose.think,
+            belt: tasks.topBelt,
+            width: lit ? 192 : 172,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Look extends StatelessWidget {
@@ -166,21 +144,13 @@ class _Look extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: Sizes.touch),
     child: Row(
+      spacing: Space.large,
       children: [
-        Flame(look, size: 40),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: body(18, weight: FontWeight.w600)),
-              Text(text, style: body(16, color: context.colors.sub)),
-            ],
-          ),
-        ),
+        Flame(look, size: 32),
+        Expanded(child: NameAndDetail(title, text)),
       ],
     ),
   );

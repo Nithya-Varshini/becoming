@@ -4,17 +4,30 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Palette {
   static const ink = Color(0xFF12191A);
   static const milk = Color(0xFFF6EFE2);
-  static const sand = Color(0xFFE4DAC8);
   static const track = Color(0xFF0A1416);
-  static const chip = Color(0xFF1B3034);
   static const night = Color(0xFF24454C);
+
+  /// The sky over the hills at night.
+  static const nightSky = Color(0xFF3A6F8F);
   static const slate = Color(0xFF33474A);
   static const greyFlame = Color(0xFF6B8486);
   static const greyFlameCore = Color(0xFF3E5659);
   static const muted = Color(0xFFA9BCBC);
   static const mist = Color(0xFFC6D2D1);
   static const blue = Color(0xFF3D8BE8);
+
+  /// The button that starts filming.
+  static const record = Color(0xFFE4574B);
+
+  /// Behind buttons and words on top of the camera picture.
+  static const overCamera = Color(0x990A1416);
   static const flameCore = Color(0xFFFFF1BE);
+
+  /// Behind a sheet.
+  static const shade = Color(0x8C0A1416);
+
+  /// The edge of a white bar on a light card.
+  static const whiteEdge = Color(0xFF7D8A8A);
 }
 
 /// Colours that follow dark or light mode.
@@ -29,31 +42,34 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.dock,
     required this.on,
     required this.onText,
-    required this.soft,
+    required this.ring,
+    required this.track,
   });
 
   static const dark = AppColors(
-    ground: Color(0xFF0E1F22),
+    ground: Color(0xFF0B191C),
     text: Palette.milk,
-    sub: Color(0xFFA9BCBC),
-    tile: Color(0xFF1B3034),
-    line: Color(0xFF2C464A),
-    dock: Color(0xFF2A4347),
+    sub: Color(0xFFB4C5C5),
+    tile: Color(0xFF24444A),
+    line: Color(0xFF3F6268),
+    dock: Color(0xFF33565C),
     on: Palette.milk,
     onText: Palette.ink,
-    soft: Color(0xFF2A4347),
+    ring: Color(0xFF8AA3A5),
+    track: Color(0xFF0A1416),
   );
 
   static const light = AppColors(
-    ground: Color(0xFFE9E5DB),
+    ground: Color(0xFFF6F1E7),
     text: Palette.ink,
     sub: Color(0xFF535E5E),
     tile: Color(0xFFFFFFFF),
-    line: Color(0xFFD9D3C6),
-    dock: Palette.ink,
+    line: Color(0xFFE8E1D2),
+    dock: Color(0xFFECE5D6),
     on: Palette.ink,
     onText: Palette.milk,
-    soft: Color(0xFFE4DAC8),
+    ring: Color(0xFF8A9695),
+    track: Color(0xFFE4DCCB),
   );
 
   final Color ground;
@@ -61,14 +77,19 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color sub;
   final Color tile;
   final Color line;
+
+  /// A light button.
   final Color dock;
 
   /// The main button, and the text on it.
   final Color on;
   final Color onText;
 
-  /// A quiet button.
-  final Color soft;
+  /// Empty circles.
+  final Color ring;
+
+  /// The empty part of a bar.
+  final Color track;
 
   @override
   AppColors copyWith() => this;
@@ -86,7 +107,8 @@ class AppColors extends ThemeExtension<AppColors> {
       dock: mix(dock, other.dock),
       on: mix(on, other.on),
       onText: mix(onText, other.onText),
-      soft: mix(soft, other.soft),
+      ring: mix(ring, other.ring),
+      track: mix(track, other.track),
     );
   }
 }

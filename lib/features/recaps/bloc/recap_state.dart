@@ -2,28 +2,33 @@ part of 'recap_bloc.dart';
 
 class RecapState extends Equatable {
   const RecapState({
-    required this.clips,
+    required this.count,
     this.index = 0,
-    this.playing = true,
+    this.round = 0,
+    this.held = false,
     this.ended = false,
   });
 
-  final List<RecapClip> clips;
+  /// How many clips there are.
+  final int count;
   final int index;
-  final bool playing;
+
+  /// A new number each time a clip starts, so the same one can start again.
+  final int round;
+  final bool held;
 
   /// The last clip is over.
   final bool ended;
 
-  RecapClip? get current => clips.isEmpty ? null : clips[index];
-
-  RecapState copyWith({int? index, bool? playing, bool? ended}) => RecapState(
-    clips: clips,
-    index: index ?? this.index,
-    playing: playing ?? this.playing,
-    ended: ended ?? this.ended,
-  );
+  RecapState copyWith({int? index, int? round, bool? held, bool? ended}) =>
+      RecapState(
+        count: count,
+        index: index ?? this.index,
+        round: round ?? this.round,
+        held: held ?? this.held,
+        ended: ended ?? this.ended,
+      );
 
   @override
-  List<Object?> get props => [clips.length, index, playing, ended];
+  List<Object?> get props => [count, index, round, held, ended];
 }

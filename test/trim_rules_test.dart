@@ -2,7 +2,8 @@ import 'package:becoming/features/editor/bloc/trim_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Duration s(double seconds) => Duration(milliseconds: (seconds * 1000).round());
+  Duration s(double seconds) =>
+      Duration(milliseconds: (seconds * 1000).round());
 
   test('a filmed clip is kept whole', () {
     final rules = TrimRules(s(5.3));

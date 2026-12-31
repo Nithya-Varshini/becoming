@@ -68,7 +68,7 @@ Build 1.0.0+1 sends nothing. From 1.0.0+2 the app uses Firebase Crashlytics and 
 | Approximate location | Yes | No | Optional | Analytics |
 | Device or other IDs | Yes | No | Optional | Analytics |
 
-None of it is processed only for a moment. "Optional" is right because of the switch under Me. Location is only the country or region that Google works out from the internet address. Photos, videos, names and messages stay on the phone, so leave them out.
+None of it is processed only for a moment. "Optional" is right because of the switch under You. Location is only the country or region that Google works out from the internet address. Photos, videos, names and messages stay on the phone, so leave them out.
 
 If you add ads or a server, change these answers and the privacy policy first.
 

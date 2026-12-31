@@ -5,12 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/services/media_service.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../data/models/entry.dart';
 import '../services/recorder_service.dart';
 
 part 'recorder_event.dart';
 part 'recorder_state.dart';
 
-/// Permissions, countdown, filming and choosing from the album.
+/// Permissions, the timer, filming, taking a photo and choosing from the album.
 class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
   RecorderBloc(this.camera, this._permissions, this._media)
     : super(const RecorderState()) {
@@ -36,6 +37,7 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
   bool _microphone = false;
   bool _opening = false;
   bool _picking = false;
+  ClipKind _kind = ClipKind.video;
 
   Future<void> _onOpened(
     RecorderOpened event,
@@ -70,7 +72,9 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
         RecorderState(status: RecorderStatus.ready, session: state.session + 1),
       );
     } catch (_) {
-      emit(RecorderState(status: RecorderStatus.failed, session: state.session));
+      emit(
+        RecorderState(status: RecorderStatus.failed, session: state.session),
+      );
     } finally {
       _opening = false;
     }
@@ -82,6 +86,19 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
   ) async {
     // The permission question and the album also cover the app for a moment.
     if (!state.showsCamera || _picking) return;
+    // What was taken stays, and only the camera is let go.
+    if (state.status == RecorderStatus.taken) {
+      emit(
+        RecorderState(
+          status: RecorderStatus.taken,
+          path: state.path,
+          kind: state.kind,
+          fromAlbum: state.fromAlbum,
+          session: state.session + 1,
+        ),
+      );
+      return camera.close();
+    }
     _timer?.cancel();
     emit(RecorderState(session: state.session));
     await camera.close();
@@ -109,16 +126,41 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
       return;
     }
     if (state.status == RecorderStatus.filming) return _finish(emit);
-    if (state.status != RecorderStatus.ready) return;
-    if (!event.countdown) return _start(emit);
+    _kind = event.kind;
+    if (state.status == RecorderStatus.taken) {
+      if (!await _again(emit)) return;
+    } else if (state.status != RecorderStatus.ready) {
+      return;
+    }
+    if (event.timer == 0) return _start(emit);
 
-    var left = 3;
+    var left = event.timer;
     emit(_counting(left));
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       left--;
       if (left <= 0) timer.cancel();
       if (!isClosed) add(_CountdownTicked(left));
     });
+  }
+
+  /// Shows the camera again after something was taken.
+  Future<bool> _again(Emitter<RecorderState> emit) async {
+    try {
+      if (camera.controller == null) {
+        await camera.open(microphone: _microphone);
+      } else {
+        await camera.resume();
+      }
+      emit(
+        RecorderState(status: RecorderStatus.ready, session: state.session + 1),
+      );
+      return true;
+    } catch (_) {
+      emit(
+        RecorderState(status: RecorderStatus.failed, session: state.session),
+      );
+      return false;
+    }
   }
 
   RecorderState _counting(int left) => RecorderState(
@@ -140,6 +182,7 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
   }
 
   Future<void> _start(Emitter<RecorderState> emit) async {
+    if (_kind == ClipKind.photo) return _keep(camera.takePhoto, emit);
     try {
       await camera.start();
       emit(
@@ -149,7 +192,9 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
         if (!isClosed) add(const _TimeUp());
       });
     } catch (_) {
-      emit(RecorderState(status: RecorderStatus.failed, session: state.session));
+      emit(
+        RecorderState(status: RecorderStatus.failed, session: state.session),
+      );
     }
   }
 
@@ -159,19 +204,34 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
 
   Future<void> _finish(Emitter<RecorderState> emit) async {
     _timer?.cancel();
-    emit(RecorderState(status: RecorderStatus.saving, session: state.session));
+    await _keep(camera.stop, emit);
+  }
+
+  Future<void> _keep(
+    Future<String> Function() take,
+    Emitter<RecorderState> emit,
+  ) async {
+    emit(
+      RecorderState(
+        status: RecorderStatus.saving,
+        kind: _kind,
+        session: state.session,
+      ),
+    );
     try {
-      final path = await camera.stop();
-      await camera.close();
+      final path = await take();
       emit(
         RecorderState(
           status: RecorderStatus.taken,
           path: path,
+          kind: _kind,
           session: state.session,
         ),
       );
     } catch (_) {
-      emit(RecorderState(status: RecorderStatus.failed, session: state.session));
+      emit(
+        RecorderState(status: RecorderStatus.failed, session: state.session),
+      );
     }
   }
 
@@ -187,7 +247,9 @@ class RecorderBloc extends Bloc<RecorderEvent, RecorderState> {
         RecorderState(status: RecorderStatus.ready, session: state.session + 1),
       );
     } catch (_) {
-      emit(RecorderState(status: RecorderStatus.failed, session: state.session));
+      emit(
+        RecorderState(status: RecorderStatus.failed, session: state.session),
+      );
     }
   }
 

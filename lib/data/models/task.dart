@@ -27,6 +27,36 @@ const _oldIcons = {
 String _iconFrom(String saved) =>
     _oldIcons[saved] ?? (taskIcons.contains(saved) ? saved : taskIcons.first);
 
+/// Days on which a task asks for nothing.
+class Pause extends Equatable {
+  const Pause({this.from, this.until});
+
+  factory Pause.fromJson(Map<String, dynamic> j) =>
+      Pause(from: _day(j['from']), until: _day(j['until']));
+
+  static DateTime? _day(Object? key) =>
+      key == null ? null : parseDay(key as String);
+
+  /// The first day off. Null when the first version paused the task, because
+  /// that didn't save the day.
+  final DateTime? from;
+
+  /// The day the task comes back. Null when only the user can end the pause.
+  final DateTime? until;
+
+  bool covers(DateTime day) =>
+      (from == null || !day.isBefore(from!)) &&
+      (until == null || day.isBefore(until!));
+
+  Map<String, dynamic> toJson() => {
+    'from': from == null ? null : dayKey(from!),
+    'until': until == null ? null : dayKey(until!),
+  };
+
+  @override
+  List<Object?> get props => [from, until];
+}
+
 class Task extends Equatable {
   const Task({
     required this.id,
@@ -38,7 +68,7 @@ class Task extends Equatable {
     this.endGoal = '',
     this.cue = '',
     this.goals = const {},
-    this.paused = false,
+    this.pauses = const [],
   });
 
   factory Task.fromJson(Map<String, dynamic> j) => Task(
@@ -53,7 +83,11 @@ class Task extends Equatable {
     goals: (j['goals'] as Map<String, dynamic>? ?? const {}).map(
       (k, v) => MapEntry(int.parse(k), v as String),
     ),
-    paused: j['paused'] as bool? ?? false,
+    pauses: [
+      for (final p in j['pauses'] as List<dynamic>? ?? const [])
+        Pause.fromJson(p as Map<String, dynamic>),
+      if (j['paused'] == true) const Pause(),
+    ],
   );
 
   final String id;
@@ -73,7 +107,41 @@ class Task extends Equatable {
 
   /// Goals along the way, by day number.
   final Map<int, String> goals;
-  final bool paused;
+
+  /// The pauses so far, the last one at the end.
+  final List<Pause> pauses;
+
+  bool isPausedOn(DateTime day) => pauses.any((p) => p.covers(day));
+
+  /// The same, but only for days that are known for sure.
+  bool restedOn(DateTime day) =>
+      pauses.any((p) => p.from != null && p.covers(day));
+
+  /// When the task comes back, if it is paused on [day] and has a date.
+  DateTime? backOn(DateTime day) {
+    for (final p in pauses) {
+      if (p.covers(day)) return p.until;
+    }
+    return null;
+  }
+
+  Task pausedUntil(DateTime until, {required DateTime today}) => copyWith(
+    pauses: [
+      ...startedAgain(today).pauses,
+      Pause(from: today, until: until),
+    ],
+  );
+
+  /// Ends the pause that covers [today].
+  Task startedAgain(DateTime today) => copyWith(
+    pauses: [
+      for (final p in pauses)
+        if (!p.covers(today))
+          p
+        else if (p.from != null && p.from!.isBefore(today))
+          Pause(from: p.from, until: today),
+    ],
+  );
 
   Task copyWith({
     String? name,
@@ -83,7 +151,7 @@ class Task extends Equatable {
     String? endGoal,
     String? cue,
     Map<int, String>? goals,
-    bool? paused,
+    List<Pause>? pauses,
   }) => Task(
     id: id,
     name: name ?? this.name,
@@ -94,7 +162,7 @@ class Task extends Equatable {
     endGoal: endGoal ?? this.endGoal,
     cue: cue ?? this.cue,
     goals: goals ?? this.goals,
-    paused: paused ?? this.paused,
+    pauses: pauses ?? this.pauses,
   );
 
   Map<String, dynamic> toJson() => {
@@ -107,7 +175,7 @@ class Task extends Equatable {
     'endGoal': endGoal,
     'cue': cue,
     'goals': goals.map((k, v) => MapEntry('$k', v)),
-    'paused': paused,
+    'pauses': [for (final p in pauses) p.toJson()],
   };
 
   @override
@@ -121,6 +189,6 @@ class Task extends Equatable {
     endGoal,
     cue,
     goals,
-    paused,
+    pauses,
   ];
 }

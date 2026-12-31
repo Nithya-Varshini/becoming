@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../belts.dart';
 import '../services/streak_service.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_sizes.dart';
 import '../utils/svg_path.dart';
 import 'pressable.dart';
 
@@ -32,9 +32,12 @@ const _core =
     'M16.3 17.2c.7 3.3 5.2 5 5.2 9.9a5.4 5.4 0 0 1-10.8 0c0-2.9 1.5-4.5 2.5-6c.6 1.3 1.3 1.9 2.3 2.2c-.2-2.2 0-4.2 .8-6.1z';
 
 class Flame extends StatelessWidget {
-  const Flame(this.look, {super.key, this.size = 26});
+  const Flame(this.look, {super.key, this.size = 26, this.color});
 
   final FlameLook look;
+
+  /// The outside, where the look's own colour can't be seen.
+  final Color? color;
 
   /// The height.
   final double size;
@@ -42,26 +45,28 @@ class Flame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size(size * .8, size),
-    painter: _FlamePainter(look),
+    painter: _FlamePainter(look, color ?? look.outer),
   );
 }
 
 class _FlamePainter extends CustomPainter {
-  const _FlamePainter(this.look);
+  const _FlamePainter(this.look, this.outer);
 
   final FlameLook look;
+  final Color outer;
 
   @override
   void paint(Canvas canvas, Size size) {
     final scale = size.height / 35;
     canvas.translate((size.width - 32 * scale) / 2, 0);
     canvas.scale(scale);
-    canvas.drawPath(svgPath(_outer), Paint()..color = look.outer);
+    canvas.drawPath(svgPath(_outer), Paint()..color = outer);
     canvas.drawPath(svgPath(_core), Paint()..color = look.core);
   }
 
   @override
-  bool shouldRepaint(_FlamePainter old) => old.look != look;
+  bool shouldRepaint(_FlamePainter old) =>
+      old.look != look || old.outer != outer;
 }
 
 /// A large flame that moves a little.
@@ -116,60 +121,57 @@ class _LivingFlameState extends State<LivingFlame>
 
 /// The streak at the top of the main pages. It pops when it lights up.
 class StreakChip extends StatelessWidget {
-  const StreakChip(
-    this.streak, {
-    super.key,
-    this.onTap,
-    this.large = true,
-    this.color,
-  });
+  const StreakChip(this.streak, {super.key, this.onTap, this.white = false});
 
   final Streak streak;
   final VoidCallback? onTap;
-  final bool large;
 
-  /// Follows dark and light mode when it isn't given.
-  final Color? color;
+  /// Always white, for a page that is yellow or another full colour.
+  final bool white;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final look = FlameLook.of(streak);
+    final lit = streak.litToday;
+    final text = lit
+        ? Palette.ink
+        : white
+        ? AppColors.light.sub
+        : c.sub;
     return Pressable(
       onTap: onTap,
       label: 'Streak, ${streak.count} days in a row',
       child: Container(
-        height: 50,
-        padding: const EdgeInsets.only(left: 12, right: 16),
+        height: Sizes.touch,
+        padding: const EdgeInsets.only(left: Space.medium, right: Space.large),
         decoration: BoxDecoration(
-          color:
-              color ??
-              (Theme.of(context).brightness == Brightness.dark
-                  ? Palette.chip
-                  : Palette.ink),
-          borderRadius: BorderRadius.circular(25),
+          color: white
+              ? AppColors.light.tile
+              : lit
+              ? Belt.yellow.color
+              : c.tile,
+          borderRadius: Corners.round,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 450),
-              switchInCurve: Curves.elasticOut,
+              switchInCurve: const Cubic(.3, 1.6, .5, 1),
               transitionBuilder: (child, animation) =>
                   ScaleTransition(scale: animation, child: child),
-              child: SizedBox(
+              child: Flame(
+                look,
                 key: ValueKey(look),
-                width: 24,
-                child: Center(child: Flame(look, size: 26)),
+                size: Sizes.icon,
+                color: lit ? Palette.ink : null,
               ),
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: Space.small),
             Text(
               '${streak.count}',
-              style: heading(
-                large ? 25 : 21,
-                weight: FontWeight.w700,
-                color: streak.litToday ? Belt.yellow.color : Palette.muted,
-              ),
+              style: AppText.section.copyWith(color: text),
             ),
           ],
         ),

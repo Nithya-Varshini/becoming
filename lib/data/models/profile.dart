@@ -25,9 +25,10 @@ class Reminder extends Equatable {
 class Profile extends Equatable {
   const Profile({
     this.name = '',
+    this.face = 'thumbs',
     this.onboarded = false,
-    this.darkMode = true,
-    this.countdown = true,
+    this.darkMode = false,
+    this.timer = 0,
     this.lastOpenDay = '',
     this.reminders = const [
       Reminder(on: true, minutes: 7 * 60 + 30),
@@ -40,9 +41,10 @@ class Profile extends Equatable {
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
     name: j['name'] as String? ?? '',
+    face: j['face'] as String? ?? 'thumbs',
     onboarded: j['onboarded'] as bool? ?? false,
     darkMode: j['darkMode'] as bool? ?? true,
-    countdown: j['countdown'] as bool? ?? true,
+    timer: j['timer'] as int? ?? 0,
     lastOpenDay: j['lastOpenDay'] as String? ?? '',
     reminders: [
       for (final r in j['reminders'] as List<dynamic>)
@@ -53,11 +55,14 @@ class Profile extends Equatable {
   );
 
   final String name;
+
+  /// The name of the picture the user chose for themselves.
+  final String face;
   final bool onboarded;
   final bool darkMode;
 
-  /// Count down 3, 2, 1 before filming.
-  final bool countdown;
+  /// Seconds to count down before filming. 0 is off.
+  final int timer;
 
   /// The last day the app was opened, to greet the user once a day.
   final String lastOpenDay;
@@ -71,20 +76,31 @@ class Profile extends Equatable {
   /// Send crashes and simple events, never what the user wrote or filmed.
   final bool shareUsage;
 
+  /// "7:30, 20:30", or "Off".
+  String get reminderTimes {
+    final on = [
+      for (final r in reminders)
+        if (r.on) r.clock,
+    ];
+    return !remindersOn || on.isEmpty ? 'Off' : on.join(', ');
+  }
+
   Profile copyWith({
     String? name,
+    String? face,
     bool? onboarded,
     bool? darkMode,
-    bool? countdown,
+    int? timer,
     String? lastOpenDay,
     List<Reminder>? reminders,
     bool? remindersOn,
     bool? shareUsage,
   }) => Profile(
     name: name ?? this.name,
+    face: face ?? this.face,
     onboarded: onboarded ?? this.onboarded,
     darkMode: darkMode ?? this.darkMode,
-    countdown: countdown ?? this.countdown,
+    timer: timer ?? this.timer,
     lastOpenDay: lastOpenDay ?? this.lastOpenDay,
     reminders: reminders ?? this.reminders,
     remindersOn: remindersOn ?? this.remindersOn,
@@ -93,9 +109,10 @@ class Profile extends Equatable {
 
   Map<String, dynamic> toJson() => {
     'name': name,
+    'face': face,
     'onboarded': onboarded,
     'darkMode': darkMode,
-    'countdown': countdown,
+    'timer': timer,
     'lastOpenDay': lastOpenDay,
     'reminders': [for (final r in reminders) r.toJson()],
     'remindersOn': remindersOn,
@@ -105,9 +122,10 @@ class Profile extends Equatable {
   @override
   List<Object?> get props => [
     name,
+    face,
     onboarded,
     darkMode,
-    countdown,
+    timer,
     lastOpenDay,
     reminders,
     remindersOn,

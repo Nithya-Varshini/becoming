@@ -49,7 +49,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/coach/
-    - assets/anim/
     - assets/avatars/
     - assets/avatars/parts/
     - assets/avatars/small/

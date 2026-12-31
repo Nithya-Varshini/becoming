@@ -28,6 +28,14 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
     on<TaskEdited>(_onEdited);
     on<TaskDeleted>(_onDeleted);
     on<TaskCompleted>(_onCompleted);
+    on<TaskTicked>(
+      (event, emit) => _onCompleted(
+        TaskCompleted(event.taskId, celebrate: false),
+        emit,
+        waits: true,
+      ),
+    );
+    on<TickSettled>(_onSettled);
     on<TaskUndone>(_onUndone);
   }
 
@@ -46,9 +54,20 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
     tasks: tasks,
     entries: entries,
     today: today,
-    streak: streaks.calculate(entries.map((e) => e.day), today),
+    streak: streaks.calculate(
+      entries.map((e) => e.day),
+      today,
+      rested: (day) {
+        final then = tasks.where((t) => !t.startDay.isAfter(day));
+        return then.isNotEmpty && then.every((t) => t.restedOn(day));
+      },
+    ),
     completion: completion,
   );
+
+  /// The same tasks and days, seen on another [day].
+  static TasksState onDay(TasksState state, DateTime day) =>
+      _build(state.tasks, state.entries, day, const StreakService());
 
   TasksState _next({
     List<Task>? tasks,
@@ -101,8 +120,9 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
 
   Future<void> _onCompleted(
     TaskCompleted event,
-    Emitter<TasksState> emit,
-  ) async {
+    Emitter<TasksState> emit, {
+    bool waits = false,
+  }) async {
     if (state.task(event.taskId) == null) return;
     final today = dayOf(_clock());
     final day = event.day ?? today;
@@ -115,6 +135,7 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
       day: day,
       clip: event.clip ?? old?.clip,
       thumb: event.clip == null ? old?.thumb : event.thumb,
+      kind: event.clip == null ? old?.kind ?? event.kind : event.kind,
       note: event.note.isEmpty ? old?.note ?? '' : event.note,
     );
     final entries = [
@@ -123,12 +144,21 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
       entry,
     ];
 
-    final before = state.streak.count;
     final wasAllDone = state.allDone;
+    final before = state.streak.count;
     final after = _next(entries: entries);
     final days = after.doneDays(event.taskId);
     final belt = Belt.forDays(days);
     final isNew = old == null;
+    // Ticked a moment ago and filmed now: the news of the tick comes along.
+    final last = state.completion;
+    final tick =
+        last != null &&
+            last.waits &&
+            last.taskId == event.taskId &&
+            last.day == day
+        ? last
+        : null;
 
     emit(
       _next(
@@ -139,15 +169,39 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
           day: day,
           dayNumber: after.numberOf(entry),
           celebrate: event.celebrate,
-          newBelt: isNew && days == belt.day && belt != Belt.white ? belt : null,
+          newBelt: isNew && days == belt.day && belt != Belt.white
+              ? belt
+              : tick?.newBelt,
           hitSixty:
-              before < Streak.blueFrom &&
-              after.streak.count >= Streak.blueFrom,
-          allDone: after.allDone && !wasAllDone,
+              (before < Streak.blueFrom &&
+                  after.streak.count >= Streak.blueFrom) ||
+              (tick?.hitSixty ?? false),
+          allDone: (after.allDone && !wasAllDone) || (tick?.allDone ?? false),
+          waits: waits,
         ),
       ),
     );
     await _service.saveEntry(entry, replaces: old);
+  }
+
+  /// The same news again, but now it can be shown.
+  void _onSettled(TickSettled event, Emitter<TasksState> emit) {
+    final tick = state.completion;
+    if (tick == null || !tick.waits) return;
+    emit(
+      _next(
+        completion: Completion(
+          id: ++_completions,
+          taskId: tick.taskId,
+          day: tick.day,
+          dayNumber: tick.dayNumber,
+          celebrate: false,
+          newBelt: tick.newBelt,
+          hitSixty: tick.hitSixty,
+          allDone: tick.allDone && event.goodNight,
+        ),
+      ),
+    );
   }
 
   Future<void> _onUndone(TaskUndone event, Emitter<TasksState> emit) async {

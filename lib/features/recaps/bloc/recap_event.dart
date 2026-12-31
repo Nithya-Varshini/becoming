@@ -7,8 +7,8 @@ sealed class RecapEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// A clip came to its end. [index] is the clip, so that a late message from
-/// an older one is ignored.
+/// A clip is almost over. [index] is the clip, so that a late message from an
+/// older one is ignored.
 class RecapClipEnded extends RecapEvent {
   const RecapClipEnded(this.index);
 
@@ -27,6 +27,16 @@ class RecapSkipped extends RecapEvent {
   List<Object?> get props => [forward];
 }
 
-class RecapPlayToggled extends RecapEvent {
-  const RecapPlayToggled();
+/// A finger on the screen stops the clip until it is lifted.
+class RecapHeld extends RecapEvent {
+  const RecapHeld({required this.held});
+
+  final bool held;
+
+  @override
+  List<Object?> get props => [held];
+}
+
+class RecapRestarted extends RecapEvent {
+  const RecapRestarted();
 }
